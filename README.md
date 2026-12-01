@@ -9,7 +9,7 @@ Every value in the system carries a provenance label: `verified` (public measure
 | Path | What |
 |---|---|
 | `backend/` | FastAPI API, data pipeline, models, tests |
-| `frontend/` | React UI: Vite, Tailwind v4, Motion, MapLibre + deck.gl, Recharts |
+| `frontend/` | React UI: Vite, Tailwind v4, Motion, three.js (react-three-fiber), Lenis, MapLibre + deck.gl, Recharts |
 | `data/raw/` | Untouched downloads with per-source README and metadata |
 | `data/processed/` | Analysis-ready series built by the pipeline |
 | `data/qc/QC_REPORT.md` | Data quality check |
@@ -39,7 +39,7 @@ Needs Node 20+. Start the backend first (it proxies `/api` to port 8000).
 cd frontend && npm install && npm run dev
 ```
 
-Open http://localhost:5173. The basemap needs internet access.
+Open http://localhost:5173. `/` is the story page, `/console` the operator console. The basemap and fonts need internet access.
 
 ## Database
 

@@ -1,23 +1,27 @@
 import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { AnimatePresence, motion } from 'motion/react'
-import { Sidebar } from '@/components/Sidebar'
-import { Overview } from '@/pages/Overview'
+import { useEffect } from 'react'
+import { Navbar } from '@/components/Navbar'
+import { Story } from '@/pages/Story'
+import { Console } from '@/pages/Console'
 import { Soon } from '@/pages/Soon'
 import { ReplayProvider } from '@/lib/replay'
+import { ThemeProvider } from '@/lib/theme'
 
 const qc = new QueryClient({ defaultOptions: { queries: { staleTime: 5 * 60_000, refetchOnWindowFocus: false } } })
 
 function Routed() {
   const loc = useLocation()
+  useEffect(() => { window.scrollTo(0, 0) }, [loc.pathname])
   return (
     <AnimatePresence mode="wait">
-      <motion.main key={loc.pathname} className="relative h-full flex-1" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.25 }}>
+      <motion.main key={loc.pathname} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}>
         <Routes location={loc}>
-          <Route path="/" element={<Overview />} />
+          <Route path="/" element={<Story />} />
+          <Route path="/console" element={<Console />} />
           <Route path="/reservoir" element={<Soon title="Reservoir" day="Day 3" />} />
           <Route path="/demand" element={<Soon title="Crop demand" day="Day 3" />} />
-          <Route path="/weather" element={<Soon title="Weather & ET" day="Day 3" />} />
           <Route path="/release" element={<Soon title="Release plan" day="Day 4" />} />
           <Route path="/scenarios" element={<Soon title="Scenarios" day="Day 4" />} />
           <Route path="/data" element={<Soon title="Data sources" day="Day 4" />} />
@@ -29,15 +33,15 @@ function Routed() {
 
 export default function App() {
   return (
-    <QueryClientProvider client={qc}>
-      <ReplayProvider>
-      <BrowserRouter>
-        <div className="flex h-full">
-          <Sidebar />
-          <Routed />
-        </div>
-      </BrowserRouter>
-      </ReplayProvider>
-    </QueryClientProvider>
+    <ThemeProvider>
+      <QueryClientProvider client={qc}>
+        <ReplayProvider>
+          <BrowserRouter>
+            <Navbar />
+            <Routed />
+          </BrowserRouter>
+        </ReplayProvider>
+      </QueryClientProvider>
+    </ThemeProvider>
   )
 }

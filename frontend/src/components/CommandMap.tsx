@@ -22,8 +22,8 @@ const SATELLITE: StyleSpecification = {
     },
   },
   layers: [
-    { id: 'bg', type: 'background', paint: { 'background-color': '#050a10' } },
-    { id: 'sat', type: 'raster', source: 'sat', paint: { 'raster-saturation': -0.35, 'raster-brightness-max': 0.62, 'raster-contrast': 0.1 } },
+    { id: 'bg', type: 'background', paint: { 'background-color': '#0c1117' } },
+    { id: 'sat', type: 'raster', source: 'sat', paint: { 'raster-saturation': -0.25, 'raster-brightness-max': 0.85, 'raster-contrast': 0.05 } },
   ],
 }
 
@@ -183,7 +183,7 @@ export function CommandMap({ zoneData, onZone }: { zoneData?: Record<string, Zon
       getPosition: (d: { pos: [number, number] }) => d.pos,
       getText: (d: { text: string }) => d.text,
       getSize: 12,
-      getColor: [232, 241, 248, 230],
+      getColor: [255, 255, 255, 235],
       fontFamily: 'Geist, sans-serif',
       fontWeight: 600,
       getTextAnchor: 'start',
@@ -214,16 +214,13 @@ export function CommandMap({ zoneData, onZone }: { zoneData?: Record<string, Zon
         mapStyle={SATELLITE}
         attributionControl={true}
         onLoad={() => {
-          mapRef.current?.flyTo({ center: [73.24, 21.2], zoom: 9.35, pitch: 50, bearing: -14, duration: 4200, essential: true, curve: 1.5, padding: { left: 380, right: 340, top: 130, bottom: 220 } })
+          mapRef.current?.flyTo({ center: [73.2, 21.19], zoom: 9.15, pitch: 48, bearing: -14, duration: 4200, essential: true, curve: 1.5 })
           setTimeout(() => setReady(true), 2600)
         }}
         style={{ position: 'absolute', inset: 0 }}
       >
         <DeckOverlay layers={layers} onHover={onHover} />
       </Map>
-      {/* vignette so floating panels stay readable */}
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_35%,rgb(5_10_16/0.75)_100%)]" />
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-ink-950/90 to-transparent" />
       <AnimatePresence>
         {hover && hz && (
           <motion.div
@@ -232,7 +229,7 @@ export function CommandMap({ zoneData, onZone }: { zoneData?: Record<string, Zon
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.96 }}
             transition={{ duration: 0.18 }}
-            className="glass pointer-events-none absolute z-30 w-56 rounded-xl p-3"
+            className="glass pointer-events-none absolute z-30 w-60 rounded-2xl p-3.5 text-fg"
             style={{ left: hover.x + 16, top: hover.y + 16 }}
           >
             <div className="flex items-center justify-between">

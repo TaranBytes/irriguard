@@ -34,7 +34,7 @@ _Updated with every meaningful change. Newest entries at the top of the log._
 - 2026-12-02: deadline is the end-sem demo; 5 days total (to Sat 6 Dec).
 - 2026-12-02: use PostgreSQL + PostGIS (as in the SRS). Installed by Claude via Homebrew.
 - 2026-12-02: NDVI recommended (only satellite input); depends on Sahib doing the AppEEARS download.
-- 2026-12-02: UI style: dark satellite console, floating glass panels, Geist type, every number carries a provenance badge.
+- 2026-12-02: UI style v1 (dark satellite console) rejected by Sahib as not creative enough. v2 follows his reference (oftasked.vercel.app): light-first editorial look, huge type with a blue italic serif accent (Inter + Instrument Serif), 3D water ribbon hero, scroll-driven animations, floating pill navbar, soft bento cards, dark-mode toggle.
 
 ## Known limitations
 
@@ -47,10 +47,16 @@ _Updated with every meaningful change. Newest entries at the top of the log._
 
 - India-WRIS Ukai daily level/storage (`data/MANUAL_STEPS.md` step 1). Until then the reservoir part runs on simulated data.
 - AppEEARS NDVI (step 3), IMD rainfall (step 2, optional).
-- Feedback on Overview v1 (`media/overview-v1.webm`).
+- Feedback on the redesign (`media/redesign-v3.webm`).
+- Accounts for India-WRIS and NASA Earthdata, signed in inside the Claude app browser so Claude can run the downloads.
 - Disk space: the Mac had ~4 GB free after installs.
 
 ## Log
+
+### 2026-12-03 (night, IST), redesign
+- New Story landing page `/`: three.js ribbon of glass blades twisting along an S-curve (follows the mouse and the scroll), word-by-word headline reveal, Lenis smooth scroll, count-up stat cards on real numbers, scroll-lit statement paragraph, How-it-works steps, 25-year climate chart, provenance explainer.
+- Console `/console` rebuilt as a bento grid: editorial headline ("Release 174 m³/s today."), rounded satellite map card, canal and storage cards, KPI row, animated zone supply bars, 150-day ET/rain chart. Light and dark themes.
+- Navigation moved from a side rail to a floating pill navbar with a shared-layout active indicator.
 
 ### 2026-12-03 (night, IST)
 - Demand model: zone Kc from an assumed crop calendar (sugarcane, rabi wheat, kharif paddy, summer vegetables) × real ET0, 120 mm root-zone bucket, 0.8 effective-rain factor, 70 % irrigable, η = 0.45. Command total peaks at ~20 MCM/day in April, ~2.8 BCM/year.
