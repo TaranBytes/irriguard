@@ -53,6 +53,11 @@ _Updated with every meaningful change. Newest entries at the top of the log._
 
 ## Log
 
+### 2026-12-03 (early morning, IST), data access
+- India-WRIS needs no account for reservoir data. Path: Water Data → Reservoir viewer → Data / Report Download (CWC, Level & Storage Timeseries, Gujarat, Ukai, Daily; data 1991–2026). The time-series download page has no reservoir dataset. The viewer's dropdowns only fill once its map loads, so it can't be scripted headless; Sahib downloads, or Claude drives the visible browser pane.
+- Loader ready: `backend/app/db/load_wris.py` (matches columns by keyword, converts BCM → MCM, tags rows verified).
+- AppEEARS rejected `prototype_zones.geojson`; wrote a strict copy `data/geo/appeears_zones.json` (ASCII, closed rings, one property).
+
 ### 2026-12-03 (night, IST), polish pass (Sahib: no redesign, make it premium)
 - Hero ribbon: glass blades with environment reflections, fog for depth, slow twist, parallax, blades near the cursor lean/lift/brighten; forms on load in ~1.1 s. Lazy-loaded chunk, paused off-screen, 90 blades and no cursor effects on phones/weak devices, static under reduced motion.
 - Entrance sequence (~1.3 s): navbar, "Every drop," then "right on time." rise from masks, ribbon forms, paragraph/CTA/scroll cue last.
