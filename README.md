@@ -9,7 +9,7 @@ Every value in the system carries a provenance label: `verified` (public measure
 | Path | What |
 |---|---|
 | `backend/` | FastAPI API, data pipeline, models, tests |
-| `frontend/` | New React UI (being built) |
+| `frontend/` | React UI: Vite, Tailwind v4, Motion, MapLibre + deck.gl, Recharts |
 | `data/raw/` | Untouched downloads with per-source README and metadata |
 | `data/processed/` | Analysis-ready series built by the pipeline |
 | `data/qc/QC_REPORT.md` | Data quality check |
@@ -29,6 +29,20 @@ backend/.venv/bin/uvicorn backend.app.main:app --reload --port 8000
 ```
 
 API docs then live at http://localhost:8000/docs. Tests: `backend/.venv/bin/python -m pytest -q backend/tests`.
+
+## Run the frontend
+
+Needs Node 20+. Start the backend first (it proxies `/api` to port 8000).
+
+```bash
+cd frontend && npm install && npm run dev
+```
+
+Open http://localhost:5173. The basemap needs internet access.
+
+## Database
+
+PostgreSQL 17 + PostGIS via Homebrew (`brew install postgresql@17 postgis`, `brew services start postgresql@17`). Loading the processed data into it is in progress.
 
 ## Data in use
 

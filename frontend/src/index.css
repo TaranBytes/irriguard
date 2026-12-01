@@ -1,0 +1,65 @@
+@import "tailwindcss";
+@import "maplibre-gl/dist/maplibre-gl.css";
+
+@theme {
+  --font-sans: "Geist", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-ink-950: #050a10;
+  --color-ink-900: #08111b;
+  --color-ink-800: #0d1926;
+  --color-ink-700: #142435;
+  --color-ink-600: #1d3348;
+  --color-line: rgb(148 187 220 / 0.12);
+  --color-fg: #e8f1f8;
+  --color-mut: #8ba3b8;
+  --color-dim: #5c7488;
+
+  --color-water: #3cc8f0;
+  --color-water-deep: #1477b8;
+  --color-crop: #5ee0a0;
+  --color-sun: #f6b84b;
+  --color-alert: #ff6b6b;
+  --color-sim: #b49cff;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@layer base {
+  html, body, #root { height: 100%; }
+  body {
+    @apply bg-ink-950 text-fg font-sans antialiased;
+    font-feature-settings: "ss01", "cv11";
+  }
+  ::selection { background: rgb(60 200 240 / 0.3); }
+  * { scrollbar-width: thin; scrollbar-color: var(--color-ink-600) transparent; }
+}
+
+@utility glass {
+  background: linear-gradient(180deg, rgb(16 30 46 / 0.72), rgb(8 17 27 / 0.66));
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  border: 1px solid var(--color-line);
+  box-shadow: 0 1px 0 rgb(255 255 255 / 0.04) inset, 0 20px 50px -20px rgb(0 0 0 / 0.6);
+}
+
+@utility num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+@utility eyebrow {
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-mut);
+}
+
+.maplibregl-ctrl-attrib { background: rgb(5 10 16 / 0.6) !important; color: var(--color-dim) !important; font-size: 10px; }
+.maplibregl-ctrl-attrib a { color: var(--color-mut) !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
