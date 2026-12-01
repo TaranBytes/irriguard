@@ -65,7 +65,7 @@ export function CommandMap({ onZone }: { onZone?: (id: string | null) => void })
   const [ready, setReady] = useState(false)
 
   useEffect(() => {
-    fetch('/geo/zones.geojson').then((r) => r.json()).then((g) => setZones(g.features))
+    fetch('/api/geo/zones').then((r) => r.json()).then((g) => setZones(g.data.features))
   }, [])
 
   useEffect(() => {

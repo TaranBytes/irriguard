@@ -8,3 +8,4 @@ pulp
 statsmodels
 httpx
 pytest
+psycopg[binary]

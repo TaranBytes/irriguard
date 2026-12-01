@@ -25,6 +25,7 @@ Needs Python 3.9+.
 python3 -m venv backend/.venv
 backend/.venv/bin/pip install -r backend/requirements.txt
 backend/.venv/bin/python -m backend.app.pipeline.build      # builds data/processed
+backend/.venv/bin/python -m backend.app.db.load             # loads it into Postgres (see Database)
 backend/.venv/bin/uvicorn backend.app.main:app --reload --port 8000
 ```
 
@@ -42,7 +43,16 @@ Open http://localhost:5173. The basemap needs internet access.
 
 ## Database
 
-PostgreSQL 17 + PostGIS via Homebrew (`brew install postgresql@17 postgis`, `brew services start postgresql@17`). Loading the processed data into it is in progress.
+PostgreSQL 18 + PostGIS 3.7 via Homebrew. The API connects with `DATABASE_URL` (default `postgresql:///irriguard`).
+
+```bash
+brew install postgresql@18 postgis
+brew services start postgresql@18
+/opt/homebrew/opt/postgresql@18/bin/createdb irriguard
+backend/.venv/bin/python -m backend.app.db.load      # creates tables, loads data/processed + zones
+```
+
+Tables: `weather_daily`, `et0_point_daily`, `zones` (PostGIS polygons), `reservoir_daily` (empty until the India-WRIS download).
 
 ## Data in use
 
