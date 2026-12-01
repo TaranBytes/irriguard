@@ -8,15 +8,17 @@ import { Console } from '@/pages/Console'
 import { Soon } from '@/pages/Soon'
 import { ReplayProvider } from '@/lib/replay'
 import { ThemeProvider } from '@/lib/theme'
+import { scrollTop, startSmoothScroll } from '@/lib/smoothScroll'
 
 const qc = new QueryClient({ defaultOptions: { queries: { staleTime: 5 * 60_000, refetchOnWindowFocus: false } } })
 
 function Routed() {
   const loc = useLocation()
-  useEffect(() => { window.scrollTo(0, 0) }, [loc.pathname])
+  useEffect(() => { startSmoothScroll() }, [])
+  useEffect(() => { scrollTop() }, [loc.pathname])
   return (
     <AnimatePresence mode="wait">
-      <motion.main key={loc.pathname} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}>
+      <motion.main key={loc.pathname} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}>
         <Routes location={loc}>
           <Route path="/" element={<Story />} />
           <Route path="/console" element={<Console />} />

@@ -47,11 +47,22 @@ _Updated with every meaningful change. Newest entries at the top of the log._
 
 - India-WRIS Ukai daily level/storage (`data/MANUAL_STEPS.md` step 1). Until then the reservoir part runs on simulated data.
 - AppEEARS NDVI (step 3), IMD rainfall (step 2, optional).
-- Feedback on the redesign (`media/redesign-v3.webm`).
+- Feedback on the polish pass (`media/polish-v4.webm`).
 - Accounts for India-WRIS and NASA Earthdata, signed in inside the Claude app browser so Claude can run the downloads.
 - Disk space: the Mac had ~4 GB free after installs.
 
 ## Log
+
+### 2026-12-03 (night, IST), polish pass (Sahib: no redesign, make it premium)
+- Hero ribbon: glass blades with environment reflections, fog for depth, slow twist, parallax, blades near the cursor lean/lift/brighten; forms on load in ~1.1 s. Lazy-loaded chunk, paused off-screen, 90 blades and no cursor effects on phones/weak devices, static under reduced motion.
+- Entrance sequence (~1.3 s): navbar, "Every drop," then "right on time." rise from masks, ribbon forms, paragraph/CTA/scroll cue last.
+- Hero → analytics: hero is pinned while the ribbon straightens into an upright bar row shaped like the real monthly rainfall; month axis and caption fade in; the analytics card follows with bars rising, the ET line drawing itself and count-up figures (mean rain/yr, % in Jun–Sep, ET/yr from the API).
+- Map: hover raises and brightens a zone with a glow outline and dims the rest; polished tooltip; click selects (persists), flies to the zone and switches the KPI row to that zone; zone rows and map are linked both ways.
+- Water flow: particles on each canal move at a speed and intensity set by that canal's recommended release; river speed follows total release.
+- Numbers: odometer-style rolling digits (headline release, canals, storage, KPIs, zone %), synced with a "Recalculating" pill and 900 ms map transitions when the date changes.
+- Depth: primary cards (canal releases, storage, analytics) raised with layered shadows; secondary cards flat with 2 px hover lift; Honest-by-design cards tilt ≤2.5° and lift 3 px.
+- Micro-interactions: pressed states, navbar hover pill, live status dots; group scroll reveals with stagger; soft cursor-following light on selected sections (desktop only); Lenis smooth scroll on desktop (native on touch, map excluded).
+- Theme switch: ~750 ms; spreads as a circle from the toggle where view transitions are supported, otherwise every colour eases. Restrained telemetry glow on key live numbers in dark mode.
 
 ### 2026-12-03 (night, IST), redesign
 - New Story landing page `/`: three.js ribbon of glass blades twisting along an S-curve (follows the mouse and the scroll), word-by-word headline reveal, Lenis smooth scroll, count-up stat cards on real numbers, scroll-lit statement paragraph, How-it-works steps, 25-year climate chart, provenance explainer.

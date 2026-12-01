@@ -41,6 +41,8 @@ cd frontend && npm install && npm run dev
 
 Open http://localhost:5173. `/` is the story page, `/console` the operator console. The basemap and fonts need internet access.
 
+Motion and performance notes: the three.js hero is lazy-loaded and pauses off-screen; phones and low-core devices get a lighter ribbon without cursor effects; `prefers-reduced-motion` turns animation off. In the console, hover or click a zone on the map or in the zone list; particle speed on each canal follows its recommended release.
+
 ## Database
 
 PostgreSQL 18 + PostGIS 3.7 via Homebrew. The API connects with `DATABASE_URL` (default `postgresql:///irriguard`).

@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { NavLink, useLocation } from 'react-router-dom'
 import { motion } from 'motion/react'
 import { Moon, Sun } from 'lucide-react'
@@ -15,11 +16,12 @@ export const NAV = [
 export function Navbar() {
   const { pathname } = useLocation()
   const { dark, toggle } = useTheme()
+  const [hover, setHover] = useState<string | null>(null)
   return (
     <motion.nav
-      initial={{ y: -24, opacity: 0 }}
+      initial={{ y: -16, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
-      transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1], delay: 0.1 }}
+      transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
       className="glass fixed inset-x-4 top-3 z-50 mx-auto flex h-12 max-w-[1400px] items-center justify-between rounded-2xl pl-5 pr-1.5"
     >
       <NavLink to="/" className="flex items-center gap-2 text-[15px] font-semibold tracking-tight">
@@ -29,24 +31,25 @@ export function Navbar() {
         </span>
         Irriguard
       </NavLink>
-      <div className="hidden items-center gap-0.5 md:flex">
+      <div className="hidden items-center gap-0.5 md:flex" onPointerLeave={() => setHover(null)}>
         {NAV.map(({ to, label }) => {
           const active = pathname.startsWith(to)
           return (
-            <NavLink key={to} to={to} className={`relative rounded-full px-3.5 py-1.5 text-[13px] transition-colors ${active ? 'text-fg' : 'text-mut hover:text-fg'}`}>
-              {active && <motion.span layoutId="nav-active" className="absolute inset-0 rounded-full bg-surface" transition={{ type: 'spring', stiffness: 380, damping: 30 }} />}
+            <NavLink key={to} to={to} onPointerEnter={() => setHover(to)} className={`press relative rounded-full px-3.5 py-1.5 text-[13px] transition-colors duration-200 ${active ? 'text-fg' : 'text-mut hover:text-fg'}`}>
+              {hover === to && !active && <motion.span layoutId="nav-hover" className="absolute inset-0 rounded-full bg-surface/60" transition={{ type: 'tween', duration: 0.2, ease: [0.22, 1, 0.36, 1] }} />}
+              {active && <motion.span layoutId="nav-active" className="absolute inset-0 rounded-full bg-surface" transition={{ type: 'tween', duration: 0.35, ease: [0.22, 1, 0.36, 1] }} />}
               <span className="relative">{label}</span>
             </NavLink>
           )
         })}
       </div>
       <div className="flex items-center gap-1.5">
-        <button onClick={toggle} className="grid size-9 place-items-center rounded-full text-mut transition hover:bg-surface hover:text-fg" aria-label="Toggle dark mode">
+        <button onClick={(e) => toggle({ x: e.clientX, y: e.clientY })} className="press grid size-9 place-items-center rounded-full text-mut hover:bg-surface hover:text-fg" aria-label="Toggle dark mode">
           <motion.span key={String(dark)} initial={{ rotate: -90, opacity: 0 }} animate={{ rotate: 0, opacity: 1 }} transition={{ duration: 0.35 }}>
             {dark ? <Sun className="size-[17px]" /> : <Moon className="size-[17px]" />}
           </motion.span>
         </button>
-        <NavLink to="/console" className="rounded-xl bg-fg px-4 py-2 text-[13px] font-medium text-bg transition hover:opacity-85">Open console</NavLink>
+        <NavLink to="/console" className="press rounded-xl bg-fg px-4 py-2 text-[13px] font-medium text-bg hover:opacity-85">Open console</NavLink>
       </div>
     </motion.nav>
   )

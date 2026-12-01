@@ -1,12 +1,13 @@
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { AnimatePresence, motion } from 'motion/react'
 import { Area, Bar, ComposedChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
-import { ArrowDownRight, ArrowUpRight, CloudRain, Droplets, Gauge, Lock, ShieldCheck, Sun } from 'lucide-react'
+import { ArrowDownRight, ArrowUpRight, CloudRain, Droplets, Gauge, Lock, ShieldCheck, Sun, X } from 'lucide-react'
 import { api, decisionQuery, type WeatherDay, type ZoneDecision } from '@/lib/api'
 import { shiftDate, useReplay } from '@/lib/replay'
 import { CommandMap } from '@/components/CommandMap'
-import { CountUp } from '@/components/CountUp'
+import { RollingNumber } from '@/components/RollingNumber'
+import { CursorLight } from '@/components/Motion'
 import { ProvenanceBadge } from '@/components/ProvenanceBadge'
 import { ReplayPicker } from '@/components/ReplayPicker'
 import { Reveal } from '@/components/Reveal'
@@ -19,7 +20,9 @@ const metColor = (m: number) => (m >= 0.9 ? 'var(--crop)' : m >= 0.7 ? 'var(--su
 
 export function Console() {
   const { date } = useReplay()
-  const { data: dec } = useQuery({ ...decisionQuery({ date }), placeholderData: keepPreviousData })
+  const { data: dec, isFetching } = useQuery({ ...decisionQuery({ date }), placeholderData: keepPreviousData })
+  const [hovered, setHovered] = useState<string | null>(null)
+  const [selected, setSelected] = useState<string | null>(null)
   const start = shiftDate(date, -150)
   const { data: wx } = useQuery({ queryKey: ['wx', start, date], queryFn: () => api<WeatherDay[]>(`/weather/daily?start=${start}&end=${date}`), placeholderData: keepPreviousData })
 
@@ -32,18 +35,20 @@ export function Console() {
   const res = d?.reservoir
   const shortZones = (d?.zones ?? []).filter((z) => z.stress !== 'low')
   const met = rec?.demand_met ?? 0
+  const sel = selected ? zoneMap[selected] : undefined
+  const focus = hovered ?? selected
 
   const headline = !rec ? '' : met >= 0.999 ? 'All six zones get what they need.' : `${Math.round(met * 100)}% of crop demand met. ${shortZones.length} zone${shortZones.length === 1 ? '' : 's'} short.`
 
   return (
-    <div className="mx-auto max-w-[1400px] px-4 pb-16 pt-24 md:px-6">
+    <CursorLight className="mx-auto max-w-[1400px] px-4 pb-16 pt-24 md:px-6">
       {/* Headline */}
       <div className="flex flex-wrap items-end justify-between gap-6">
         <div>
-          <div className="eyebrow flex items-center gap-2"><span className="size-1.5 rounded-full bg-crop" />Ukai Reservoir · Tapi basin · Gujarat</div>
+          <div className="eyebrow flex items-center gap-2"><span className="relative flex size-1.5"><span className="absolute inline-flex size-full animate-ping rounded-full bg-crop opacity-60" /><span className="relative size-1.5 rounded-full bg-crop" /></span>Ukai Reservoir · Tapi basin · Gujarat</div>
           <h1 className="mt-3 text-[clamp(36px,5.2vw,76px)] font-normal leading-[0.98] tracking-[-0.045em]">
             Release{' '}
-            <span className="serif-accent text-[1.08em]"><CountUp value={rec?.release_cumecs ?? 0} delay={0.3} /> m³/s</span>{' '}
+            <span className="serif-accent telemetry text-[1.08em]"><RollingNumber value={Math.round(rec?.release_cumecs ?? 0)} duration={1} /> m³/s</span>{' '}
             today.
           </h1>
           <AnimatePresence mode="wait">
@@ -58,39 +63,48 @@ export function Console() {
 
       {/* Bento */}
       <div className="mt-8 grid grid-cols-12 gap-4">
-        <Reveal y={20} className="relative col-span-12 h-[520px] overflow-hidden rounded-[28px] bg-[#0c1117] lg:col-span-8 lg:h-auto lg:min-h-[520px]">
-          <CommandMap zoneData={zoneMap} />
-          <div className="glass absolute left-4 top-4 z-10 flex items-center gap-3 rounded-full px-3.5 py-2 text-xs text-fg">
+        <Reveal y={20} className="relative col-span-12 h-[520px] overflow-hidden rounded-[28px] bg-[#0c1117] shadow-[0_30px_70px_-30px_rgb(0_0_0/0.45)] ring-1 ring-line lg:col-span-8 lg:h-auto lg:min-h-[520px]">
+          <CommandMap zoneData={zoneMap} flow={rec?.by_canal_cumecs} hovered={hovered} selected={selected} onHover={setHovered} onSelect={setSelected} recalculating={isFetching} />
+          <div className="glass absolute left-3 top-3 z-10 flex items-center gap-2.5 whitespace-nowrap rounded-full px-3 py-1.5 text-[11px] text-fg md:left-4 md:top-4 md:gap-3 md:px-3.5 md:py-2 md:text-xs">
             <span className="flex items-center gap-1.5"><span className="size-2 rounded-full bg-crop" />≥90%</span>
             <span className="flex items-center gap-1.5"><span className="size-2 rounded-full bg-sun" />70–90%</span>
             <span className="flex items-center gap-1.5"><span className="size-2 rounded-full bg-alert" />&lt;70% supplied</span>
-            <span className="h-3 w-px bg-line" />
-            <span className="text-mut">Height = demand</span>
+            <span className="hidden h-3 w-px bg-line md:block" />
+            <span className="hidden text-mut md:inline">Height = demand</span>
           </div>
-          <div className="glass absolute bottom-4 left-4 z-10 rounded-2xl px-3.5 py-2.5 text-xs text-mut">
-            Schematic river and canals · prototype zones, not official boundaries
+          <AnimatePresence>
+            {sel && selected && (
+              <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 8 }} transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }} className="glass absolute bottom-4 right-4 z-10 flex items-center gap-3 rounded-2xl py-2 pl-3.5 pr-2 text-sm text-fg">
+                <span className="size-2 rounded-full" style={{ background: metColor(sel.met) }} />
+                <span>Zone {selected} · <RollingNumber value={Math.round(sel.met * 100)} />% supplied</span>
+                <button onClick={() => setSelected(null)} className="press grid size-7 place-items-center rounded-full hover:bg-surface" aria-label="Clear zone selection"><X className="size-3.5" /></button>
+              </motion.div>
+            )}
+          </AnimatePresence>
+          <div className="glass absolute bottom-4 left-4 z-10 hidden rounded-2xl px-3.5 py-2.5 text-xs text-mut md:block">
+            Water flows dam → weir → canals · particle speed follows today’s release · prototype zones
           </div>
         </Reveal>
 
         <div className="col-span-12 grid gap-4 sm:grid-cols-2 lg:col-span-4 lg:grid-cols-1">
-          <Reveal delay={0.1} className="card p-6">
-            <div className="flex items-center justify-between"><span className="eyebrow">Canal releases</span><ProvenanceBadge p="model" /></div>
+          <Reveal delay={0.1} className="card-primary lift p-6">
+            <div className="flex items-center justify-between"><span className="eyebrow flex items-center gap-2"><span className="relative flex size-1.5"><span className="absolute inline-flex size-full animate-ping rounded-full bg-crop opacity-70" /><span className="relative size-1.5 rounded-full bg-crop" /></span>Canal releases</span><ProvenanceBadge p="model" /></div>
             <div className="mt-5 space-y-4">
               {([['lbc', 'Left bank canal', 'bg-water'], ['rbc', 'Right bank canal', 'bg-crop']] as const).map(([k, name, c]) => {
                 const v = rec?.by_canal_cumecs[k] ?? 0
                 return (
                   <div key={k}>
-                    <div className="flex items-baseline justify-between"><span className="text-sm text-mut">{name}</span><span className="num text-lg font-semibold">{v.toFixed(0)}<span className="text-sm font-normal text-dim"> / {CAP[k]} m³/s</span></span></div>
-                    <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-raised">
+                    <div className="flex items-baseline justify-between"><span className="text-sm text-mut">{name}</span><span className="text-lg font-semibold"><RollingNumber value={Math.round(v)} className="telemetry" /><span className="text-sm font-normal text-dim"> / {CAP[k]} m³/s</span></span></div>
+                    <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-surface">
                       <motion.div className={`h-full rounded-full ${c}`} initial={{ width: 0 }} animate={{ width: `${(v / CAP[k]) * 100}%` }} transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1] }} />
                     </div>
                   </div>
                 )
               })}
             </div>
-            <div className="mt-6 flex items-center gap-4 rounded-2xl bg-raised p-4">
+            <div className="mt-6 flex items-center gap-4 rounded-2xl bg-surface p-4">
               <Ring value={met} size={68} stroke={7} color={metColor(met)} delay={0.2}>
-                <span className="num text-sm font-semibold"><CountUp value={met * 100} delay={0.2} />%</span>
+                <span className="text-sm font-semibold"><RollingNumber value={Math.round(met * 100)} />%</span>
               </Ring>
               <div className="text-sm leading-relaxed text-mut">
                 <div className="font-medium text-fg">Demand met</div>
@@ -106,13 +120,13 @@ export function Console() {
             </AnimatePresence>
           </Reveal>
 
-          <Reveal delay={0.2} className="card flex flex-col p-6">
+          <Reveal delay={0.2} className="card-primary lift flex flex-col p-6">
             <div className="flex items-center justify-between"><span className="eyebrow">Live storage</span><ProvenanceBadge p="simulated" /></div>
             <div className="mt-3 flex items-baseline gap-2">
-              <span className="num text-4xl font-semibold"><CountUp value={res?.storage_pct ?? 0} decimals={1} delay={0.3} />%</span>
-              <span className="num text-sm text-mut"><CountUp value={res?.storage_mcm ?? 0} delay={0.3} /> MCM</span>
+              <span className="text-4xl font-semibold"><RollingNumber value={res?.storage_pct ?? 0} decimals={1} />%</span>
+              <span className="text-sm text-mut"><RollingNumber value={Math.round(res?.storage_mcm ?? 0)} /> MCM</span>
             </div>
-            <div className="mt-4 h-24"><Tank pct={res?.storage_pct ?? 0} mddlPct={5} /></div>
+            <div className="mt-4 h-24 overflow-hidden rounded-2xl bg-surface"><Tank pct={res?.storage_pct ?? 0} mddlPct={5} /></div>
             <div className="mt-3 flex justify-between text-xs text-mut">
               <span className="num">Level {res?.level_m.toFixed(1)} m</span>
               {res && (
@@ -124,35 +138,49 @@ export function Console() {
           </Reveal>
         </div>
 
-        {/* KPI row */}
+        {/* KPI row: switches to the selected zone */}
         {[
-          { icon: <Sun className="size-5 text-sun" />, label: 'Reference ET today', v: today?.et0_mm ?? 0, d: 1, unit: 'mm', p: 'verified' as const, foot: 'FAO-56 · NASA POWER' },
+          sel
+            ? { icon: <Sun className="size-5 text-sun" />, label: `Crop ET · Zone ${selected}`, v: sel.etc_mm, d: 1, unit: 'mm', p: 'model' as const, foot: `Kc ${sel.kc.toFixed(2)} × reference ET` }
+            : { icon: <Sun className="size-5 text-sun" />, label: 'Reference ET today', v: today?.et0_mm ?? 0, d: 1, unit: 'mm', p: 'verified' as const, foot: 'FAO-56 · NASA POWER' },
           { icon: <CloudRain className="size-5 text-water" />, label: 'Rain, last 30 days', v: rain30, d: 0, unit: 'mm', p: 'verified' as const, foot: 'GPM IMERG' },
-          { icon: <Droplets className="size-5 text-crop" />, label: 'Crop demand', v: rec?.demand_mcm ?? 0, d: 1, unit: 'MCM', p: 'model' as const, foot: 'Kc × ET, at canal head' },
-          { icon: <Gauge className="size-5 text-water" />, label: 'Inflow', v: res?.inflow_cumecs ?? 0, d: 0, unit: 'm³/s', p: 'simulated' as const, foot: 'rain-runoff model' },
+          sel
+            ? { icon: <Droplets className="size-5 text-crop" />, label: `Demand · Zone ${selected}`, v: sel.demand_mcm, d: 2, unit: 'MCM', p: 'model' as const, foot: `${sel.allocated_mcm.toFixed(2)} MCM allocated` }
+            : { icon: <Droplets className="size-5 text-crop" />, label: 'Crop demand', v: rec?.demand_mcm ?? 0, d: 1, unit: 'MCM', p: 'model' as const, foot: 'Kc × ET, at canal head' },
+          sel
+            ? { icon: <Gauge className="size-5 text-water" />, label: `Soil water · Zone ${selected}`, v: sel.soil_mm, d: 0, unit: 'mm', p: 'model' as const, foot: 'root-zone bucket, of 120 mm' }
+            : { icon: <Gauge className="size-5 text-water" />, label: 'Inflow', v: res?.inflow_cumecs ?? 0, d: 0, unit: 'm³/s', p: 'simulated' as const, foot: 'rain-runoff model' },
         ].map((k, i) => (
-          <Reveal key={k.label} delay={0.1 + i * 0.06} className="card col-span-6 p-5 lg:col-span-3">
+          <Reveal key={i} delay={0.1 + i * 0.06} className="card lift col-span-6 p-5 lg:col-span-3">
             <div className="flex items-center justify-between">{k.icon}<ProvenanceBadge p={k.p} /></div>
-            <div className="mt-5 text-sm text-mut">{k.label}</div>
-            <div className="num mt-1 text-[34px] font-semibold leading-none"><CountUp value={k.v} decimals={k.d} delay={0.3} /><span className="ml-1 text-base font-normal text-mut">{k.unit}</span></div>
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.div key={k.label} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }} transition={{ duration: 0.2 }} className="mt-5 text-sm text-mut">{k.label}</motion.div>
+            </AnimatePresence>
+            <div className="mt-1 text-[34px] font-semibold leading-none"><RollingNumber value={k.v} decimals={k.d} /><span className="ml-1 text-base font-normal text-mut">{k.unit}</span></div>
             <div className="mt-2 text-xs text-dim">{k.foot}</div>
           </Reveal>
         ))}
 
         {/* Zones */}
-        <Reveal className="card col-span-12 p-6 lg:col-span-5">
+        <Reveal className="card col-span-12 p-5 lg:col-span-5">
           <div className="flex items-center justify-between"><span className="eyebrow">Zones today</span><ProvenanceBadge p="model" /></div>
-          <div className="mt-4 space-y-3.5">
+          <div className="mt-3 space-y-1.5">
             {(d?.zones ?? []).map((z, i) => (
-              <div key={z.zone_id} className="grid grid-cols-[52px_1fr_64px] items-center gap-3">
+              <button
+                key={z.zone_id}
+                onPointerEnter={() => setHovered(z.zone_id)}
+                onPointerLeave={() => setHovered(null)}
+                onClick={() => setSelected(selected === z.zone_id ? null : z.zone_id)}
+                className={`press grid w-full grid-cols-[52px_1fr_64px] items-center gap-3 rounded-xl px-2 py-1 text-left transition-[opacity,background-color] duration-300 ${focus && focus !== z.zone_id ? 'opacity-45' : 'opacity-100'} ${selected === z.zone_id ? 'bg-raised shadow-sm' : 'hover:bg-raised/60'}`}
+              >
                 <div className="text-sm"><span className="font-semibold">{z.zone_id}</span> <span className="text-xs text-dim">{z.canal.toUpperCase()}</span></div>
                 <div className="relative h-7 overflow-hidden rounded-lg bg-raised">
                   <motion.div className="absolute inset-y-0 left-0 rounded-lg opacity-25" style={{ background: metColor(z.met) }} initial={{ width: 0 }} animate={{ width: '100%' }} transition={{ duration: 0.8, delay: i * 0.05 }} />
                   <motion.div className="absolute inset-y-0 left-0 rounded-lg" style={{ background: metColor(z.met) }} initial={{ width: 0 }} animate={{ width: `${z.met * 100}%` }} transition={{ duration: 1.1, delay: 0.2 + i * 0.05, ease: [0.16, 1, 0.3, 1] }} />
                   <span className="num absolute inset-y-0 left-2.5 flex items-center text-xs font-medium text-white mix-blend-luminosity">{z.allocated_mcm.toFixed(2)} / {z.demand_mcm.toFixed(2)} MCM</span>
                 </div>
-                <div className="num text-right text-sm font-semibold" style={{ color: metColor(z.met) }}>{Math.round(z.met * 100)}%</div>
-              </div>
+                <div className="text-right text-sm font-semibold" style={{ color: metColor(z.met) }}><RollingNumber value={Math.round(z.met * 100)} />%</div>
+              </button>
             ))}
           </div>
         </Reveal>
@@ -184,6 +212,6 @@ export function Console() {
           </div>
         </Reveal>
       </div>
-    </div>
+    </CursorLight>
   )
 }

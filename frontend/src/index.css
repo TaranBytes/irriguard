@@ -114,3 +114,66 @@
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
+
+/* ---------- depth, micro-interactions, theme transition ---------- */
+@utility card-primary {
+  background: var(--raised);
+  border: 1px solid var(--line);
+  border-radius: 28px;
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--fg) 2%, transparent),
+    0 1px 2px rgb(17 18 20 / 0.04),
+    0 8px 24px -12px rgb(17 18 20 / 0.10),
+    0 28px 60px -28px rgb(17 18 20 / 0.14);
+  transition: transform .35s cubic-bezier(.22,1,.36,1), box-shadow .35s cubic-bezier(.22,1,.36,1), background-color .7s, border-color .7s;
+}
+.dark .card-primary {
+  box-shadow: 0 1px 0 rgb(255 255 255 / 0.05) inset, 0 10px 30px -12px rgb(0 0 0 / 0.6), 0 30px 70px -30px rgb(0 0 0 / 0.8);
+}
+@utility lift {
+  transition: transform .3s cubic-bezier(.22,1,.36,1), box-shadow .3s cubic-bezier(.22,1,.36,1);
+  @media (hover: hover) {
+    &:hover { transform: translateY(-2px); }
+  }
+}
+@utility press {
+  transition: transform .15s cubic-bezier(.22,1,.36,1), filter .2s, background-color .2s, opacity .2s;
+  &:active { transform: scale(0.97); }
+}
+
+.cursor-light::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  opacity: var(--ml, 0);
+  transition: opacity .5s ease;
+  background: radial-gradient(520px circle at var(--mx, 50%) var(--my, 50%), color-mix(in srgb, var(--water) 7%, transparent), transparent 60%);
+  z-index: 0;
+}
+.cursor-light > * { position: relative; z-index: 1; }
+
+/* Live telemetry: a restrained glow only in dark mode */
+.dark .telemetry { text-shadow: 0 0 18px color-mix(in srgb, var(--water) 45%, transparent); }
+
+/* Theme switch: every colour eases for ~700 ms */
+html.theme-anim, html.theme-anim *, html.theme-anim *::before, html.theme-anim *::after {
+  transition: background-color .7s cubic-bezier(.22,1,.36,1), color .7s cubic-bezier(.22,1,.36,1), border-color .7s cubic-bezier(.22,1,.36,1), box-shadow .7s cubic-bezier(.22,1,.36,1), fill .7s, stroke .7s !important;
+}
+::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+
+.honest-card {
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid var(--line);
+  box-shadow: 0 1px 2px rgb(17 18 20 / 0.03), 0 10px 30px -16px rgb(17 18 20 / 0.10);
+  transition: box-shadow .35s cubic-bezier(.22,1,.36,1), border-color .35s;
+  will-change: transform;
+}
+.honest-card:hover {
+  border-color: color-mix(in srgb, var(--water) 18%, var(--line));
+  box-shadow: 0 2px 4px rgb(17 18 20 / 0.04), 0 18px 40px -18px rgb(17 18 20 / 0.18);
+}
+.dark .honest-card { box-shadow: 0 1px 0 rgb(255 255 255 / 0.04) inset, 0 16px 40px -20px rgb(0 0 0 / 0.7); }
