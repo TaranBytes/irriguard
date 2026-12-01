@@ -46,7 +46,7 @@ _Updated with every meaningful change. Newest entries at the top of the log._
 ## Waiting on Sahib
 
 - India-WRIS Ukai daily level/storage (`data/MANUAL_STEPS.md` step 1). Until then the reservoir part runs on simulated data.
-- AppEEARS NDVI (step 3), IMD rainfall (step 2, optional).
+- AppEEARS NDVI: request submitted, waiting for NASA's email. IMD rainfall (step 2, optional).
 - Feedback on the polish pass (`media/polish-v4.webm`).
 - Accounts for India-WRIS and NASA Earthdata, signed in inside the Claude app browser so Claude can run the downloads.
 - Disk space: the Mac had ~4 GB free after installs.
@@ -56,7 +56,8 @@ _Updated with every meaningful change. Newest entries at the top of the log._
 ### 2026-12-03 (early morning, IST), data access
 - India-WRIS needs no account for reservoir data. Path: Water Data → Reservoir viewer → Data / Report Download (CWC, Level & Storage Timeseries, Gujarat, Ukai, Daily; data 1991–2026). The time-series download page has no reservoir dataset. The viewer's dropdowns only fill once its map loads, so it can't be scripted headless; Sahib downloads, or Claude drives the visible browser pane.
 - Loader ready: `backend/app/db/load_wris.py` (matches columns by keyword, converts BCM → MCM, tags rows verified).
-- AppEEARS rejected `prototype_zones.geojson`; wrote a strict copy `data/geo/appeears_zones.json` (ASCII, closed rings, one property).
+- AppEEARS rejected the first upload; wrote a strict copy `data/geo/appeears_zones.json` (ASCII, closed rings, one property). The second upload of the zones file was accepted.
+- AppEEARS request `irriguard_ndvi_zones` submitted on Sahib's account: 6 zones, 01-01-2015 → 30-11-2026, MOD13Q1.061 `_250m_16_days_NDVI` + `_250m_16_days_pixel_reliability`, GeoTIFF, Geographic. NASA emails when ready; then download the `-Statistics.csv` files to `data/raw/appeears/`.
 
 ### 2026-12-03 (night, IST), polish pass (Sahib: no redesign, make it premium)
 - Hero ribbon: glass blades with environment reflections, fog for depth, slow twist, parallax, blades near the cursor lean/lift/brighten; forms on load in ~1.1 s. Lazy-loaded chunk, paused off-screen, 90 blades and no cursor effects on phones/weak devices, static under reduced motion.
