@@ -1,0 +1,33 @@
+# Ukai system constants for the optimiser. EVERY value starts as null.
+# Fill one only from a document you can cite; set verified: true when it is
+# copied from an official source (CWC / India-WRIS / NWRWS&K / project report),
+# leave false when it comes from a paper or is assumed.
+# The prototype's current numbers (live 6,600 MCM, FRL 105.2 m, canal 180 m3/s)
+# are DEMO values and are deliberately NOT copied here.
+
+reservoir:
+  frl_m:                 {value: null, unit: m,   source: null, url: null, verified: false}
+  mddl_m:                {value: null, unit: m,   source: null, url: null, verified: false}
+  dead_storage_mcm:      {value: null, unit: MCM, source: null, url: null, verified: false}
+  gross_storage_mcm:     {value: null, unit: MCM, source: null, url: null, verified: false}
+  live_storage_mcm:      {value: null, unit: MCM, source: null, url: null, verified: false}
+  catchment_area_km2:    {value: null, unit: km2, source: null, url: null, verified: false}
+  area_capacity_table:   {value: null, note: "file name of level-area-capacity table", source: null, verified: false}
+
+rule_curve:
+  # e.g. list of {date: "MM-DD", max_level_m: x}
+  monsoon_upper_levels:  {value: null, source: null, url: null, verified: false}
+
+canals:
+  kakrapar_weir:         {lat: null, lon: null, source: null, verified: false}
+  left_bank_main_canal_capacity_m3s:  {value: null, source: null, url: null, verified: false}
+  right_bank_main_canal_capacity_m3s: {value: null, source: null, url: null, verified: false}
+  culturable_command_area_ha:         {value: null, source: null, url: null, verified: false}
+
+other_users:
+  surat_drinking_water_mcm_day: {value: null, source: null, url: null, verified: false}
+  industry_mcm_day:             {value: null, source: null, url: null, verified: false}
+  environmental_flow_m3s:       {value: null, source: null, url: null, verified: false}
+
+efficiencies:
+  conveyance_plus_application: {value: null, source: null, url: null, verified: false}

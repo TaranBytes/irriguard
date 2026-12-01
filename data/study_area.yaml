@@ -1,0 +1,50 @@
+# Irriguard study-area geometry used by every data script.
+# STATUS: APPROXIMATE. Every box and point below was set by hand from general
+# geography (Ukai dam on the Tapi, Gujarat; Ukai-Kakrapar canal command in
+# Surat / Tapi / Navsari / Bharuch districts). None of it has been checked
+# against an official boundary yet. Replace with India-WRIS basin and
+# command-area layers when they are downloaded, then set verified: true.
+# Written 2026-10-04.
+
+verified: false
+
+ukai_dam:
+  name: Ukai Dam (Tapi river)
+  lat: 21.25
+  lon: 73.59
+  note: approximate dam location, to be checked against India-WRIS project page
+
+# Upper Tapi catchment that drains into Ukai (roughly 62,000 km2, mostly MP and
+# Maharashtra). A rectangle over-covers the basin; use only until the
+# India-WRIS / HydroBASINS polygon is available.
+catchment_box:
+  lat_min: 20.5
+  lat_max: 22.5
+  lon_min: 73.6
+  lon_max: 78.4
+
+# Ukai-Kakrapar command area (left and right bank canals), south Gujarat.
+command_box:
+  lat_min: 20.7
+  lat_max: 21.7
+  lon_min: 72.6
+  lon_max: 73.6
+
+# Representative points inside the command area for point weather series.
+command_points:
+  - id: kakrapar
+    name: Kakrapar weir (canal head)
+    lat: 21.28
+    lon: 73.36
+  - id: bardoli
+    name: Bardoli (central command)
+    lat: 21.12
+    lon: 73.11
+  - id: surat
+    name: Surat (western command)
+    lat: 21.17
+    lon: 72.83
+  - id: navsari
+    name: Navsari (southern command)
+    lat: 20.95
+    lon: 72.92

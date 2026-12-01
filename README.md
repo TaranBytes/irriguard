@@ -1,0 +1,47 @@
+# Irriguard
+
+Daily release **decision-support** prototype for Ukai Reservoir (Tapi basin, Gujarat). It recommends canal releases from reservoir state, crop water demand and rainfall. **It never controls the dam.** BTech major project (research prototype).
+
+Every value in the system carries a provenance label: `verified` (public measured or reanalysis data, or derived from it), `literature` (published coefficients), `model` (output of a model run here) or `simulated` (demo values, used only where real data is not available yet). No ML claim is made where no model runs.
+
+## Layout
+
+| Path | What |
+|---|---|
+| `backend/` | FastAPI API, data pipeline, models, tests |
+| `frontend/` | New React UI (being built) |
+| `data/raw/` | Untouched downloads with per-source README and metadata |
+| `data/processed/` | Analysis-ready series built by the pipeline |
+| `data/qc/QC_REPORT.md` | Data quality check |
+| `data/MANUAL_STEPS.md` | Downloads that must be done by hand (India-WRIS, IMD, AppEEARS) |
+| `reference/` | Original project brief and docs from the mid-sem prototype |
+| `PROGRESS.md` | Running progress log and plan |
+
+## Run the backend
+
+Needs Python 3.9+.
+
+```bash
+python3 -m venv backend/.venv
+backend/.venv/bin/pip install -r backend/requirements.txt
+backend/.venv/bin/python -m backend.app.pipeline.build      # builds data/processed
+backend/.venv/bin/uvicorn backend.app.main:app --reload --port 8000
+```
+
+API docs then live at http://localhost:8000/docs. Tests: `backend/.venv/bin/python -m pytest -q backend/tests`.
+
+## Data in use
+
+| Data | Source | Coverage | Status |
+|---|---|---|---|
+| Weather + reference ET (FAO-56) | NASA POWER (MERRA-2, CERES) | 2000-01-01 → 2026-06-29 | verified (reanalysis) |
+| Rainfall, command area and catchment | GPM IMERG | 2000-06-01 → 2026-09-14 | verified (satellite estimate) |
+| Ground check | NOAA GSOD Surat | 2000–2025 | verified |
+| Ukai level, storage, inflow | India-WRIS | – | **missing, manual download** |
+| Ukai limits (FRL, MDDL, canal capacity) | Project documents | – | **missing** |
+
+### Method notes
+
+- ET0 uses FAO-56 Penman–Monteith (Allen et al. 1998) with Ra from POWER `TOA_SW_DWN`. MERRA-2 dew point is 3.79 °C drier than the Surat station, so dew point is bias-corrected by +3.79 °C (capped at Tmin). The uncorrected value is kept as `et0_raw_mm`.
+- The four command points fall in two MERRA-2 cells, so the command-area series is a plain mean.
+- Study-area boxes and zones are approximate (`data/study_area.yaml`, `verified: false`).
