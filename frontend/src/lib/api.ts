@@ -74,6 +74,7 @@ export interface Decision {
     floor_mcm: number
     reserve_target_mcm: number
     provenance: string
+    observed_on?: string | null
   }
   forecast: { date: string; et0_mm: number; rain_mm: number }[]
   plan: { day: number; release_cumecs: { lbc: number; rbc: number }; storage_end_mcm: number }[]

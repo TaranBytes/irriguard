@@ -10,7 +10,7 @@ Decision: how much to release into each canal on each day of a short horizon
   subject to
      x_z,t + short_z,t = D_z,t                     demand balance (gross, at canal head)
      Σ_{z on canal c} x_z,t = r_c,t ≤ cap_c        canal capacity
-     S_t+1 = S_t + I_t − Σ_c r_c,t − E_t − R_min   mass balance
+     S_t+1 = S_t + I_t − Σ_c r_c,t − E_t − R_min − R_other   mass balance
      S_t ≥ S_floor                                 storage floor (MDDL + dead reserve)
      S_H + reserve_gap ≥ S_reserve                 soft carry-over target
      short_z,t ≤ max_fraction_short·D_z,t
@@ -24,7 +24,7 @@ from dataclasses import dataclass
 import pulp
 
 from .crops import ZONE_CANAL
-from .reservoir import CANAL_CAP_CUMECS, CUMECS_TO_MCM_DAY, MIN_RELEASE_MCM
+from .reservoir import CANAL_CAP_CUMECS, CUMECS_TO_MCM_DAY, MIN_RELEASE_MCM, OTHER_RELEASE_MCM
 
 
 @dataclass
@@ -69,7 +69,7 @@ def solve(inp: OptInput) -> dict:
             m += sh[z, t] <= frac * d
         for c in caps:
             m += pulp.lpSum(x[z, t] for z in zones if ZONE_CANAL[z] == c) == r[c, t]
-        m += S[t + 1] == S[t] + inp.inflow_mcm[t] - pulp.lpSum(r[c, t] for c in caps) - inp.evap_mcm[t] - MIN_RELEASE_MCM
+        m += S[t + 1] == S[t] + inp.inflow_mcm[t] - pulp.lpSum(r[c, t] for c in caps) - inp.evap_mcm[t] - MIN_RELEASE_MCM - OTHER_RELEASE_MCM
     m += S[H] + gap >= inp.reserve_target_mcm
 
     status = m.solve(pulp.PULP_CBC_CMD(msg=False))

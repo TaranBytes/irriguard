@@ -40,18 +40,24 @@ _Updated with every meaningful change. Newest entries at the top of the log._
 
 - ET0 from MERRA-2 is high in the dry season (April mean 8.1 mm/d after the dew-point fix; published values for Surat are nearer 6–7). Next: check against IMD or published Surat ET0 and calibrate wind/radiation if needed.
 - Crop shares per zone and planting dates are assumptions; Kc values are FAO-56 literature values.
-- Reservoir parameters (capacity 6,600 MCM, FRL, MDDL, canal capacities 110/70 m³/s) are demo reference values. Simulated storage rarely falls below 45 %, so the hedging logic is shown through the scenario controls.
+- MDDL (82.3 m) and canal capacities (110/70 m³/s) are still demo reference values; capacity and FRL are now verified. India-WRIS has no inflow/outflow for Ukai, so inflow comes from the calibrated rain-runoff model.
+- Verified storage ends 12 Dec 2023; later dates use the calibrated model.
 - Weather ends 29 Jun 2026, so the app runs in replay mode (pick a past date) instead of "today".
 
 ## Waiting on Sahib
 
-- India-WRIS Ukai daily level/storage (`data/MANUAL_STEPS.md` step 1). Until then the reservoir part runs on simulated data.
 - AppEEARS NDVI: request submitted, waiting for NASA's email. IMD rainfall (step 2, optional).
 - Feedback on the polish pass (`media/polish-v4.webm`).
 - Accounts for India-WRIS and NASA Earthdata, signed in inside the Claude app browser so Claude can run the downloads.
 - Disk space: the Mac had ~4 GB free after installs.
 
 ## Log
+
+### 2026-12-03 (early morning, IST), real Ukai data
+- India-WRIS download done (form filled by Claude in the browser pane, personal purpose form by Sahib). File in `data/raw/india_wris/`, details in its README. 3,707 verified days of Ukai level and live storage, 2009-01-02 → 2023-12-12. Loaded into `reservoir_daily` (provenance verified).
+- Verified constants replace demo ones: live capacity 7,414 MCM (was 6,600 demo), FRL 105.156 m. Level–storage cubic fitted on observations (RMSE 0.15 m).
+- Reservoir model calibrated by grid search on observed storage: runoff c = 0.20, recession k = 0.96, other (hydropower/non-irrigation) releases 20 MCM/day → RMSE 1,113 MCM (15 % of capacity), r = 0.89. Observed seasonal cycle: ~85 % full in Oct–Nov, ~30 % in June.
+- Decisions now start from the **verified** storage when India-WRIS has a reading within 2 days; otherwise the calibrated model (labelled simulated). Default demo date moved to **15 Apr 2023** (verified storage 58 %, release 165 m³/s, 83 % of demand met, right bank canal at capacity). 7 tests pass.
 
 ### 2026-12-03 (early morning, IST), data access
 - India-WRIS needs no account for reservoir data. Path: Water Data → Reservoir viewer → Data / Report Download (CWC, Level & Storage Timeseries, Gujarat, Ukai, Daily; data 1991–2026). The time-series download page has no reservoir dataset. The viewer's dropdowns only fill once its map loads, so it can't be scripted headless; Sahib downloads, or Claude drives the visible browser pane.

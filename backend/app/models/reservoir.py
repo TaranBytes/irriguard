@@ -7,11 +7,14 @@ withdrawals from the demand model. Every output is labelled "simulated".
   Q_t   = k·Q_{t-1} + (1-k)·c·P_t·A        (linear-reservoir runoff, MCM/day)
   S_t+1 = S_t + Q_t − R_t − E_t − spill     (live storage, MCM)
 
-Parameters are reference values for the prototype, not calibrated:
+Parameters:
   A   = 62,225 km² catchment (1 mm over A = 62.2 MCM)
-  c   = 0.22 runoff coefficient (gives ~14 BCM/yr mean inflow)
-  k   = 0.93 recession constant
-  live capacity 6,600 MCM, FRL 105.2 m, MDDL 82.3 m (demo reference values)
+  live capacity 7,414 MCM and FRL 105.156 m: VERIFIED, India-WRIS (Gujarat agency)
+  level–storage curve: cubic fitted to 3,707 observed India-WRIS days (RMSE 0.15 m)
+  c = 0.20, k = 0.96, other releases 20 MCM/day (hydropower and non-irrigation):
+      CALIBRATED by grid search against observed daily storage 2009–2023
+      (RMSE 1,113 MCM ≈ 15 % of capacity, r = 0.89)
+  MDDL 82.3 m: demo reference value, not verified
 """
 from __future__ import annotations
 
@@ -20,13 +23,14 @@ import pandas as pd
 
 CATCHMENT_KM2 = 62_225
 MCM_PER_MM = CATCHMENT_KM2 / 1000  # 1 mm over the catchment, in MCM
-RUNOFF_C = 0.22
-RECESSION_K = 0.93
-LIVE_CAPACITY_MCM = 6600.0
-FRL_M = 105.2
+RUNOFF_C = 0.20
+RECESSION_K = 0.96
+LIVE_CAPACITY_MCM = 7414.0
+FRL_M = 105.156
 MDDL_M = 82.3
 MAX_SURFACE_KM2 = 600.0
 MIN_RELEASE_MCM = 1.5  # environmental flow + domestic/industrial supply
+OTHER_RELEASE_MCM = 20.0  # hydropower and other non-irrigation releases (calibrated)
 CANAL_CAP_CUMECS = {"lbc": 110.0, "rbc": 70.0}  # demo reference split of 180 m3/s
 CUMECS_TO_MCM_DAY = 0.0864
 
@@ -34,13 +38,16 @@ PARAMS = {
     "catchment_km2": CATCHMENT_KM2, "runoff_coefficient": RUNOFF_C, "recession_k": RECESSION_K,
     "live_capacity_mcm": LIVE_CAPACITY_MCM, "frl_m": FRL_M, "mddl_m": MDDL_M,
     "canal_capacity_cumecs": CANAL_CAP_CUMECS, "min_release_mcm_day": MIN_RELEASE_MCM,
-    "status": "demo reference values, not verified",
+    "other_release_mcm_day": 20.0,
+    "status": "capacity and FRL verified (India-WRIS); runoff parameters calibrated on 2009-2023 storage; MDDL and canal capacities demo",
 }
 
 
+LEVEL_CURVE = [0.07285465418397714, -1.2763929414165525, 9.241488945542299, 77.2968631654408]  # level (m) vs storage (BCM), fitted on India-WRIS data
+
+
 def level_from_storage(s_mcm):
-    frac = np.clip(np.asarray(s_mcm) / LIVE_CAPACITY_MCM, 0, 1)
-    return MDDL_M + (FRL_M - MDDL_M) * frac ** 0.6
+    return np.polyval(LEVEL_CURVE, np.clip(np.asarray(s_mcm, dtype=float), 0, LIVE_CAPACITY_MCM) / 1000)
 
 
 def evaporation_mcm(s_mcm: float, et0_mm: float) -> float:
@@ -72,9 +79,10 @@ def simulate(weather: pd.DataFrame, demand_total_mcm: pd.Series, start_pct: floa
             et0 = clim_et0.get(d.dayofyear, 4.5)
         irr = min(float(demand_total_mcm.get(d, 0.0)), cap_mcm)
         evap = evaporation_mcm(s, et0)
-        avail = s + q[d] - evap - MIN_RELEASE_MCM
+        avail = s + q[d] - evap - MIN_RELEASE_MCM - OTHER_RELEASE_MCM
         irr = max(0.0, min(irr, avail))
-        s_new = s + q[d] - evap - MIN_RELEASE_MCM - irr
+        other = min(OTHER_RELEASE_MCM, max(0.0, s + q[d] - evap - MIN_RELEASE_MCM))
+        s_new = s + q[d] - evap - MIN_RELEASE_MCM - other - irr
         spill = max(0.0, s_new - LIVE_CAPACITY_MCM)
         s_new = min(max(s_new, 0.0), LIVE_CAPACITY_MCM)
         rows.append((d, s_new, q[d], irr, evap, spill))

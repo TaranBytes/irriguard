@@ -55,6 +55,14 @@ def demand_zones(start: str = "2026-01-01", end: str = "2026-06-29"):
     return envelope(_rec(d), "model", "FAO-56 Kc × ET0 bucket model")
 
 
+@router.get("/reservoir/observed")
+def reservoir_observed_series(start: str = "2009-01-01", end: str = "2026-12-31"):
+    from ..data_store import reservoir_observed
+    r = reservoir_observed()
+    r = r[(r["date"] >= start) & (r["date"] <= end)]
+    return envelope(_rec(r), "verified", "India-WRIS, Ukai daily level and live storage (Gujarat agency)")
+
+
 @router.get("/reservoir/series")
 def reservoir_series(start: str = "2025-01-01", end: str = "2026-06-29"):
     r = svc.reservoir_history()

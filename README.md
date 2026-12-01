@@ -26,6 +26,7 @@ python3 -m venv backend/.venv
 backend/.venv/bin/pip install -r backend/requirements.txt
 backend/.venv/bin/python -m backend.app.pipeline.build      # builds data/processed
 backend/.venv/bin/python -m backend.app.db.load             # loads it into Postgres (see Database)
+backend/.venv/bin/python -m backend.app.db.load_wris data/raw/india_wris/*.xlsx   # Ukai storage
 backend/.venv/bin/uvicorn backend.app.main:app --reload --port 8000
 ```
 
@@ -61,9 +62,9 @@ Tables: `weather_daily`, `et0_point_daily`, `zones` (PostGIS polygons), `reservo
 1. **Demand (model):** for each zone, ETc = Kc × ET0 (FAO-56). A root-zone bucket (120 mm) stores 80 % of rain; what the crop needs beyond it is the net irrigation requirement, converted to MCM at the canal head with 70 % irrigable area and 45 % overall efficiency.
 2. **Forecast:** next 10 days of ET0 blend the last 7 days into the 2001–2025 climatology; rain uses climatology; inflow recedes from today's value.
 3. **Optimise (PuLP linear programme):** choose daily releases for both canals over 10 days to minimise unmet demand, keep shortfalls fair across zones, and hold a carry-over reserve for the rest of the dry season, within canal capacity and above the storage floor. Only day 1 is recommended; it is re-solved every day.
-4. **Reservoir (simulated for now):** rain-runoff from real catchment rainfall plus a daily mass balance, until the India-WRIS Ukai series is loaded.
+4. **Reservoir:** starts from the verified India-WRIS storage on that date when one exists (2009–2023). Otherwise, and for inflow, a rain-runoff model on real catchment rainfall, calibrated against the observed storage (r = 0.89), stands in and is labelled simulated.
 
-The app runs in replay mode: pick any date from 2001 to 29 Jun 2026 and see what Irriguard would have recommended that morning.
+The app runs in replay mode: pick any date from 2001 to 29 Jun 2026 and see what Irriguard would have recommended that morning. The default demo date is 15 Apr 2023, which has verified storage.
 
 ## Data in use
 
@@ -72,8 +73,10 @@ The app runs in replay mode: pick any date from 2001 to 29 Jun 2026 and see what
 | Weather + reference ET (FAO-56) | NASA POWER (MERRA-2, CERES) | 2000-01-01 → 2026-06-29 | verified (reanalysis) |
 | Rainfall, command area and catchment | GPM IMERG | 2000-06-01 → 2026-09-14 | verified (satellite estimate) |
 | Ground check | NOAA GSOD Surat | 2000–2025 | verified |
-| Ukai level, storage, inflow | India-WRIS | – | **missing, manual download** |
-| Ukai limits (FRL, MDDL, canal capacity) | Project documents | – | **missing** |
+| Ukai level and live storage | India-WRIS (Gujarat agency) | 2009-01-02 → 2023-12-12, 3,707 days | verified |
+| Ukai FRL 105.156 m, live capacity 7,414 MCM | India-WRIS | – | verified |
+| Ukai inflow | calibrated rain-runoff model on IMERG catchment rain | 2000 → 2026 | model |
+| MDDL, canal capacities | – | – | demo reference values |
 
 ### Method notes
 

@@ -25,9 +25,9 @@ def _read(path: Path) -> pd.DataFrame:
     else:
         df = pd.read_csv(path)
     # some exports put a title row above the header: find the row that mentions a date
-    if not any("date" in str(c).lower() for c in df.columns):
-        for i in range(min(10, len(df))):
-            if any("date" in str(v).lower() for v in df.iloc[i].values):
+    if not any(str(c).strip().lower() == "date" for c in df.columns):
+        for i in range(min(15, len(df))):
+            if any(str(v).strip().lower() == "date" for v in df.iloc[i].values):
                 df.columns = df.iloc[i].astype(str)
                 df = df.iloc[i + 1 :]
                 break
@@ -47,14 +47,18 @@ def normalise(df: pd.DataFrame) -> pd.DataFrame:
     name_col = _pick(cols, "reservoir") or _pick(cols, "name")
     if name_col is not None:
         df = df[df[name_col].astype(str).str.contains("ukai", case=False, na=False)]
-    date_c = _pick(cols, "date")
+    date_c = next((c for c in cols if str(c).strip().lower() == "date"), None) or _pick(cols, "date")
     level_c = _pick(cols, "level", avoid=("frl", "full", "mddl"))
     stor_c = _pick(cols, "current", "storage") or _pick(cols, "live", "storage", avoid=("frl", "capacity"))
     in_c = _pick(cols, "inflow")
     out_c = _pick(cols, "outflow")
+    if stor_c is None:
+        stor_c = _pick(cols, "storage", avoid=("cap",))
     if date_c is None or stor_c is None:
         raise SystemExit(f"Could not find date/storage columns in {cols}")
-    out = pd.DataFrame({"date": pd.to_datetime(df[date_c], dayfirst=True, errors="coerce")})
+    raw_dates = df[date_c].astype(str).str.strip()
+    iso = raw_dates.str.match(r"^\d{4}-\d{2}-\d{2}").mean() > 0.5
+    out = pd.DataFrame({"date": pd.to_datetime(raw_dates, dayfirst=not iso, errors="coerce", format="%Y-%m-%d" if iso else None)})
     stor = pd.to_numeric(df[stor_c], errors="coerce")
     if "bcm" in str(stor_c).lower() or stor.max() < 50:  # BCM values are single digits
         stor = stor * 1000
@@ -62,7 +66,15 @@ def normalise(df: pd.DataFrame) -> pd.DataFrame:
     out["level_m"] = pd.to_numeric(df[level_c], errors="coerce").values if level_c is not None else None
     out["inflow_cumecs"] = pd.to_numeric(df[in_c], errors="coerce").values if in_c is not None else None
     out["outflow_cumecs"] = pd.to_numeric(df[out_c], errors="coerce").values if out_c is not None else None
-    return out.dropna(subset=["date"]).drop_duplicates("date").sort_values("date")
+    # QC: India-WRIS writes 0 storage on days with no reading (level blank) -> missing.
+    no_reading = out["level_m"].isna() & (out["live_storage_mcm"].fillna(0) <= 0) if level_c is not None else out["live_storage_mcm"].fillna(0) <= 0
+    out.loc[no_reading, "live_storage_mcm"] = None
+    # QC: physically impossible levels (e.g. a 329.84 m typo against FRL 105.16 m)
+    if level_c is not None:
+        bad = (out["level_m"] < 60) | (out["level_m"] > 110)
+        out.loc[bad, "level_m"] = None
+    out = out.dropna(subset=["date"]).dropna(subset=["live_storage_mcm", "level_m"], how="all")
+    return out.drop_duplicates("date").sort_values("date")
 
 
 def main(paths: list[str]) -> None:

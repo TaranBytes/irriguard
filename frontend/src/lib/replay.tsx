@@ -1,6 +1,6 @@
 import { createContext, useContext, useState } from 'react'
 
-const DEFAULT = '2026-04-15'
+const DEFAULT = '2023-04-15'
 const Ctx = createContext<{ date: string; setDate: (d: string) => void }>({ date: DEFAULT, setDate: () => {} })
 
 export function ReplayProvider({ children }: { children: React.ReactNode }) {

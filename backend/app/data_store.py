@@ -50,3 +50,14 @@ def zones_geojson() -> dict:
 @lru_cache
 def manifest() -> dict:
     return json.loads((PROCESSED / "manifest.json").read_text())
+
+
+@lru_cache
+def reservoir_observed() -> pd.DataFrame:
+    """Verified Ukai daily level/storage from India-WRIS (empty if not loaded)."""
+    with connect() as conn, conn.cursor() as cur:
+        cur.execute("SELECT date, level_m, live_storage_mcm FROM reservoir_daily WHERE provenance = 'verified' ORDER BY date")
+        df = pd.DataFrame(cur.fetchall(), columns=["date", "level_m", "live_storage_mcm"])
+    df["date"] = pd.to_datetime(df["date"])
+    df[["level_m", "live_storage_mcm"]] = df[["level_m", "live_storage_mcm"]].astype(float)
+    return df

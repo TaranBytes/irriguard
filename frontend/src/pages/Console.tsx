@@ -121,14 +121,14 @@ export function Console() {
           </Reveal>
 
           <Reveal delay={0.2} className="card-primary lift flex flex-col p-6">
-            <div className="flex items-center justify-between"><span className="eyebrow">Live storage</span><ProvenanceBadge p="simulated" /></div>
+            <div className="flex items-center justify-between"><span className="eyebrow">Live storage</span><ProvenanceBadge p={res?.provenance === 'verified' ? 'verified' : 'simulated'} /></div>
             <div className="mt-3 flex items-baseline gap-2">
               <span className="text-4xl font-semibold"><RollingNumber value={res?.storage_pct ?? 0} decimals={1} />%</span>
               <span className="text-sm text-mut"><RollingNumber value={Math.round(res?.storage_mcm ?? 0)} /> MCM</span>
             </div>
             <div className="mt-4 h-24 overflow-hidden rounded-2xl bg-surface"><Tank pct={res?.storage_pct ?? 0} mddlPct={5} /></div>
             <div className="mt-3 flex justify-between text-xs text-mut">
-              <span className="num">Level {res?.level_m.toFixed(1)} m</span>
+              <span className="num">Level {res?.level_m.toFixed(1)} m{res?.observed_on ? ` · India-WRIS ${res.observed_on}` : ''}</span>
               {res && (
                 <span className={`flex items-center gap-1 ${res.storage_change_7d_pct < 0 ? 'text-sun' : 'text-crop'}`}>
                   {res.storage_change_7d_pct < 0 ? <ArrowDownRight className="size-3.5" /> : <ArrowUpRight className="size-3.5" />}{res.storage_change_7d_pct.toFixed(1)}% in 7 days
@@ -149,7 +149,7 @@ export function Console() {
             : { icon: <Droplets className="size-5 text-crop" />, label: 'Crop demand', v: rec?.demand_mcm ?? 0, d: 1, unit: 'MCM', p: 'model' as const, foot: 'Kc × ET, at canal head' },
           sel
             ? { icon: <Gauge className="size-5 text-water" />, label: `Soil water · Zone ${selected}`, v: sel.soil_mm, d: 0, unit: 'mm', p: 'model' as const, foot: 'root-zone bucket, of 120 mm' }
-            : { icon: <Gauge className="size-5 text-water" />, label: 'Inflow', v: res?.inflow_cumecs ?? 0, d: 0, unit: 'm³/s', p: 'simulated' as const, foot: 'rain-runoff model' },
+            : { icon: <Gauge className="size-5 text-water" />, label: 'Inflow', v: res?.inflow_cumecs ?? 0, d: 0, unit: 'm³/s', p: 'model' as const, foot: 'calibrated rain-runoff model' },
         ].map((k, i) => (
           <Reveal key={i} delay={0.1 + i * 0.06} className="card lift col-span-6 p-5 lg:col-span-3">
             <div className="flex items-center justify-between">{k.icon}<ProvenanceBadge p={k.p} /></div>

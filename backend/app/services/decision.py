@@ -11,7 +11,7 @@ from functools import lru_cache
 import numpy as np
 import pandas as pd
 
-from ..data_store import command_area_daily, zones_geojson
+from ..data_store import command_area_daily, reservoir_observed, zones_geojson
 from ..models.crops import ZONE_CANAL, ZONE_CROPS, zone_kc
 from ..models.demand import ASSUMPTIONS, EFFICIENCY, IRRIGABLE_FRACTION, RAIN_FACTOR, TAW_MM, all_zones
 from ..models.optimise import OptInput, solve
@@ -20,7 +20,7 @@ from ..models.reservoir import (
     evaporation_mcm, level_from_storage, simulate,
 )
 
-DEFAULT_DATE = "2026-04-15"
+DEFAULT_DATE = "2023-04-15"
 MONSOON_ONSET_DOY = 166  # ~15 June, typical onset over south Gujarat
 FLOOR_PCT = 5.0
 
@@ -114,7 +114,21 @@ def decide(date_str: str = DEFAULT_DATE, horizon: int = 10, hedge: float = 1.1,
     if date not in res.index:
         raise ValueError(f"No data for {date_str}")
     state = res.loc[date]
-    storage = float(storage_pct / 100 * LIVE_CAPACITY_MCM) if storage_pct is not None else float(state["storage_mcm"])
+    # Prefer the verified India-WRIS observation (same day, or up to 2 days earlier)
+    obs = reservoir_observed().dropna(subset=["live_storage_mcm"]).set_index("date")["live_storage_mcm"]
+    near = obs.loc[date - pd.Timedelta(days=2): date]
+    obs_date = str(near.index[-1].date()) if len(near) else None
+    if storage_pct is not None:
+        storage, storage_prov = float(storage_pct / 100 * LIVE_CAPACITY_MCM), "scenario"
+    elif obs_date:
+        storage, storage_prov = float(near.iloc[-1]), "verified"
+    else:
+        storage, storage_prov = float(state["storage_mcm"]), "simulated"
+    prev = obs.loc[date - pd.Timedelta(days=9): date - pd.Timedelta(days=5)]
+    if storage_prov == "verified" and len(prev):
+        change7 = (storage - float(prev.iloc[-1])) / LIVE_CAPACITY_MCM * 100
+    else:
+        change7 = float(state["storage_pct"] - res.loc[:date].iloc[-8]["storage_pct"])
     fc = forecast(date, horizon)
     inflow0 = float(state["inflow_mcm"])
     inflow = [inflow0 * RECESSION_K ** (t + 1) * inflow_scale for t in range(horizon)]
@@ -164,10 +178,11 @@ def decide(date_str: str = DEFAULT_DATE, horizon: int = 10, hedge: float = 1.1,
             "storage_pct": round(storage / LIVE_CAPACITY_MCM * 100, 2),
             "level_m": round(float(level_from_storage(storage)), 2),
             "inflow_cumecs": round(inflow0 / CUMECS_TO_MCM_DAY, 1),
-            "storage_change_7d_pct": round(float(state["storage_pct"] - res.loc[:date].iloc[-8]["storage_pct"]), 2),
+            "storage_change_7d_pct": round(change7, 2),
+            "observed_on": obs_date,
             "floor_mcm": floor,
             "reserve_target_mcm": round(target, 1),
-            "provenance": "simulated" if storage_pct is None else "scenario",
+            "provenance": storage_prov,
         },
         "forecast": fc.assign(date=fc["date"].dt.strftime("%Y-%m-%d")).to_dict(orient="records"),
         "plan": result.get("plan", []),
@@ -176,5 +191,5 @@ def decide(date_str: str = DEFAULT_DATE, horizon: int = 10, hedge: float = 1.1,
                         "forecast": "ET0: persistence (last 7 d) blended into 2001-2025 climatology; rain: climatology; inflow: recession",
                         "storage_floor_pct": FLOOR_PCT},
         "provenance": {"weather": "verified", "demand": "model", "kc": "literature",
-                       "reservoir": "simulated", "recommendation": "model"},
+                       "reservoir": storage_prov, "inflow": "model", "recommendation": "model"},
     }

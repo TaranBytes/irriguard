@@ -42,3 +42,9 @@ def test_decision_hedges_when_storage_is_low():
     full = client.get("/api/decision?date=2026-04-15&storage_pct=80&hedge=2").json()["data"]
     low = client.get("/api/decision?date=2026-04-15&storage_pct=12&hedge=2").json()["data"]
     assert low["recommendation"]["release_cumecs"] < full["recommendation"]["release_cumecs"]
+
+
+def test_decision_uses_verified_storage_when_observed():
+    r = client.get("/api/decision?date=2023-04-15").json()["data"]
+    assert r["reservoir"]["provenance"] == "verified"
+    assert 0 < r["reservoir"]["storage_mcm"] <= 7414

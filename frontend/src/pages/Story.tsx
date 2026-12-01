@@ -52,7 +52,7 @@ export function Story() {
     return () => { window.removeEventListener('pointermove', move); document.removeEventListener('pointerleave', leave) }
   }, [q])
 
-  const { data: dec } = useQuery(decisionQuery({ date: '2026-04-15' }))
+  const { data: dec } = useQuery(decisionQuery({ date: '2023-04-15' }))
   const { data: clim } = useQuery({ queryKey: ['clim'], queryFn: () => api<ClimMonth[]>('/weather/climatology') })
   const { data: annual } = useQuery({ queryKey: ['annual'], queryFn: () => api<{ year: number; et0_mm: number; command_rain_mm: number }[]>('/weather/annual') })
   const climData = (clim?.data ?? []).map((m) => ({ ...m, name: MONTHS[m.month - 1], et0_month: m.et0_mm * 30.4, rain_month: m.command_rain_mm * 30.4 }))
@@ -165,7 +165,7 @@ export function Story() {
             { label: 'Days of weather analysed', v: 9754, d: 0, unit: '', p: 'verified' as const, foot: 'NASA POWER + GPM IMERG, 2000–2026' },
             { label: 'Reference ET per year', v: meanEt || 1897, d: 0, unit: 'mm', p: 'verified' as const, foot: 'FAO-56 Penman–Monteith' },
             { label: 'Crop water demand per year', v: 2.8, d: 1, unit: 'BCM', p: 'model' as const, foot: '6 zones, 2 canals' },
-            { label: 'Release advised, 15 Apr 2026', v: dec?.data.recommendation.release_cumecs ?? 0, d: 0, unit: 'm³/s', p: 'model' as const, foot: `${Math.round((dec?.data.recommendation.demand_met ?? 0) * 100)}% of demand met` },
+            { label: 'Release advised, 15 Apr 2023', v: dec?.data.recommendation.release_cumecs ?? 0, d: 0, unit: 'm³/s', p: 'model' as const, foot: `${Math.round((dec?.data.recommendation.demand_met ?? 0) * 100)}% of demand met` },
           ].map((s) => (
             <RevealItem key={s.label} className="card lift flex flex-col justify-between gap-6 p-7">
               <div className="flex items-start justify-between gap-2 text-[13px] text-mut">{s.label}<ProvenanceBadge p={s.p} /></div>
@@ -220,7 +220,7 @@ export function Story() {
             ['verified', 'Measured by satellites or ground stations, or computed directly from them.'],
             ['model', 'Worked out by Irriguard’s demand model or optimiser.'],
             ['literature', 'Published coefficients, such as FAO-56 crop factors.'],
-            ['simulated', 'A stand-in until the real series arrives, like Ukai storage from India-WRIS.'],
+            ['simulated', 'A stand-in only where no real series exists yet, such as storage after Dec 2023.'],
           ] as const).map(([p, d]) => (
             <RevealItem key={p}>
               <Tilt className="honest-card h-full rounded-[28px] p-6">

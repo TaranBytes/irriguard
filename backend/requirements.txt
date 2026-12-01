@@ -9,3 +9,4 @@ statsmodels
 httpx
 pytest
 psycopg[binary]
+openpyxl
