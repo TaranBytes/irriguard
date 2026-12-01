@@ -1,39 +1,9 @@
-/**
- * SIMULATED values. Used only until the India-WRIS Ukai series and the
- * backend optimiser are connected. Every value here is shown with a
- * "Simulated" badge in the UI.
- */
+/** Fixed map geometry for the Ukai command area (schematic, not surveyed). */
 export const UKAI = {
   name: 'Ukai Reservoir',
   river: 'Tapi',
   lngLat: [73.5897, 21.2536] as [number, number],
   liveCapacityMcm: 6600, // demo reference, not verified
-}
-
-export const demoReservoir = {
-  storagePct: 71.8,
-  storageMcm: 4739,
-  levelM: 101.6,
-  inflowCumecs: 312,
-  storageTrend7d: -0.9,
-}
-
-export const demoRecommendation = {
-  releaseCumecs: 142,
-  lbcCumecs: 88,
-  rbcCumecs: 54,
-  demandMet: 0.94,
-  canalCapacityCumecs: 180,
-}
-
-export type Stress = 'low' | 'moderate' | 'high'
-export const demoZones: Record<string, { stress: Stress; demandMcm: number; cropLabel: string }> = {
-  A: { stress: 'low', demandMcm: 1.42, cropLabel: 'Sugarcane, wheat' },
-  B: { stress: 'moderate', demandMcm: 1.88, cropLabel: 'Sugarcane' },
-  C: { stress: 'low', demandMcm: 1.21, cropLabel: 'Wheat, vegetables' },
-  D: { stress: 'high', demandMcm: 2.35, cropLabel: 'Sugarcane, banana' },
-  E: { stress: 'moderate', demandMcm: 1.64, cropLabel: 'Wheat' },
-  F: { stress: 'low', demandMcm: 1.3, cropLabel: 'Pulses, wheat' },
 }
 
 /** Schematic river and canal lines [lng, lat]. Not surveyed alignments. */

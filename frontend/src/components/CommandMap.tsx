@@ -6,7 +6,8 @@ import { TripsLayer } from '@deck.gl/geo-layers'
 import type { Layer, PickingInfo } from '@deck.gl/core'
 import type { StyleSpecification } from 'maplibre-gl'
 import { AnimatePresence, motion } from 'motion/react'
-import { CANALS, TAPI_RIVER, UKAI, demoZones, type Stress } from '@/lib/demo'
+import { CANALS, TAPI_RIVER, UKAI } from '@/lib/demo'
+import type { Stress, ZoneDecision } from '@/lib/api'
 import { ProvenanceBadge } from './ProvenanceBadge'
 
 const SATELLITE: StyleSpecification = {
@@ -57,7 +58,8 @@ function makeTrips(path: [number, number][], copies: number, loop: number) {
 
 const LOOP = 1000
 
-export function CommandMap({ onZone }: { onZone?: (id: string | null) => void }) {
+export function CommandMap({ zoneData, onZone }: { zoneData?: Record<string, ZoneDecision>; onZone?: (id: string | null) => void }) {
+  const zd = zoneData ?? {}
   const mapRef = useRef<MapRef>(null)
   const [zones, setZones] = useState<ZoneFeature[]>([])
   const [t, setT] = useState(0)
@@ -93,17 +95,17 @@ export function CommandMap({ onZone }: { onZone?: (id: string | null) => void })
       wireframe: false,
       pickable: true,
       opacity: 1,
-      getElevation: (f: any) => (ready ? demoZones[f.properties.zone_id]?.demandMcm ?? 1 : 0) * 380,
+      getElevation: (f: any) => (ready ? zd[f.properties.zone_id]?.demand_mcm ?? 0.5 : 0) * 450,
       getFillColor: (f: any) => {
-        const s = demoZones[f.properties.zone_id]?.stress ?? 'low'
+        const s: Stress = zd[f.properties.zone_id]?.stress ?? 'low'
         const a = hover?.id === f.properties.zone_id ? 140 : 62
         return [...STRESS_RGB[s], a]
       },
-      getLineColor: (f: any) => [...STRESS_RGB[demoZones[f.properties.zone_id]?.stress ?? 'low'], 230],
+      getLineColor: (f: any) => [...STRESS_RGB[(zd[f.properties.zone_id]?.stress ?? 'low') as Stress], 230],
       lineWidthMinPixels: 1.2,
       material: { ambient: 0.6, diffuse: 0.5, shininess: 20 },
       transitions: { getElevation: { duration: 1800, easing: (x: number) => 1 - Math.pow(1 - x, 4) }, getFillColor: 250 },
-      updateTriggers: { getFillColor: hover?.id, getElevation: ready },
+      updateTriggers: { getFillColor: [hover?.id, zoneData], getElevation: [ready, zoneData], getLineColor: zoneData },
     }),
     new PathLayer({
       id: 'river-glow',
@@ -202,7 +204,7 @@ export function CommandMap({ onZone }: { onZone?: (id: string | null) => void })
     }
   }
 
-  const hz = hover ? demoZones[hover.id] : null
+  const hz = hover ? zd[hover.id] : null
 
   return (
     <div className="absolute inset-0">
@@ -234,14 +236,16 @@ export function CommandMap({ onZone }: { onZone?: (id: string | null) => void })
             style={{ left: hover.x + 16, top: hover.y + 16 }}
           >
             <div className="flex items-center justify-between">
-              <span className="text-sm font-semibold">Zone {hover.id}</span>
-              <ProvenanceBadge p="simulated" />
+              <span className="text-sm font-semibold">Zone {hover.id} <span className="font-normal text-mut">· {hz.canal.toUpperCase()}</span></span>
+              <ProvenanceBadge p="model" />
             </div>
             <div className="mt-2 grid grid-cols-2 gap-2 text-xs">
-              <div><div className="eyebrow">Demand</div><div className="num text-base">{hz.demandMcm.toFixed(2)} <span className="text-mut text-xs">MCM/d</span></div></div>
-              <div><div className="eyebrow">Stress</div><div className="text-base capitalize" style={{ color: `rgb(${STRESS_RGB[hz.stress].join(' ')})` }}>{hz.stress}</div></div>
+              <div><div className="eyebrow">Demand</div><div className="num text-base">{hz.demand_mcm.toFixed(2)} <span className="text-mut text-xs">MCM/d</span></div></div>
+              <div><div className="eyebrow">Supplied</div><div className="num text-base" style={{ color: `rgb(${STRESS_RGB[hz.stress].join(' ')})` }}>{Math.round(hz.met * 100)}%</div></div>
+              <div><div className="eyebrow">Crop ET</div><div className="num">{hz.etc_mm.toFixed(1)} mm</div></div>
+              <div><div className="eyebrow">Kc</div><div className="num">{hz.kc.toFixed(2)}</div></div>
             </div>
-            <div className="mt-2 text-xs text-mut">{hz.cropLabel} · prototype boundary</div>
+            <div className="mt-2 text-[11px] text-mut">{Math.round(hz.area_ha).toLocaleString('en-IN')} ha · prototype boundary</div>
           </motion.div>
         )}
       </AnimatePresence>

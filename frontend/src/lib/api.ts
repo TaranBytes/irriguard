@@ -34,3 +34,63 @@ export interface ClimMonth {
   catchment_rain_mm: number
   tmean_c: number
 }
+
+export type Stress = 'low' | 'moderate' | 'high'
+
+export interface ZoneDecision {
+  zone_id: string
+  canal: 'lbc' | 'rbc'
+  area_ha: number
+  kc: number
+  etc_mm: number
+  nir_mm: number
+  soil_mm: number
+  demand_mcm: number
+  allocated_mcm: number
+  met: number
+  stress: Stress
+  crops: Record<string, number>
+}
+
+export interface Decision {
+  date: string
+  horizon_days: number
+  status: string
+  recommendation: {
+    release_cumecs: number
+    by_canal_cumecs: { lbc: number; rbc: number }
+    demand_mcm: number
+    allocated_mcm: number
+    demand_met: number
+    binding: string[]
+    max_fraction_short: number
+  }
+  reservoir: {
+    storage_mcm: number
+    storage_pct: number
+    level_m: number
+    inflow_cumecs: number
+    storage_change_7d_pct: number
+    floor_mcm: number
+    reserve_target_mcm: number
+    provenance: string
+  }
+  forecast: { date: string; et0_mm: number; rain_mm: number }[]
+  plan: { day: number; release_cumecs: { lbc: number; rbc: number }; storage_end_mcm: number }[]
+  zones: ZoneDecision[]
+  assumptions: Record<string, unknown>
+}
+
+export interface DecisionParams {
+  date: string
+  hedge?: number
+  storage_pct?: number
+  canal_scale?: number
+  demand_scale?: number
+  inflow_scale?: number
+}
+
+export const decisionQuery = (p: DecisionParams) => {
+  const q = new URLSearchParams(Object.entries(p).filter(([, v]) => v !== undefined).map(([k, v]) => [k, String(v)]))
+  return { queryKey: ['decision', p], queryFn: () => api<Decision>(`/decision?${q}`) }
+}

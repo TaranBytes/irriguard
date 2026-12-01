@@ -15,11 +15,12 @@ _Updated with every meaningful change. Newest entries at the top of the log._
 - [x] Processed data and zones loaded into Postgres; API reads from it (`/api/geo/zones` served by PostGIS)
 
 **Day 2–3: models**
-- [ ] Crop demand: ETc = Kc × ET0, effective rain, zone demand (Kc from FAO-56 tables, labelled literature)
-- [ ] Reservoir: ingest India-WRIS storage if downloaded; else simulated series, clearly labelled
-- [ ] Forecast: ARIMA/Prophet inflow or rainfall, with a backtest against a naive baseline
-- [ ] Release optimiser (scipy/PuLP): meet demand subject to storage, MDDL and canal capacity
-- [ ] API endpoints for demand, forecast, recommendation, scenario
+- [x] Crop demand: FAO-56 Kc × real ET0 with a root-zone bucket and effective rain, per zone (`backend/app/models/demand.py`)
+- [x] Reservoir: simulated rain-runoff + mass balance driven by real IMERG catchment rain (`models/reservoir.py`), labelled simulated; India-WRIS will replace it
+- [ ] Forecast: ARIMA/Prophet vs current persistence-climatology blend, with a backtest
+- [x] Release optimiser: PuLP LP over a 10-day receding horizon, canal capacity, storage floor, carry-over hedging, equity term (`models/optimise.py`)
+- [x] API: `/api/decision`, `/api/demand/{series,zones}`, `/api/reservoir/series`, `/api/meta/dates`
+- [x] Overview wired to the model with a replay-date picker
 
 **Day 4–5: all screens, evaluation, demo prep**
 - [ ] All screens in the new UI wired to the API, animated
@@ -35,6 +36,13 @@ _Updated with every meaningful change. Newest entries at the top of the log._
 - 2026-12-02: NDVI recommended (only satellite input); depends on Sahib doing the AppEEARS download.
 - 2026-12-02: UI style: dark satellite console, floating glass panels, Geist type, every number carries a provenance badge.
 
+## Known limitations
+
+- ET0 from MERRA-2 is high in the dry season (April mean 8.1 mm/d after the dew-point fix; published values for Surat are nearer 6–7). Next: check against IMD or published Surat ET0 and calibrate wind/radiation if needed.
+- Crop shares per zone and planting dates are assumptions; Kc values are FAO-56 literature values.
+- Reservoir parameters (capacity 6,600 MCM, FRL, MDDL, canal capacities 110/70 m³/s) are demo reference values. Simulated storage rarely falls below 45 %, so the hedging logic is shown through the scenario controls.
+- Weather ends 29 Jun 2026, so the app runs in replay mode (pick a past date) instead of "today".
+
 ## Waiting on Sahib
 
 - India-WRIS Ukai daily level/storage (`data/MANUAL_STEPS.md` step 1). Until then the reservoir part runs on simulated data.
@@ -43,6 +51,12 @@ _Updated with every meaningful change. Newest entries at the top of the log._
 - Disk space: the Mac had ~4 GB free after installs.
 
 ## Log
+
+### 2026-12-03 (night, IST)
+- Demand model: zone Kc from an assumed crop calendar (sugarcane, rabi wheat, kharif paddy, summer vegetables) × real ET0, 120 mm root-zone bucket, 0.8 effective-rain factor, 70 % irrigable, η = 0.45. Command total peaks at ~20 MCM/day in April, ~2.8 BCM/year.
+- Simulated reservoir: linear-reservoir runoff from IMERG catchment rain (c = 0.22, k = 0.93) gives ~14.4 BCM/year mean inflow.
+- Optimiser (PuLP/CBC): minimises normalised shortage + equity (max fraction short) + hedging gap to a carry-over target (80 % of normal demand until mid-June onset) + tiny release cost. Reports binding constraints. Example 15 Apr 2026: 174 m³/s (LBC 104, RBC 70 at capacity), 80 % of demand met, the three RBC zones short.
+- Overview now shows the model result for any replay date (2001 → 29 Jun 2026). 6 backend tests pass.
 
 ### 2026-12-02 (evening)
 - New frontend in `frontend/`. Overview: satellite basemap (Esri) with fly-in camera, schematic Tapi river and canals with animated flow particles, prototype zones extruded by demand and coloured by stress, hover cards, glass panels with count-up numbers, animated reservoir tank with MDDL line, demand-met ring, and a real 2026 ET0 vs IMERG rain chart from the API. Shared-layout nav rail and page transitions.

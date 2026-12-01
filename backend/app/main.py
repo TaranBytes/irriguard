@@ -9,12 +9,13 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from .data_store import manifest
 from .envelope import envelope
-from .routers import geo, weather
+from .routers import decision, geo, weather
 
 app = FastAPI(title="Irriguard API", version="0.2.0", description="Daily release decision support for Ukai Reservoir (research prototype).")
 app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"], allow_methods=["*"], allow_headers=["*"])
 app.include_router(weather.router)
 app.include_router(geo.router)
+app.include_router(decision.router)
 
 
 @app.get("/api/health")

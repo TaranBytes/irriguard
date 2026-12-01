@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from 'motion/react'
 import { Sidebar } from '@/components/Sidebar'
 import { Overview } from '@/pages/Overview'
 import { Soon } from '@/pages/Soon'
+import { ReplayProvider } from '@/lib/replay'
 
 const qc = new QueryClient({ defaultOptions: { queries: { staleTime: 5 * 60_000, refetchOnWindowFocus: false } } })
 
@@ -29,12 +30,14 @@ function Routed() {
 export default function App() {
   return (
     <QueryClientProvider client={qc}>
+      <ReplayProvider>
       <BrowserRouter>
         <div className="flex h-full">
           <Sidebar />
           <Routed />
         </div>
       </BrowserRouter>
+      </ReplayProvider>
     </QueryClientProvider>
   )
 }

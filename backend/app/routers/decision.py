@@ -1,0 +1,62 @@
+from __future__ import annotations
+
+from typing import Optional
+
+from fastapi import APIRouter, HTTPException, Query
+
+from ..envelope import envelope
+from ..services import decision as svc
+
+router = APIRouter(prefix="/api", tags=["decision"])
+
+
+def _rec(df):
+    out = df.copy()
+    out["date"] = out["date"].dt.strftime("%Y-%m-%d")
+    return out.to_dict(orient="records")
+
+
+@router.get("/meta/dates")
+def dates():
+    lo, hi = svc.date_range()
+    return envelope({"min": lo, "max": hi, "default": svc.DEFAULT_DATE, "mode": "replay"}, "verified", "weather data coverage")
+
+
+@router.get("/decision")
+def decision(
+    date: str = svc.DEFAULT_DATE,
+    horizon: int = Query(10, ge=3, le=30),
+    hedge: float = Query(1.1, ge=0, le=5),
+    storage_pct: Optional[float] = Query(None, ge=0, le=100),
+    canal_scale: float = Query(1.0, ge=0.1, le=2),
+    demand_scale: float = Query(1.0, ge=0.1, le=3),
+    inflow_scale: float = Query(1.0, ge=0, le=5),
+):
+    """Optimised release recommendation for one morning (replay mode). Advisory only."""
+    try:
+        out = svc.decide(date, horizon, hedge, storage_pct, canal_scale, demand_scale, inflow_scale)
+    except ValueError as e:
+        raise HTTPException(404, str(e))
+    return envelope(out, "model", "Irriguard demand model + PuLP optimiser; reservoir simulated")
+
+
+@router.get("/demand/series")
+def demand_series(start: str = "2025-06-01", end: str = "2026-06-29"):
+    d = svc.demand_history()
+    d = d[(d["date"] >= start) & (d["date"] <= end)]
+    g = d.groupby("date").agg(gross_mcm=("gross_mcm", "sum"), etc_mm=("etc_mm", "mean"), nir_mm=("nir_mm", "mean"), kc=("kc", "mean")).round(3).reset_index()
+    return envelope(_rec(g), "model", "FAO-56 Kc × ET0 bucket model")
+
+
+@router.get("/demand/zones")
+def demand_zones(start: str = "2026-01-01", end: str = "2026-06-29"):
+    d = svc.demand_history()
+    d = d[(d["date"] >= start) & (d["date"] <= end)]
+    return envelope(_rec(d), "model", "FAO-56 Kc × ET0 bucket model")
+
+
+@router.get("/reservoir/series")
+def reservoir_series(start: str = "2025-01-01", end: str = "2026-06-29"):
+    r = svc.reservoir_history()
+    r = r[(r["date"] >= start) & (r["date"] <= end)]
+    return envelope(_rec(r), "simulated", "Rain-runoff + mass balance stand-in until India-WRIS data")

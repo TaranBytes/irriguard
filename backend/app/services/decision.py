@@ -1,0 +1,180 @@
+"""Builds the daily decision for a chosen date: state, forecast, optimised release.
+
+Weather data ends 29 Jun 2026 (NASA POWER radiation), so the app runs in
+REPLAY mode: the operator picks a past date and sees what Irriguard would
+have recommended that morning, using only information available up to it.
+"""
+from __future__ import annotations
+
+from functools import lru_cache
+
+import numpy as np
+import pandas as pd
+
+from ..data_store import command_area_daily, zones_geojson
+from ..models.crops import ZONE_CANAL, ZONE_CROPS, zone_kc
+from ..models.demand import ASSUMPTIONS, EFFICIENCY, IRRIGABLE_FRACTION, RAIN_FACTOR, TAW_MM, all_zones
+from ..models.optimise import OptInput, solve
+from ..models.reservoir import (
+    CANAL_CAP_CUMECS, CUMECS_TO_MCM_DAY, LIVE_CAPACITY_MCM, PARAMS, RECESSION_K,
+    evaporation_mcm, level_from_storage, simulate,
+)
+
+DEFAULT_DATE = "2026-04-15"
+MONSOON_ONSET_DOY = 166  # ~15 June, typical onset over south Gujarat
+FLOOR_PCT = 5.0
+
+
+@lru_cache
+def weather() -> pd.DataFrame:
+    w = command_area_daily()
+    return w[(w["date"] >= "2000-06-01") & w["et0_mm"].notna()].reset_index(drop=True)
+
+
+@lru_cache
+def zone_areas() -> dict[str, float]:
+    return {f["properties"]["zone_id"]: f["properties"]["area_ha"] for f in zones_geojson()["features"]}
+
+
+@lru_cache
+def demand_history() -> pd.DataFrame:
+    return all_zones(weather(), zone_areas())
+
+
+@lru_cache
+def reservoir_history() -> pd.DataFrame:
+    tot = demand_history().groupby("date")["gross_mcm"].sum()
+    return simulate(weather(), tot)
+
+
+@lru_cache
+def climatology() -> pd.DataFrame:
+    w = weather()
+    w = w[w["date"].dt.year.between(2001, 2025)]
+    g = w.groupby(w["date"].dt.dayofyear)[["et0_mm", "command_rain_mm"]].mean()
+    return g.rolling(15, center=True, min_periods=1).mean()
+
+
+def date_range() -> tuple[str, str]:
+    w = weather()
+    return str(w["date"].min().date()), str(w["date"].max().date())
+
+
+def forecast(date: pd.Timestamp, horizon: int) -> pd.DataFrame:
+    """Persistence-climatology blend for ET0; climatology for rain."""
+    w = weather().set_index("date")
+    last7 = w.loc[:date].tail(7)["et0_mm"].mean()
+    clim = climatology()
+    days = pd.date_range(date + pd.Timedelta(days=1), periods=horizon)
+    doy = np.minimum(days.dayofyear.to_numpy(), 365)
+    alpha = np.exp(-np.arange(1, horizon + 1) / 4)  # trust persistence early, climatology later
+    et0 = alpha * last7 + (1 - alpha) * clim.loc[doy, "et0_mm"].to_numpy()
+    rain = clim.loc[doy, "command_rain_mm"].to_numpy()
+    return pd.DataFrame({"date": days, "et0_mm": et0.round(2), "rain_mm": rain.round(2)})
+
+
+def zone_forecast_demand(date: pd.Timestamp, fc: pd.DataFrame) -> dict[str, list[float]]:
+    dh = demand_history()
+    out = {}
+    for z in ZONE_CROPS:
+        soil = float(dh[(dh["zone_id"] == z) & (dh["date"] == date)]["soil_mm"].iloc[0])
+        kc = zone_kc(z, fc["date"])
+        etc = kc * fc["et0_mm"].to_numpy()
+        vals = []
+        for i in range(len(fc)):
+            soil = min(TAW_MM, soil + fc["rain_mm"].iloc[i] * RAIN_FACTOR)
+            use = min(soil, etc[i])
+            soil -= use
+            nir = etc[i] - use
+            vals.append(nir * zone_areas()[z] * IRRIGABLE_FRACTION * 10 / EFFICIENCY / 1e6)
+        out[z] = vals
+    return out
+
+
+def reserve_target(date: pd.Timestamp, storage_floor: float) -> float:
+    """Carry-over needed to keep supplying 80 % of normal demand until monsoon onset."""
+    doy = date.dayofyear
+    days_left = (MONSOON_ONSET_DOY - doy) % 365
+    if days_left > 200 or doy > MONSOON_ONSET_DOY and doy < 280:  # monsoon / post-monsoon refill
+        return storage_floor
+    dh = demand_history()
+    tot = dh.groupby("date")["gross_mcm"].sum()
+    tot = tot[tot.index.year.isin(range(2001, 2026))]
+    clim_tot = tot.groupby(tot.index.dayofyear).mean()
+    days = [(doy + k - 1) % 365 + 1 for k in range(1, days_left + 1)]
+    need = 0.8 * float(clim_tot.reindex(days).fillna(0).sum())
+    return min(storage_floor + need, 0.9 * LIVE_CAPACITY_MCM)
+
+
+def decide(date_str: str = DEFAULT_DATE, horizon: int = 10, hedge: float = 1.1,
+           storage_pct: float | None = None, canal_scale: float = 1.0, demand_scale: float = 1.0,
+           inflow_scale: float = 1.0) -> dict:
+    date = pd.Timestamp(date_str)
+    res = reservoir_history().set_index("date")
+    if date not in res.index:
+        raise ValueError(f"No data for {date_str}")
+    state = res.loc[date]
+    storage = float(storage_pct / 100 * LIVE_CAPACITY_MCM) if storage_pct is not None else float(state["storage_mcm"])
+    fc = forecast(date, horizon)
+    inflow0 = float(state["inflow_mcm"])
+    inflow = [inflow0 * RECESSION_K ** (t + 1) * inflow_scale for t in range(horizon)]
+    evap = [evaporation_mcm(storage, e) for e in fc["et0_mm"]]
+    dem = {z: [v * demand_scale for v in vals] for z, vals in zone_forecast_demand(date, fc).items()}
+    floor = FLOOR_PCT / 100 * LIVE_CAPACITY_MCM
+    target = reserve_target(date, floor)
+    caps = {c: v * canal_scale for c, v in CANAL_CAP_CUMECS.items()}
+    result = solve(OptInput(storage, inflow, evap, dem, floor, target, caps, None, hedge))
+
+    # today's zone picture (model, from actual weather up to the date)
+    dh = demand_history()
+    today = dh[dh["date"] == date].set_index("zone_id")
+    zones = []
+    day0 = result.get("plan", [{}])[0]
+    for z in ZONE_CROPS:
+        d0 = day0.get("zones", {}).get(z, {})
+        dmd = d0.get("demand_mcm", 0.0)
+        alloc = d0.get("allocated_mcm", 0.0)
+        met = alloc / dmd if dmd > 1e-6 else 1.0
+        zones.append({
+            "zone_id": z, "canal": ZONE_CANAL[z], "area_ha": zone_areas()[z],
+            "kc": float(today.at[z, "kc"]), "etc_mm": float(today.at[z, "etc_mm"]),
+            "nir_mm": float(today.at[z, "nir_mm"]), "soil_mm": float(today.at[z, "soil_mm"]),
+            "demand_mcm": round(dmd, 3), "allocated_mcm": round(alloc, 3), "met": round(met, 3),
+            "stress": "low" if met >= 0.9 else "moderate" if met >= 0.7 else "high",
+            "crops": ZONE_CROPS[z],
+        })
+    rel = day0.get("release_cumecs", {})
+    total_dem = sum(z["demand_mcm"] for z in zones)
+    total_alloc = sum(z["allocated_mcm"] for z in zones)
+    return {
+        "date": date_str,
+        "horizon_days": horizon,
+        "status": result["status"],
+        "recommendation": {
+            "release_cumecs": round(sum(rel.values()), 1),
+            "by_canal_cumecs": rel,
+            "demand_mcm": round(total_dem, 3),
+            "allocated_mcm": round(total_alloc, 3),
+            "demand_met": round(total_alloc / total_dem, 3) if total_dem > 1e-6 else 1.0,
+            "binding": result.get("binding", []),
+            "max_fraction_short": result.get("max_fraction_short"),
+        },
+        "reservoir": {
+            "storage_mcm": round(storage, 1),
+            "storage_pct": round(storage / LIVE_CAPACITY_MCM * 100, 2),
+            "level_m": round(float(level_from_storage(storage)), 2),
+            "inflow_cumecs": round(inflow0 / CUMECS_TO_MCM_DAY, 1),
+            "storage_change_7d_pct": round(float(state["storage_pct"] - res.loc[:date].iloc[-8]["storage_pct"]), 2),
+            "floor_mcm": floor,
+            "reserve_target_mcm": round(target, 1),
+            "provenance": "simulated" if storage_pct is None else "scenario",
+        },
+        "forecast": fc.assign(date=fc["date"].dt.strftime("%Y-%m-%d")).to_dict(orient="records"),
+        "plan": result.get("plan", []),
+        "zones": zones,
+        "assumptions": {**ASSUMPTIONS, "reservoir": PARAMS, "hedge_weight": hedge,
+                        "forecast": "ET0: persistence (last 7 d) blended into 2001-2025 climatology; rain: climatology; inflow: recession",
+                        "storage_floor_pct": FLOOR_PCT},
+        "provenance": {"weather": "verified", "demand": "model", "kc": "literature",
+                       "reservoir": "simulated", "recommendation": "model"},
+    }

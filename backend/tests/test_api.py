@@ -27,3 +27,18 @@ def test_zones_from_postgis():
     feats = r["data"]["features"]
     assert len(feats) == 6
     assert all(f["properties"]["area_ha"] > 0 for f in feats)
+
+
+def test_decision_respects_canal_capacity_and_storage_floor():
+    r = client.get("/api/decision?date=2026-04-15").json()["data"]
+    assert r["status"] == "Optimal"
+    rel = r["recommendation"]["by_canal_cumecs"]
+    assert rel["lbc"] <= 110.0 + 1e-6 and rel["rbc"] <= 70.0 + 1e-6
+    assert all(p["storage_end_mcm"] >= r["reservoir"]["floor_mcm"] - 1e-3 for p in r["plan"])
+    assert 0 <= r["recommendation"]["demand_met"] <= 1
+
+
+def test_decision_hedges_when_storage_is_low():
+    full = client.get("/api/decision?date=2026-04-15&storage_pct=80&hedge=2").json()["data"]
+    low = client.get("/api/decision?date=2026-04-15&storage_pct=12&hedge=2").json()["data"]
+    assert low["recommendation"]["release_cumecs"] < full["recommendation"]["release_cumecs"]

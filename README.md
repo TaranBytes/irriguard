@@ -54,6 +54,15 @@ backend/.venv/bin/python -m backend.app.db.load      # creates tables, loads dat
 
 Tables: `weather_daily`, `et0_point_daily`, `zones` (PostGIS polygons), `reservoir_daily` (empty until the India-WRIS download).
 
+## How a recommendation is made
+
+1. **Demand (model):** for each zone, ETc = Kc × ET0 (FAO-56). A root-zone bucket (120 mm) stores 80 % of rain; what the crop needs beyond it is the net irrigation requirement, converted to MCM at the canal head with 70 % irrigable area and 45 % overall efficiency.
+2. **Forecast:** next 10 days of ET0 blend the last 7 days into the 2001–2025 climatology; rain uses climatology; inflow recedes from today's value.
+3. **Optimise (PuLP linear programme):** choose daily releases for both canals over 10 days to minimise unmet demand, keep shortfalls fair across zones, and hold a carry-over reserve for the rest of the dry season, within canal capacity and above the storage floor. Only day 1 is recommended; it is re-solved every day.
+4. **Reservoir (simulated for now):** rain-runoff from real catchment rainfall plus a daily mass balance, until the India-WRIS Ukai series is loaded.
+
+The app runs in replay mode: pick any date from 2001 to 29 Jun 2026 and see what Irriguard would have recommended that morning.
+
 ## Data in use
 
 | Data | Source | Coverage | Status |
