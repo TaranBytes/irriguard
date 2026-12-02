@@ -23,7 +23,7 @@ def command_area_daily() -> pd.DataFrame:
         cols = [d.name for d in cur.description]
         df = pd.DataFrame(cur.fetchall(), columns=cols)
     df["date"] = pd.to_datetime(df["date"])
-    num = [c for c in cols if c != "date"]
+    num = [c for c in cols if c not in ("date", "rain_source")]
     df[num] = df[num].astype(float)
     return df
 

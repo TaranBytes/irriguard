@@ -1,0 +1,28 @@
+{
+  "source": "IMD Pune gridded data via imdlib 0.1.21",
+  "retrieved_utc": "2026-12-02T07:29:55",
+  "years": [
+    2000,
+    2025
+  ],
+  "files": {
+    "rain_catchment": {
+      "cells": [
+        9,
+        19
+      ],
+      "first": "2000-01-01",
+      "last": "2025-12-31",
+      "missing_days": 0
+    },
+    "rain_command": {
+      "cells": [
+        4,
+        4
+      ],
+      "first": "2000-01-01",
+      "last": "2025-12-31",
+      "missing_days": 0
+    }
+  }
+}

@@ -43,12 +43,25 @@ def build_et0(points: list[dict]) -> pd.DataFrame:
 
 
 def build_rain() -> pd.DataFrame:
+    """IMD gauge-based gridded rain (2000–2025) where available, GPM IMERG after.
+    IMERG vs IMD 2001–2025: command box −13 % (annual), catchment box +14 %; monthly r 0.98–0.99."""
     cmd = pd.read_csv(RAW / "imerg" / "imerg_daily_command_boxmean.csv", parse_dates=["date"])
     cat = pd.read_csv(RAW / "imerg" / "imerg_daily_catchment_boxmean.csv", parse_dates=["date"])
-    df = cmd.rename(columns={"precip_mm_day_boxmean": "command_rain_mm"}).merge(
-        cat.rename(columns={"precip_mm_day_boxmean": "catchment_rain_mm"}), on="date", how="outer"
+    df = cmd.rename(columns={"precip_mm_day_boxmean": "imerg_command_mm"}).merge(
+        cat.rename(columns={"precip_mm_day_boxmean": "imerg_catchment_mm"}), on="date", how="outer"
     )
-    return df.sort_values("date").round(3)
+    imd_dir = RAW / "imd"
+    if (imd_dir / "imd_rain_command_boxmean.csv").exists():
+        for box in ("command", "catchment"):
+            imd = pd.read_csv(imd_dir / f"imd_rain_{box}_boxmean.csv", parse_dates=["date"]).rename(columns={"rain_boxmean": f"imd_{box}_mm"})
+            df = df.merge(imd, on="date", how="outer")
+    else:
+        df["imd_command_mm"] = float("nan")
+        df["imd_catchment_mm"] = float("nan")
+    df["command_rain_mm"] = df["imd_command_mm"].fillna(df["imerg_command_mm"])
+    df["catchment_rain_mm"] = df["imd_catchment_mm"].fillna(df["imerg_catchment_mm"])
+    df["rain_source"] = df["imd_command_mm"].notna().map({True: "IMD", False: "IMERG"})
+    return df[["date", "command_rain_mm", "catchment_rain_mm", "rain_source", "imerg_command_mm", "imd_command_mm"]].sort_values("date").round(3)
 
 
 def main() -> None:
@@ -68,10 +81,10 @@ def main() -> None:
         "built_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "files": {
             "et0_daily_points.csv": "FAO-56 PM ET0 per command point, dew point bias-corrected (+3.79 C) and raw",
-            "command_area_daily.csv": "Command-area mean weather + ET0, IMERG command and catchment rainfall",
+            "command_area_daily.csv": "Command-area mean weather + ET0; rain = IMD gridded (2000–2025), GPM IMERG after",
         },
         "provenance": "derived_from_verified_public_data",
-        "sources": ["NASA POWER MERRA-2 / CERES", "GPM IMERG via NASA POWER"],
+        "sources": ["NASA POWER MERRA-2 / CERES", "IMD gridded rainfall 0.25°", "GPM IMERG via NASA POWER"],
         "et0_range": [str(cmd["date"].min().date()), str(cmd["date"].max().date())],
         "rain_range": [str(rain["date"].min().date()), str(rain["date"].max().date())],
         "dew_bias_correction_c": DEW_BIAS_C,

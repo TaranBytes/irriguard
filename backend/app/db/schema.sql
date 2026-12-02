@@ -12,8 +12,11 @@ CREATE TABLE IF NOT EXISTS weather_daily (
   rh_pct             real,
   wind2m_ms          real,
   solar_mj           real,
-  command_rain_mm    real,   -- GPM IMERG, command-area box mean
-  catchment_rain_mm  real    -- GPM IMERG, catchment box mean
+  command_rain_mm    real,   -- IMD gridded (2000–2025), else GPM IMERG; command-area box mean
+  catchment_rain_mm  real,   -- same, catchment box mean
+  rain_source        text,
+  imerg_command_mm   real,
+  imd_command_mm     real
 );
 
 -- Per-point ET0 (4 command points, 2 distinct MERRA-2 cells)

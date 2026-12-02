@@ -47,12 +47,17 @@ _Updated with every meaningful change. Newest entries at the top of the log._
 
 ## Waiting on Sahib
 
-- IMD rainfall (step 2, optional).
 - Feedback on the polish pass (`media/polish-v4.webm`).
 - Accounts for India-WRIS and NASA Earthdata, signed in inside the Claude app browser so Claude can run the downloads.
 - Disk space: the Mac had ~4 GB free after installs.
 
 ## Log
+
+### 2026-12-02 (afternoon, IST), IMD rainfall
+- IMD gridded rain 2000–2025 downloaded on the laptop (`data/raw/imd/`, README there). IMERG under-reads the command area by 13 % and over-reads the catchment by 14 % against IMD; monthly r 0.98–0.99.
+- Pipeline now uses IMD as primary rain (IMERG after 2025; `rain_source` column kept). Inflow model recalibrated: c = 0.15, k = 0.95, other releases 10 MCM/day → storage RMSE 782 MCM (10.5 % of capacity), r = 0.93.
+- Season replay 2022–23 rerun: Irriguard 2,180 MCM released vs 3,976 (−45 %), 93.6 % of demand met vs 97.7 %, 94 % of released water used by crops vs 54 %, end storage 3,039 vs 1,670 MCM.
+- India-WRIS river discharge (CWC Gidhade and Sarangkheda, Telemetry) found but the portal's Download button stays disabled; its server times out. Parked; retry later.
 
 ### 2026-12-02 (afternoon, IST), limits, baseline and first evaluation
 - MDDL 82.30 m confirmed (SANDRP 2006 Ukai flood report). No published canal design discharge found; capacities now ESTIMATED from the annual allocation (Kakrapar LBC+RBC 2.62 Maft + Ukai LBMC 0.59 Maft = 3,960 MCM, SCET Ukai visit report) over the 243-day season at ~80 % use → 240 m³/s, split by command area (RBC 2,275 km² → 144, LBC 1,522 km² → 96).

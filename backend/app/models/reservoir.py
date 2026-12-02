@@ -1,6 +1,6 @@
 """SIMULATED Ukai reservoir series (stand-in until India-WRIS data is loaded).
 
-Inflow comes from REAL catchment rainfall (GPM IMERG) through a simple
+Inflow comes from REAL catchment rainfall (IMD gridded, IMERG after 2025) through a simple
 rain-runoff model; storage follows a daily mass balance with irrigation
 withdrawals from the demand model. Every output is labelled "simulated".
 
@@ -11,9 +11,10 @@ Parameters:
   A   = 62,225 km² catchment (1 mm over A = 62.2 MCM)
   live capacity 7,414 MCM and FRL 105.156 m: VERIFIED, India-WRIS (Gujarat agency)
   level–storage curve: cubic fitted to 3,707 observed India-WRIS days (RMSE 0.15 m)
-  c = 0.20, k = 0.96, other releases 20 MCM/day (hydropower and non-irrigation):
-      CALIBRATED by grid search against observed daily storage 2009–2023
-      (RMSE 1,113 MCM ≈ 15 % of capacity, r = 0.89)
+  c = 0.15, k = 0.95, other releases 10 MCM/day (hydropower and non-irrigation):
+      CALIBRATED by grid search against observed daily storage 2009–2023, driven
+      by IMD gauge-based catchment rain (RMSE 782 MCM ≈ 10.5 % of capacity,
+      r = 0.93; mean inflow 10.3 BCM/yr). With IMERG rain it was 1,113 MCM, r = 0.89.
   MDDL 82.30 m: SANDRP Ukai flood report (2006), citing project data
 """
 from __future__ import annotations
@@ -23,14 +24,14 @@ import pandas as pd
 
 CATCHMENT_KM2 = 62_225
 MCM_PER_MM = CATCHMENT_KM2 / 1000  # 1 mm over the catchment, in MCM
-RUNOFF_C = 0.20
-RECESSION_K = 0.96
+RUNOFF_C = 0.15
+RECESSION_K = 0.95
 LIVE_CAPACITY_MCM = 7414.0
 FRL_M = 105.156
 MDDL_M = 82.3
 MAX_SURFACE_KM2 = 600.0
 MIN_RELEASE_MCM = 1.5  # environmental flow + domestic/industrial supply
-OTHER_RELEASE_MCM = 20.0  # hydropower and other non-irrigation releases (calibrated)
+OTHER_RELEASE_MCM = 10.0  # hydropower and other non-irrigation releases (calibrated)
 # Canal capacities: no published design discharge found, so they are ESTIMATED.
 # The annual allocation (3,960 MCM, below) delivered over the irrigation season
 # (15 Oct – 15 Jun, 243 days) at ~80 % utilisation needs ~240 m3/s in total.
@@ -44,7 +45,7 @@ PARAMS = {
     "catchment_km2": CATCHMENT_KM2, "runoff_coefficient": RUNOFF_C, "recession_k": RECESSION_K,
     "live_capacity_mcm": LIVE_CAPACITY_MCM, "frl_m": FRL_M, "mddl_m": MDDL_M,
     "canal_capacity_cumecs": CANAL_CAP_CUMECS, "min_release_mcm_day": MIN_RELEASE_MCM,
-    "other_release_mcm_day": 20.0,
+    "other_release_mcm_day": 10.0,
     "annual_allocation_mcm": 3960,
     "status": "capacity and FRL verified (India-WRIS); MDDL 82.30 m from SANDRP 2006 report; runoff parameters calibrated on 2009-2023 storage; canal capacities estimated from annual allocation and command areas",
 }

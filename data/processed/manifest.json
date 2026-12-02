@@ -1,12 +1,13 @@
 {
-  "built_utc": "2026-12-01T19:45:03+00:00",
+  "built_utc": "2026-12-02T07:37:43+00:00",
   "files": {
     "et0_daily_points.csv": "FAO-56 PM ET0 per command point, dew point bias-corrected (+3.79 C) and raw",
-    "command_area_daily.csv": "Command-area mean weather + ET0, IMERG command and catchment rainfall"
+    "command_area_daily.csv": "Command-area mean weather + ET0; rain = IMD gridded (2000\u20132025), GPM IMERG after"
   },
   "provenance": "derived_from_verified_public_data",
   "sources": [
     "NASA POWER MERRA-2 / CERES",
+    "IMD gridded rainfall 0.25\u00b0",
     "GPM IMERG via NASA POWER"
   ],
   "et0_range": [
@@ -14,7 +15,7 @@
     "2026-06-29"
   ],
   "rain_range": [
-    "2000-06-01",
+    "2000-01-01",
     "2026-09-14"
   ],
   "dew_bias_correction_c": 3.79

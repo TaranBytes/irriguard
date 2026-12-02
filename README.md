@@ -63,20 +63,20 @@ Tables: `weather_daily`, `et0_point_daily`, `zones` (PostGIS polygons), `reservo
 1. **Demand (model):** for each zone, ETc = Kc × ET0 (FAO-56). Kc comes from MODIS NDVI (Kc = 1.457·NDVI − 0.1725, Kamble et al. 2013) whenever a cloud-free composite exists, else from an assumed FAO-56 crop calendar. A root-zone bucket (120 mm) stores 80 % of rain; what the crop needs beyond it is the net irrigation requirement, converted to MCM at the canal head with 70 % irrigable area and 45 % overall efficiency.
 2. **Forecast:** next 10 days of ET0 blend the last 7 days into the 2001–2025 climatology; rain uses climatology; inflow recedes from today's value.
 3. **Optimise (PuLP linear programme):** choose daily releases for both canals over 10 days to minimise unmet demand, keep shortfalls fair across zones, and hold a carry-over reserve for the rest of the dry season, within canal capacity and above the storage floor. Only day 1 is recommended; it is re-solved every day.
-4. **Reservoir:** starts from the verified India-WRIS storage on that date when one exists (2009–2023). Otherwise, and for inflow, a rain-runoff model on real catchment rainfall, calibrated against the observed storage (r = 0.89), stands in and is labelled simulated.
+4. **Reservoir:** starts from the verified India-WRIS storage on that date when one exists (2009–2023). Otherwise, and for inflow, a rain-runoff model on IMD catchment rainfall, calibrated against the observed storage (r = 0.93), stands in and is labelled simulated.
 
 The app runs in replay mode: pick any date from 2001 to 29 Jun 2026 and see what Irriguard would have recommended that morning. The default demo date is 15 Apr 2023, which has verified storage.
 
 ## Evaluation
 
-`backend/.venv/bin/python -m backend.app.evaluation.season 2022-10-15 2023-06-15` replays a full irrigation season from verified storage. Result (2022–23): Irriguard released 46 % less water than a fixed schedule sized to the official allocation, met 91.9 % of crop demand (vs 97.4 %), put 92.6 % of released water to crop use (vs 53.1 %) and finished with 1,676 MCM in store (vs 371). The fixed schedule is a synthetic rule-of-thumb baseline, not department data.
+`backend/.venv/bin/python -m backend.app.evaluation.season 2022-10-15 2023-06-15` replays a full irrigation season from verified storage. Result (2022–23): Irriguard released 45 % less water than a fixed schedule sized to the official allocation, met 93.6 % of crop demand (vs 97.7 %), put 94 % of released water to crop use (vs 54 %) and finished with 3,039 MCM in store (vs 1,670). The fixed schedule is a synthetic rule-of-thumb baseline, not department data.
 
 ## Data in use
 
 | Data | Source | Coverage | Status |
 |---|---|---|---|
 | Weather + reference ET (FAO-56) | NASA POWER (MERRA-2, CERES) | 2000-01-01 → 2026-06-29 | verified (reanalysis) |
-| Rainfall, command area and catchment | GPM IMERG | 2000-06-01 → 2026-09-14 | verified (satellite estimate) |
+| Rainfall, command area and catchment | IMD gridded 0.25° (gauge-based), GPM IMERG after 2025 | 2000 → 2026-09-14 | verified |
 | Ground check | NOAA GSOD Surat | 2000–2025 | verified |
 | Crop greenness (NDVI) per zone → crop factor | NASA MODIS MOD13Q1.061 via AppEEARS | 2014-12 → 2026-11, 16-day | verified |
 | Ukai level and live storage | India-WRIS (Gujarat agency) | 2009-01-02 → 2023-12-12, 3,707 days | verified |
