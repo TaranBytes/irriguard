@@ -17,7 +17,7 @@ _Updated with every meaningful change. Newest entries at the top of the log._
 **Day 2–3: models**
 - [x] Crop demand: FAO-56 Kc × real ET0 with a root-zone bucket and effective rain, per zone (`backend/app/models/demand.py`)
 - [x] Reservoir: simulated rain-runoff + mass balance driven by real IMERG catchment rain (`models/reservoir.py`), labelled simulated; India-WRIS will replace it
-- [ ] Forecast: ARIMA/Prophet vs current persistence-climatology blend, with a backtest
+- [x] Forecast: ARIMA ET0 model trained 2001–2019, backtested on 2021–2025
 - [x] Satellite crop factor from MODIS NDVI per zone
 - [x] Release optimiser: PuLP LP over a 10-day receding horizon, canal capacity, storage floor, carry-over hedging, equity term (`models/optimise.py`)
 - [x] API: `/api/decision`, `/api/demand/{series,zones}`, `/api/reservoir/series`, `/api/meta/dates`
@@ -52,6 +52,11 @@ _Updated with every meaningful change. Newest entries at the top of the log._
 - Disk space: the Mac had ~4 GB free after installs.
 
 ## Log
+
+### 2026-12-02 (afternoon, IST), trained forecast
+- `models/forecast.py`: ARIMA(2,0,1) on daily ET0 anomalies from a smoothed climatology, **trained 2001–2019**, **validated on held-out 2021–2025** (365 forecast origins, 1–10 day leads). MAE over 10 days: ARIMA 0.677 mm, previous persistence–climatology blend 0.683, climatology 0.750 → 9.7 % skill over climatology. Strongest at short lead: day 1 MAE 0.465 vs 0.606 (blend), 23 % better. Saved model `data/processed/models/et0_arima.pkl`; the optimiser now uses it. Endpoint `/api/forecast/backtest`.
+- New endpoint `/api/demand/kc-compare` (monthly NDVI vs calendar Kc).
+- Note for the viva: IMD rain is used to **calibrate** the inflow model (3 parameters, grid search), not to train an ML model. The trained model is the ET0 forecaster.
 
 ### 2026-12-02 (afternoon, IST), IMD rainfall
 - IMD gridded rain 2000–2025 downloaded on the laptop (`data/raw/imd/`, README there). IMERG under-reads the command area by 13 % and over-reads the catchment by 14 % against IMD; monthly r 0.98–0.99.

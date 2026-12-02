@@ -61,14 +61,21 @@ def date_range() -> tuple[str, str]:
 
 
 def forecast(date: pd.Timestamp, horizon: int) -> pd.DataFrame:
-    """Persistence-climatology blend for ET0; climatology for rain."""
+    """ET0: trained ARIMA on anomalies (models/forecast.py) when available, else a
+    persistence-climatology blend. Rain: climatology."""
+    from ..models import forecast as fmod
     w = weather().set_index("date")
-    last7 = w.loc[:date].tail(7)["et0_mm"].mean()
     clim = climatology()
     days = pd.date_range(date + pd.Timedelta(days=1), periods=horizon)
     doy = np.minimum(days.dayofyear.to_numpy(), 365)
-    alpha = np.exp(-np.arange(1, horizon + 1) / 4)  # trust persistence early, climatology later
-    et0 = alpha * last7 + (1 - alpha) * clim.loc[doy, "et0_mm"].to_numpy()
+    m = fmod.load()
+    if m is not None:
+        res, c = m
+        et0 = fmod.forecast(res, c, w["et0_mm"].dropna(), date, horizon)
+    else:
+        last7 = w.loc[:date].tail(7)["et0_mm"].mean()
+        alpha = np.exp(-np.arange(1, horizon + 1) / 4)  # trust persistence early, climatology later
+        et0 = alpha * last7 + (1 - alpha) * clim.loc[doy, "et0_mm"].to_numpy()
     rain = clim.loc[doy, "command_rain_mm"].to_numpy()
     return pd.DataFrame({"date": days, "et0_mm": et0.round(2), "rain_mm": rain.round(2)})
 
@@ -201,7 +208,7 @@ def decide(date_str: str = DEFAULT_DATE, horizon: int = 10, hedge: float = 1.1,
         "plan": result.get("plan", []),
         "zones": zones,
         "assumptions": {**ASSUMPTIONS, "reservoir": PARAMS, "hedge_weight": hedge,
-                        "forecast": "ET0: persistence (last 7 d) blended into 2001-2025 climatology; rain: climatology; inflow: recession",
+                        "forecast": "ET0: ARIMA(2,0,1) on anomalies, trained 2001-2019, backtested 2021-2025; rain: climatology; inflow: recession",
                         "storage_floor_pct": FLOOR_PCT},
         "kc_mode": kc_mode,
         "provenance": {"weather": "verified", "demand": "model", "kc": "verified" if kc_mode == "ndvi" else "literature",

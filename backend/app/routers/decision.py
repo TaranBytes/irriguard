@@ -82,6 +82,29 @@ def releases_inferred(start: str = "2018-01-01", end: str = "2023-12-31"):
     return envelope(_rec(io), "model", "Inferred total Ukai outflow = modelled inflow − verified storage change − evaporation")
 
 
+@router.get("/forecast/backtest")
+def forecast_backtest():
+    import json
+    from pathlib import Path
+    p = Path(__file__).resolve().parents[3] / "data" / "processed" / "models" / "et0_backtest.json"
+    if not p.exists():
+        raise HTTPException(404, "Run: python -m backend.app.models.forecast")
+    return envelope(json.loads(p.read_text()), "model", "ARIMA ET0 forecast backtest on held-out 2021-2025")
+
+
+@router.get("/demand/kc-compare")
+def kc_compare():
+    """Monthly mean Kc per zone: satellite NDVI vs FAO-56 calendar (2015-2026, NDVI days only)."""
+    sat = svc.demand_history("ndvi")
+    cal = svc.demand_history("calendar")[["date", "zone_id", "kc"]].rename(columns={"kc": "kc_calendar"})
+    d = sat[sat["kc_source"] == "ndvi"][["date", "zone_id", "kc"]].rename(columns={"kc": "kc_ndvi"}).merge(cal, on=["date", "zone_id"])
+    d["month"] = d["date"].dt.month
+    g = d.groupby(["zone_id", "month"])[["kc_ndvi", "kc_calendar"]].mean().round(3).reset_index()
+    allz = d.groupby("month")[["kc_ndvi", "kc_calendar"]].mean().round(3).reset_index()
+    return envelope({"by_zone": g.to_dict(orient="records"), "command": allz.to_dict(orient="records")}, "model",
+                    "MODIS NDVI Kc (Kamble et al. 2013) vs assumed FAO-56 crop calendar")
+
+
 @router.get("/ndvi/zones")
 def ndvi_zones(start: str = "2015-01-01", end: str = "2026-12-31"):
     from ..data_store import ndvi_kc

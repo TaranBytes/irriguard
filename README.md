@@ -61,7 +61,7 @@ Tables: `weather_daily`, `et0_point_daily`, `zones` (PostGIS polygons), `reservo
 ## How a recommendation is made
 
 1. **Demand (model):** for each zone, ETc = Kc × ET0 (FAO-56). Kc comes from MODIS NDVI (Kc = 1.457·NDVI − 0.1725, Kamble et al. 2013) whenever a cloud-free composite exists, else from an assumed FAO-56 crop calendar. A root-zone bucket (120 mm) stores 80 % of rain; what the crop needs beyond it is the net irrigation requirement, converted to MCM at the canal head with 70 % irrigable area and 45 % overall efficiency.
-2. **Forecast:** next 10 days of ET0 blend the last 7 days into the 2001–2025 climatology; rain uses climatology; inflow recedes from today's value.
+2. **Forecast:** next 10 days of ET0 from a trained ARIMA(2,0,1) on anomalies (trained 2001–2019, validated on 2021–2025: day-1 error 0.47 mm, 10 % better than climatology over 10 days); rain uses climatology; inflow recedes from today's value. Retrain with `python -m backend.app.models.forecast`.
 3. **Optimise (PuLP linear programme):** choose daily releases for both canals over 10 days to minimise unmet demand, keep shortfalls fair across zones, and hold a carry-over reserve for the rest of the dry season, within canal capacity and above the storage floor. Only day 1 is recommended; it is re-solved every day.
 4. **Reservoir:** starts from the verified India-WRIS storage on that date when one exists (2009–2023). Otherwise, and for inflow, a rain-runoff model on IMD catchment rainfall, calibrated against the observed storage (r = 0.93), stands in and is labelled simulated.
 
