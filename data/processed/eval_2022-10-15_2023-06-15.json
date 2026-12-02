@@ -1,0 +1,34 @@
+{
+  "start": "2022-10-15",
+  "end": "2023-06-15",
+  "start_storage_mcm": 7433.74,
+  "start_storage_source": "India-WRIS (verified)",
+  "kc": "satellite NDVI",
+  "baseline": "synthetic fixed schedule sized to the annual allocation",
+  "summary": {
+    "fixed": {
+      "released_mcm": 3968.0,
+      "demand_mcm": 2161.0,
+      "supplied_mcm": 2105.0,
+      "unmet_mcm": 56.0,
+      "excess_mcm": 1863.0,
+      "demand_met_pct": 97.4,
+      "water_productivity_pct": 53.1,
+      "end_storage_mcm": 370.7,
+      "min_storage_mcm": 370.7,
+      "days_any_zone_below_70pct": 1
+    },
+    "irriguard": {
+      "released_mcm": 2144.0,
+      "demand_mcm": 2161.0,
+      "supplied_mcm": 1985.0,
+      "unmet_mcm": 176.0,
+      "excess_mcm": 158.0,
+      "demand_met_pct": 91.9,
+      "water_productivity_pct": 92.6,
+      "end_storage_mcm": 1676.0,
+      "min_storage_mcm": 1676.0,
+      "days_any_zone_below_70pct": 19
+    }
+  }
+}

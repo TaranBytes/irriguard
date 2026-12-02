@@ -35,7 +35,7 @@ const STRESS_RGB: Record<Stress, [number, number, number]> = {
   high: [255, 99, 105],
 }
 const HOME = { center: [73.2, 21.19] as [number, number], zoom: typeof window !== 'undefined' && window.innerWidth < 768 ? 8.3 : 9.15, pitch: 48, bearing: -14 }
-const CAP = { lbc: 110, rbc: 70 }
+const CAP = { lbc: 96, rbc: 144 }
 
 type ZoneFeature = { properties: { zone_id: string; name: string }; geometry: { coordinates: number[][][] } }
 

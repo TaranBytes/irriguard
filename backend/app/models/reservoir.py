@@ -14,7 +14,7 @@ Parameters:
   c = 0.20, k = 0.96, other releases 20 MCM/day (hydropower and non-irrigation):
       CALIBRATED by grid search against observed daily storage 2009–2023
       (RMSE 1,113 MCM ≈ 15 % of capacity, r = 0.89)
-  MDDL 82.3 m: demo reference value, not verified
+  MDDL 82.30 m: SANDRP Ukai flood report (2006), citing project data
 """
 from __future__ import annotations
 
@@ -31,7 +31,13 @@ MDDL_M = 82.3
 MAX_SURFACE_KM2 = 600.0
 MIN_RELEASE_MCM = 1.5  # environmental flow + domestic/industrial supply
 OTHER_RELEASE_MCM = 20.0  # hydropower and other non-irrigation releases (calibrated)
-CANAL_CAP_CUMECS = {"lbc": 110.0, "rbc": 70.0}  # demo reference split of 180 m3/s
+# Canal capacities: no published design discharge found, so they are ESTIMATED.
+# The annual allocation (3,960 MCM, below) delivered over the irrigation season
+# (15 Oct – 15 Jun, 243 days) at ~80 % utilisation needs ~240 m3/s in total.
+# Split by command area (right bank 2,275 km2, left bank 1,522 km2; SCET report).
+CANAL_CAP_CUMECS = {"lbc": 96.0, "rbc": 144.0}
+# Annual allocations (SCET report): Kakrapar LBC+RBC 2.62 Maft = 3,232 MCM; Ukai LBMC 0.59 Maft = 728 MCM.
+ANNUAL_ALLOCATION_MCM = 3232 + 728
 CUMECS_TO_MCM_DAY = 0.0864
 
 PARAMS = {
@@ -39,7 +45,8 @@ PARAMS = {
     "live_capacity_mcm": LIVE_CAPACITY_MCM, "frl_m": FRL_M, "mddl_m": MDDL_M,
     "canal_capacity_cumecs": CANAL_CAP_CUMECS, "min_release_mcm_day": MIN_RELEASE_MCM,
     "other_release_mcm_day": 20.0,
-    "status": "capacity and FRL verified (India-WRIS); runoff parameters calibrated on 2009-2023 storage; MDDL and canal capacities demo",
+    "annual_allocation_mcm": 3960,
+    "status": "capacity and FRL verified (India-WRIS); MDDL 82.30 m from SANDRP 2006 report; runoff parameters calibrated on 2009-2023 storage; canal capacities estimated from annual allocation and command areas",
 }
 
 

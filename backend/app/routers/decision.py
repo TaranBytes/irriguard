@@ -56,6 +56,32 @@ def demand_zones(start: str = "2026-01-01", end: str = "2026-06-29"):
     return envelope(_rec(d), "model", "FAO-56 Kc × ET0 bucket model")
 
 
+@router.get("/evaluation")
+def evaluation(start: str = "2022-10-15", end: str = "2023-06-15"):
+    """Season replay: Irriguard vs the synthetic fixed schedule (precomputed by backend.app.evaluation.season)."""
+    import json
+    from pathlib import Path
+    import pandas as pd
+    base = Path(__file__).resolve().parents[3] / "data" / "processed"
+    js, cs = base / f"eval_{start}_{end}.json", base / f"eval_{start}_{end}.csv"
+    if not js.exists():
+        raise HTTPException(404, "Run: python -m backend.app.evaluation.season " + start + " " + end)
+    daily = pd.read_csv(cs)
+    return envelope({**json.loads(js.read_text()), "daily": daily.to_dict(orient="records")}, "model",
+                    "Season replay; baseline is synthetic, storage start verified")
+
+
+@router.get("/releases/inferred")
+def releases_inferred(start: str = "2018-01-01", end: str = "2023-12-31"):
+    from ..data_store import reservoir_observed
+    from ..models.baseline import inferred_outflow
+    from ..models.reservoir import inflow_series
+    w = svc.weather()
+    io = inferred_outflow(reservoir_observed(), inflow_series(w), w.set_index("date")["et0_mm"])
+    io = io[(io["date"] >= start) & (io["date"] <= end)]
+    return envelope(_rec(io), "model", "Inferred total Ukai outflow = modelled inflow − verified storage change − evaporation")
+
+
 @router.get("/ndvi/zones")
 def ndvi_zones(start: str = "2015-01-01", end: str = "2026-12-31"):
     from ..data_store import ndvi_kc

@@ -140,6 +140,13 @@ def decide(date_str: str = DEFAULT_DATE, horizon: int = 10, hedge: float = 1.1,
     inflow = [inflow0 * RECESSION_K ** (t + 1) * inflow_scale for t in range(horizon)]
     evap = [evaporation_mcm(storage, e) for e in fc["et0_mm"]]
     dem = {z: [v * demand_scale for v in vals] for z, vals in zone_forecast_demand(date, fc, kc_mode).items()}
+    # Day 1 of the plan is today. Its need is estimated from the latest complete
+    # day (yesterday's modelled demand), so the replay never peeks at today's weather.
+    dh_all = demand_history(kc_mode)
+    yest = dh_all[dh_all["date"] == date - pd.Timedelta(days=1)].set_index("zone_id")["gross_mcm"]
+    for z in dem:
+        if z in yest.index:
+            dem[z][0] = float(yest[z]) * demand_scale
     floor = FLOOR_PCT / 100 * LIVE_CAPACITY_MCM
     target = reserve_target(date, floor)
     caps = {c: v * canal_scale for c, v in CANAL_CAP_CUMECS.items()}

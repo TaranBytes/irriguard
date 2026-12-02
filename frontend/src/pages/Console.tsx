@@ -14,7 +14,7 @@ import { Reveal } from '@/components/Reveal'
 import { Ring } from '@/components/Ring'
 import { Tank } from '@/components/Tank'
 
-const CAP = { lbc: 110, rbc: 70 }
+const CAP = { lbc: 96, rbc: 144 }
 const fmtDate = (s: string) => new Date(s + 'T00:00:00Z').toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
 const metColor = (m: number) => (m >= 0.9 ? 'var(--crop)' : m >= 0.7 ? 'var(--sun)' : 'var(--alert)')
 

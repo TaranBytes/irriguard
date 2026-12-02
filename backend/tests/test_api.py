@@ -33,7 +33,7 @@ def test_decision_respects_canal_capacity_and_storage_floor():
     r = client.get("/api/decision?date=2026-04-15").json()["data"]
     assert r["status"] == "Optimal"
     rel = r["recommendation"]["by_canal_cumecs"]
-    assert rel["lbc"] <= 110.0 + 1e-6 and rel["rbc"] <= 70.0 + 1e-6
+    assert rel["lbc"] <= 96.0 + 1e-6 and rel["rbc"] <= 144.0 + 1e-6
     assert all(p["storage_end_mcm"] >= r["reservoir"]["floor_mcm"] - 1e-3 for p in r["plan"])
     assert 0 <= r["recommendation"]["demand_met"] <= 1
 
@@ -48,3 +48,9 @@ def test_decision_uses_verified_storage_when_observed():
     r = client.get("/api/decision?date=2023-04-15").json()["data"]
     assert r["reservoir"]["provenance"] == "verified"
     assert 0 < r["reservoir"]["storage_mcm"] <= 7414
+
+
+def test_evaluation_summary_present():
+    r = client.get("/api/evaluation").json()["data"]["summary"]
+    assert r["irriguard"]["released_mcm"] < r["fixed"]["released_mcm"]
+    assert r["irriguard"]["water_productivity_pct"] > r["fixed"]["water_productivity_pct"]

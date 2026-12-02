@@ -67,6 +67,10 @@ Tables: `weather_daily`, `et0_point_daily`, `zones` (PostGIS polygons), `reservo
 
 The app runs in replay mode: pick any date from 2001 to 29 Jun 2026 and see what Irriguard would have recommended that morning. The default demo date is 15 Apr 2023, which has verified storage.
 
+## Evaluation
+
+`backend/.venv/bin/python -m backend.app.evaluation.season 2022-10-15 2023-06-15` replays a full irrigation season from verified storage. Result (2022–23): Irriguard released 46 % less water than a fixed schedule sized to the official allocation, met 91.9 % of crop demand (vs 97.4 %), put 92.6 % of released water to crop use (vs 53.1 %) and finished with 1,676 MCM in store (vs 371). The fixed schedule is a synthetic rule-of-thumb baseline, not department data.
+
 ## Data in use
 
 | Data | Source | Coverage | Status |
@@ -78,7 +82,9 @@ The app runs in replay mode: pick any date from 2001 to 29 Jun 2026 and see what
 | Ukai level and live storage | India-WRIS (Gujarat agency) | 2009-01-02 → 2023-12-12, 3,707 days | verified |
 | Ukai FRL 105.156 m, live capacity 7,414 MCM | India-WRIS | – | verified |
 | Ukai inflow | calibrated rain-runoff model on IMERG catchment rain | 2000 → 2026 | model |
-| MDDL, canal capacities | – | – | demo reference values |
+| MDDL 82.30 m | SANDRP Ukai flood report (2006) | – | literature |
+| Canal capacities (RBC 144, LBC 96 m³/s) | estimated from annual allocation 3,960 MCM and command areas (SCET Ukai report) | – | estimate |
+| Canal releases | none published; fixed-schedule baseline is synthetic, total outflow inferred by mass balance | – | synthetic / inferred |
 
 ### Method notes
 

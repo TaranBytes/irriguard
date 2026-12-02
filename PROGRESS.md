@@ -25,7 +25,7 @@ _Updated with every meaningful change. Newest entries at the top of the log._
 
 **Day 4–5: all screens, evaluation, demo prep**
 - [ ] All screens in the new UI wired to the API, animated
-- [ ] Baseline comparison: fixed schedule vs optimiser
+- [x] Baseline comparison: fixed schedule vs optimiser (season replay 2022–23)
 - [ ] Demo guide, README, this file
 
 ## Decisions
@@ -41,7 +41,7 @@ _Updated with every meaningful change. Newest entries at the top of the log._
 
 - ET0 from MERRA-2 is high in the dry season (April mean 8.1 mm/d after the dew-point fix; published values for Surat are nearer 6–7). Next: check against IMD or published Surat ET0 and calibrate wind/radiation if needed.
 - Crop shares per zone and planting dates are assumptions; Kc values are FAO-56 literature values.
-- MDDL (82.3 m) and canal capacities (110/70 m³/s) are still demo reference values; capacity and FRL are now verified. India-WRIS has no inflow/outflow for Ukai, so inflow comes from the calibrated rain-runoff model.
+- Canal capacities (RBC 144, LBC 96 m³/s) are estimates from the annual allocation; MDDL, capacity and FRL are sourced. India-WRIS has no inflow/outflow for Ukai, so inflow comes from the calibrated rain-runoff model.
 - Verified storage ends 12 Dec 2023; later dates use the calibrated model.
 - Weather ends 29 Jun 2026, so the app runs in replay mode (pick a past date) instead of "today".
 
@@ -53,6 +53,12 @@ _Updated with every meaningful change. Newest entries at the top of the log._
 - Disk space: the Mac had ~4 GB free after installs.
 
 ## Log
+
+### 2026-12-02 (afternoon, IST), limits, baseline and first evaluation
+- MDDL 82.30 m confirmed (SANDRP 2006 Ukai flood report). No published canal design discharge found; capacities now ESTIMATED from the annual allocation (Kakrapar LBC+RBC 2.62 Maft + Ukai LBMC 0.59 Maft = 3,960 MCM, SCET Ukai visit report) over the 243-day season at ~80 % use → 240 m³/s, split by command area (RBC 2,275 km² → 144, LBC 1,522 km² → 96).
+- `models/baseline.py`: (1) **inferred** total Ukai outflow = modelled inflow − verified storage change − evaporation (median Feb–May 245–290 m³/s, Aug–Sep ~800); (2) **synthetic** fixed canal schedule, constant 189 m³/s (RBC 113, LBC 76) from 15 Oct to 15 Jun, sized to the annual allocation. Neither is department data; both are labelled.
+- Plan day 1 now uses yesterday's modelled demand (no peeking at the decision day's weather).
+- `evaluation/season.py` replays 15 Oct 2022 → 15 Jun 2023 from verified storage (7,434 MCM). Irriguard released 2,144 MCM vs 3,968 for the fixed schedule (−46 %), met 91.9 % of crop demand vs 97.4 %, delivered 92.6 % of released water to crops vs 53.1 %, and ended the season with 1,676 MCM in store vs 371 (fixed schedule ran to the floor). Irriguard's shortfalls come from day-to-day demand forecast error (19 days with a zone below 70 %). Endpoint `/api/evaluation`. 8 tests pass.
 
 ### 2026-12-02 (afternoon, IST), satellite NDVI
 - AppEEARS NDVI downloaded (5 CSVs) into `data/raw/appeears/` (README there). 6 zones × 274 composites, Dec 2014 → Nov 2026.

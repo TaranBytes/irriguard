@@ -24,7 +24,8 @@ START, END = 2000, dt.date.today().year - 1   # latest full year IMD has publish
 
 log = {"source": "IMD Pune gridded data via imdlib " + imd.__version__,
        "retrieved_utc": dt.datetime.utcnow().isoformat(timespec="seconds"), "years": [START, END], "files": {}}
-for var in ("rain", "tmax", "tmin"):
+import os
+for var in os.environ.get("IMD_VARS", "rain,tmax,tmin").split(","):
     imd.get_data(var, START, END, fn_format="yearwise", file_dir=str(DL))
     ds = imd.open_data(var, START, END, "yearwise", str(DL)).get_xarray()  # sentinels already masked
     da = ds[list(ds.data_vars)[0]]
