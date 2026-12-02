@@ -53,6 +53,14 @@ _Updated with every meaningful change. Newest entries at the top of the log._
 
 ## Log
 
+### 2026-12-03, data availability audit after Dec 2023 (nothing downloaded yet)
+- Confirmed: the India-WRIS Gujarat-agency file has no rows after 2023-12-12.
+- CWC weekly "Live Storage Status of 161 Reservoirs" PDFs (cwc.gov.in/reservoirs-storage-bulletin): archive from 23 Apr 2015, newest listed 08 May 2025 (10 Apr 2025 missing). Ukai presence in the PDFs not yet verified. The CWC portal is reported as reachable only from Indian IPs.
+- reservoirs.earth (CC BY 4.0 derived data, scraped from CWC): Ukai page says 174 weekly readings 8 Jun 2023 → 26 Nov 2026; only the last 12 readings are visible as text; no bulk download or API; its own capacity numbers (live 7,423 MCM, level 100.52 m, 64.5 %) look inconsistent with Gujarat NWRWS (6,730 live / 7,414 gross) and need checking before use.
+- GloFAS river discharge via the free Open-Meteo flood API works for grid cells at Ukai (2,400–4,600 m³/s on 25–30 Sep 2025, daily 1984 → now, plus forecast). Modelled, not measured; needs validation against our inferred inflow and news snapshots.
+- News snapshots for validation only: 19 Aug 2025 inflow 127,678 / outflow ~97,939 cusecs; 29 Sep 2025 inflow 206,999 / outflow ~170,976 cusecs, level 104.86 m, 97.67 % (DeshGujarat); 2 Sep 2024 discharge 1.4 lakh cusecs.
+- Dead ends: Surat Municipal flood page (stale, 28 Sep 2022), SEOC daily dam reports (no public series found), PIB RSMS page (403), India-WRIS Gidhade/Sarangkheda discharge (portal timeout).
+
 ### 2026-12-03, operating rules ("feels like real operations")
 - Trigger: on 9 May 2025, right after a rain event (IMD 37 mm, IMERG 49 mm on 5–8 May), the plan showed 0 m³/s: the model closed the canals instantly.
 - Added three ASSUMED operating rules (labelled, not department rules; `OPS` in `models/reservoir.py`): (1) canals stay charged at 10 % of capacity (left 12, right 7 m³/s) during the irrigation season (15 Oct – 15 Jun); (2) gates change at most 20 % of capacity per day (left 24, right 14 m³/s); (3) water kept flowing beyond need is counted as waste (drains and tail ponds).
