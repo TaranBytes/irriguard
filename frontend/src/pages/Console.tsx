@@ -6,7 +6,7 @@ import { ArrowDownRight, ArrowUpRight, CloudRain, Droplets, Gauge, Lock, ShieldC
 import { api, decisionQuery, type WeatherDay, type ZoneDecision } from '@/lib/api'
 import { shiftDate, useReplay } from '@/lib/replay'
 import { CommandMap } from '@/components/CommandMap'
-import { RollingNumber } from '@/components/RollingNumber'
+import { RollingNumber, rnd } from '@/components/RollingNumber'
 import { CursorLight } from '@/components/Motion'
 import { ProvenanceBadge } from '@/components/ProvenanceBadge'
 import { ReplayPicker } from '@/components/ReplayPicker'
@@ -44,12 +44,12 @@ export function Console() {
   return (
     <CursorLight className="mx-auto max-w-[1400px] px-4 pb-16 pt-24 md:px-6">
       {/* Headline */}
-      <div className="flex flex-wrap items-end justify-between gap-6">
+      <div className="relative z-40 flex flex-wrap items-end justify-between gap-6">
         <div>
           <div className="eyebrow flex items-center gap-2"><span className="relative flex size-1.5"><span className="absolute inline-flex size-full animate-ping rounded-full bg-crop opacity-60" /><span className="relative size-1.5 rounded-full bg-crop" /></span>Ukai Reservoir · Tapi basin · Gujarat</div>
           <h1 className="mt-3 text-[clamp(36px,5.2vw,76px)] font-normal leading-[0.98] tracking-[-0.045em]">
             Release{' '}
-            <span className="serif-accent telemetry text-[1.08em]"><RollingNumber value={Math.round(rec?.release_cumecs ?? 0)} duration={1} /> m³/s</span>{' '}
+            <span className="serif-accent telemetry text-[1.08em]"><RollingNumber value={rnd(rec?.release_cumecs)} duration={1} /> m³/s</span>{' '}
             today.
           </h1>
           <AnimatePresence mode="wait">
@@ -106,7 +106,7 @@ export function Console() {
                 const v = rec?.by_canal_cumecs[k] ?? 0
                 return (
                   <div key={k}>
-                    <div className="flex items-baseline justify-between"><span className="text-sm text-mut">{name}</span><span className="text-lg font-semibold"><RollingNumber value={Math.round(v)} className="telemetry" /><span className="text-sm font-normal text-dim"> / {CAP[k]} m³/s</span></span></div>
+                    <div className="flex items-baseline justify-between"><span className="text-sm text-mut">{name}</span><span className="text-lg font-semibold"><RollingNumber value={rec ? Math.round(v) : undefined} className="telemetry" /><span className="text-sm font-normal text-dim"> / {CAP[k]} m³/s</span></span></div>
                     <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-surface">
                       <motion.div className={`h-full rounded-full ${c}`} initial={{ width: 0 }} animate={{ width: `${(v / CAP[k]) * 100}%` }} transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1] }} />
                     </div>
@@ -116,7 +116,7 @@ export function Console() {
             </div>
             <div className="mt-6 flex items-center gap-4 rounded-2xl bg-surface p-4">
               <Ring value={met} size={68} stroke={7} color={metColor(met)} delay={0.2}>
-                <span className="text-sm font-semibold"><RollingNumber value={Math.round(met * 100)} />%</span>
+                <span className="text-sm font-semibold"><RollingNumber value={rec ? Math.round(met * 100) : undefined} />%</span>
               </Ring>
               <div className="text-sm leading-relaxed text-mut">
                 <div className="font-medium text-fg">Demand met</div>
@@ -135,8 +135,8 @@ export function Console() {
           <Reveal delay={0.2} className="card-primary lift flex flex-col p-6">
             <div className="flex items-center justify-between"><span className="eyebrow">Live storage</span><ProvenanceBadge p={res?.provenance === 'verified' ? 'verified' : 'simulated'} /></div>
             <div className="mt-3 flex items-baseline gap-2">
-              <span className="text-4xl font-semibold"><RollingNumber value={res?.storage_pct ?? 0} decimals={1} />%</span>
-              <span className="text-sm text-mut"><RollingNumber value={Math.round(res?.storage_mcm ?? 0)} /> MCM</span>
+              <span className="text-4xl font-semibold"><RollingNumber value={res?.storage_pct} decimals={1} />%</span>
+              <span className="text-sm text-mut"><RollingNumber value={rnd(res?.storage_mcm)} /> MCM</span>
             </div>
             <div className="mt-4 h-24 overflow-hidden rounded-2xl bg-surface"><Tank pct={res?.storage_pct ?? 0} mddlPct={5} /></div>
             <div className="mt-3 flex justify-between text-xs text-mut">
@@ -158,10 +158,10 @@ export function Console() {
           { icon: <CloudRain className="size-5 text-water" />, label: 'Rain, last 30 days', v: rain30, d: 0, unit: 'mm', p: 'verified' as const, foot: 'GPM IMERG' },
           sel
             ? { icon: <Droplets className="size-5 text-crop" />, label: `Demand · Zone ${selected}`, v: sel.demand_mcm, d: 2, unit: 'MCM', p: 'model' as const, foot: `${sel.allocated_mcm.toFixed(2)} MCM allocated` }
-            : { icon: <Droplets className="size-5 text-crop" />, label: 'Crop demand', v: rec?.demand_mcm ?? 0, d: 1, unit: 'MCM', p: 'model' as const, foot: kcMode === 'ndvi' ? 'satellite Kc × ET, at canal head' : 'calendar Kc × ET, at canal head' },
+            : { icon: <Droplets className="size-5 text-crop" />, label: 'Crop demand', v: rec?.demand_mcm, d: 1, unit: 'MCM', p: 'model' as const, foot: kcMode === 'ndvi' ? 'satellite Kc × ET, at canal head' : 'calendar Kc × ET, at canal head' },
           sel
             ? { icon: <Gauge className="size-5 text-water" />, label: `Soil water · Zone ${selected}`, v: sel.soil_mm, d: 0, unit: 'mm', p: 'model' as const, foot: 'root-zone bucket, of 120 mm' }
-            : { icon: <Gauge className="size-5 text-water" />, label: 'Inflow', v: res?.inflow_cumecs ?? 0, d: 0, unit: 'm³/s', p: 'model' as const, foot: 'calibrated rain-runoff model' },
+            : { icon: <Gauge className="size-5 text-water" />, label: 'Inflow', v: res?.inflow_cumecs, d: 0, unit: 'm³/s', p: 'model' as const, foot: 'calibrated rain-runoff model' },
         ].map((k, i) => (
           <Reveal key={i} delay={0.1 + i * 0.06} className="card lift col-span-6 p-5 lg:col-span-3">
             <div className="flex items-center justify-between">{k.icon}<ProvenanceBadge p={k.p} /></div>

@@ -6,10 +6,11 @@ import { Lock } from 'lucide-react'
 import { api, decisionQuery, type Evaluation } from '@/lib/api'
 import { shiftDate, useReplay } from '@/lib/replay'
 import { Page, PageHeader, ChartCard, tooltipStyle, axisTick, fmtDay } from '@/components/Page'
-import { RollingNumber } from '@/components/RollingNumber'
+import { RollingNumber, rnd } from '@/components/RollingNumber'
 import { ReplayPicker } from '@/components/ReplayPicker'
 import { ProvenanceBadge } from '@/components/ProvenanceBadge'
 import { EASE } from '@/lib/device'
+import { RevealGroup, RevealItem } from '@/components/Motion'
 
 export function Release() {
   const { date } = useReplay()
@@ -38,7 +39,7 @@ export function Release() {
       <PageHeader eyebrow="Release plan" title="Ten days ahead," accent="re-planned every morning." lede="The optimiser plans both canals for the next 10 days and only day 1 goes to the operator. Below it, a full season replayed against a fixed schedule." right={<ReplayPicker />} />
 
       <div className="mt-10 grid gap-4 lg:grid-cols-[1.6fr_1fr]">
-        <ChartCard title="The 10-day plan" p="model" note="Canal releases (bars) against forecast demand (line). Right axis: storage at the end of each day.">
+        <ChartCard title="The 10-day plan" p="model" loading={!plan.length} note="Canal releases (bars) against forecast demand (line). Right axis: storage at the end of each day.">
           <div className="h-[300px]">
             <ResponsiveContainer width="100%" height="100%">
               <ComposedChart data={plan} margin={{ left: 0, right: 0, top: 8 }}>
@@ -59,10 +60,10 @@ export function Release() {
 
         <div className="card-primary flex flex-col gap-5 p-6">
           <div className="flex items-center justify-between"><span className="eyebrow">Day 1 · {fmtDay(date)}</span><ProvenanceBadge p="model" /></div>
-          <div className="text-[64px] font-semibold leading-none tracking-[-0.05em]"><RollingNumber value={Math.round(dec?.data.recommendation.release_cumecs ?? 0)} /><span className="ml-2 text-xl font-normal text-mut">m³/s</span></div>
+          <div className="text-[64px] font-semibold leading-none tracking-[-0.05em]"><RollingNumber value={rnd(dec?.data.recommendation.release_cumecs)} /><span className="ml-2 text-xl font-normal text-mut">m³/s</span></div>
           <div className="grid grid-cols-2 gap-3 text-sm">
-            <div className="rounded-xl bg-surface p-3"><div className="text-xs text-mut">Left bank</div><b className="text-lg"><RollingNumber value={Math.round(dec?.data.recommendation.by_canal_cumecs.lbc ?? 0)} /></b> / 96</div>
-            <div className="rounded-xl bg-surface p-3"><div className="text-xs text-mut">Right bank</div><b className="text-lg"><RollingNumber value={Math.round(dec?.data.recommendation.by_canal_cumecs.rbc ?? 0)} /></b> / 144</div>
+            <div className="rounded-xl bg-surface p-3"><div className="text-xs text-mut">Left bank</div><b className="text-lg"><RollingNumber value={rnd(dec?.data.recommendation.by_canal_cumecs.lbc)} /></b> / 96</div>
+            <div className="rounded-xl bg-surface p-3"><div className="text-xs text-mut">Right bank</div><b className="text-lg"><RollingNumber value={rnd(dec?.data.recommendation.by_canal_cumecs.rbc)} /></b> / 144</div>
           </div>
           <div>
             <div className="text-xs text-mut">Why this number</div>
@@ -79,13 +80,28 @@ export function Release() {
         </div>
       </div>
 
+      {/* How the plan is made */}
+      <RevealGroup className="mt-4 grid gap-3 md:grid-cols-3">
+        {[
+          { t: 'Forecast', d: 'A trained model predicts heat and dryness for 10 days; satellites say how green each zone is.', c: 'grain-dusk' },
+          { t: 'Optimise', d: 'A linear programme shares water across 6 zones and 10 days within canal limits and a summer reserve.', c: 'grain-night' },
+          { t: 'Advise', d: 'Only day 1 goes to the operator, with the reasons. Tomorrow the plan is solved again.', c: 'grain-dusk' },
+        ].map((x, i) => (
+          <RevealItem key={x.t} className={`${x.c} panel-xl min-h-[220px] p-8`}>
+            <div className="text-sm text-white/60">0{i + 1}</div>
+            <h3 className="mt-10 text-3xl font-medium tracking-tight">{x.t}</h3>
+            <p className="mt-2 text-[15px] leading-relaxed text-white/75">{x.d}</p>
+          </RevealItem>
+        ))}
+      </RevealGroup>
+
       {/* Season replay */}
-      <motion.section initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: '-80px' }} transition={{ duration: 0.8, ease: EASE }} className="mt-16">
-        <div className="eyebrow">Season replay · 15 Oct 2022 → 15 Jun 2023</div>
-        <h2 className="mt-3 max-w-[900px] text-[clamp(32px,4.4vw,64px)] font-normal leading-[1.02] tracking-[-0.04em]">
-          <RollingNumber value={Math.round(saved)} />% less water released <span className="serif-accent">than a fixed schedule.</span>
+      <motion.section initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: '-80px' }} transition={{ duration: 0.8, ease: EASE }} className="grain-blue panel-xl mt-16 p-8 md:p-14">
+        <div className="text-sm text-white/75">Season replay · 15 Oct 2022 → 15 Jun 2023</div>
+        <h2 className="mt-4 max-w-[980px] text-[clamp(36px,5.2vw,80px)] font-medium leading-[0.98] tracking-[-0.045em]">
+          <RollingNumber value={I && F ? Math.round(saved) : undefined} />% less water released than a fixed schedule.
         </h2>
-        <p className="mt-3 max-w-[700px] text-mut">Both start from the real Ukai storage on 15 Oct 2022 and face the same weather and crop demand. The fixed schedule runs both canals at a constant flow sized to the official annual allocation. It is a synthetic baseline, not department records.</p>
+        <p className="mt-5 max-w-[700px] text-white/80">Both start from the real Ukai storage on 15 Oct 2022 and face the same weather and crop demand. The fixed schedule runs both canals at a constant flow sized to the official annual allocation. It is a synthetic baseline, not department records.</p>
       </motion.section>
 
       <div className="mt-8 grid gap-4 md:grid-cols-4">
@@ -97,14 +113,14 @@ export function Release() {
         ].map((k) => (
           <div key={k.l} className="card lift p-5">
             <div className="text-xs text-mut">{k.l}</div>
-            <div className="mt-2 text-[30px] font-semibold leading-none tracking-[-0.03em] text-water"><RollingNumber value={k.i ?? 0} decimals={k.d ?? 0} /><span className="ml-1 text-sm font-normal text-mut">{k.u}</span></div>
+            <div className="mt-2 text-[30px] font-semibold leading-none tracking-[-0.03em] text-water"><RollingNumber value={k.i} decimals={k.d ?? 0} /><span className="ml-1 text-sm font-normal text-mut">{k.u}</span></div>
             <div className="mt-2 text-sm text-mut">Fixed schedule <span className="num">{(k.f ?? 0).toLocaleString('en-IN', { maximumFractionDigits: k.d ?? 0 })}</span> {k.u}</div>
           </div>
         ))}
       </div>
 
       <div className="mt-4 grid gap-4 lg:grid-cols-2">
-        <ChartCard title="Cumulative water released" p="model">
+        <ChartCard title="Cumulative water released" p="model" loading={!series.length}>
           <div className="h-[280px]">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={series} margin={{ left: 0, right: 8, top: 4 }}>
@@ -118,7 +134,7 @@ export function Release() {
             </ResponsiveContainer>
           </div>
         </ChartCard>
-        <ChartCard title="Daily release vs need" p="model" note="Irriguard follows the crops; the fixed schedule does not.">
+        <ChartCard title="Daily release vs need" p="model" loading={!series.length} note="Irriguard follows the crops; the fixed schedule does not.">
           <div className="h-[280px]">
             <ResponsiveContainer width="100%" height="100%">
               <ComposedChart data={series} margin={{ left: 0, right: 8, top: 4 }}>

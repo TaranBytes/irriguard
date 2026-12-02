@@ -11,18 +11,20 @@ export const NAV = [
   { to: '/release', label: 'Release plan' },
   { to: '/scenarios', label: 'Scenarios' },
   { to: '/data', label: 'Data' },
+  { to: '/guide', label: 'Guide' },
 ]
 
 export function Navbar() {
   const { pathname } = useLocation()
   const { dark, toggle } = useTheme()
   const [hover, setHover] = useState<string | null>(null)
+  const darkPage = pathname.startsWith('/reservoir')
   return (
     <motion.nav
       initial={{ y: -16, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
       transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-      className="glass fixed inset-x-4 top-3 z-50 mx-auto flex h-12 max-w-[1400px] items-center justify-between rounded-2xl pl-5 pr-1.5"
+      className={`${darkPage ? 'dark' : ''} glass fixed inset-x-4 top-4 z-50 mx-auto flex h-14 max-w-[1080px] items-center justify-between rounded-full pl-6 pr-2 text-fg transition-colors duration-500`}
     >
       <NavLink to="/" className="flex items-center gap-2 text-[15px] font-semibold tracking-tight">
         <span className="relative flex size-2.5">
@@ -49,7 +51,7 @@ export function Navbar() {
             {dark ? <Sun className="size-[17px]" /> : <Moon className="size-[17px]" />}
           </motion.span>
         </button>
-        <NavLink to="/console" className="press rounded-xl bg-fg px-4 py-2 text-[13px] font-medium text-bg hover:opacity-85">Open console</NavLink>
+        <NavLink to="/console" className="press rounded-full bg-fg px-5 py-2.5 text-[13px] font-medium text-bg hover:opacity-85">Open console</NavLink>
       </div>
     </motion.nav>
   )

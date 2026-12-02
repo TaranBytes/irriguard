@@ -10,6 +10,7 @@ import { Demand } from '@/pages/Demand'
 import { Release } from '@/pages/Release'
 import { Scenarios } from '@/pages/Scenarios'
 import { Data } from '@/pages/Data'
+import { Guide } from '@/pages/Guide'
 import { ReplayProvider } from '@/lib/replay'
 import { ThemeProvider } from '@/lib/theme'
 import { scrollTop, startSmoothScroll } from '@/lib/smoothScroll'
@@ -21,8 +22,8 @@ function Routed() {
   useEffect(() => { startSmoothScroll() }, [])
   useEffect(() => { scrollTop() }, [loc.pathname])
   return (
-    <AnimatePresence mode="wait">
-      <motion.main key={loc.pathname} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}>
+    <AnimatePresence mode="popLayout" initial={false}>
+      <motion.main key={loc.pathname} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}>
         <Routes location={loc}>
           <Route path="/" element={<Story />} />
           <Route path="/console" element={<Console />} />
@@ -31,6 +32,7 @@ function Routed() {
           <Route path="/release" element={<Release />} />
           <Route path="/scenarios" element={<Scenarios />} />
           <Route path="/data" element={<Data />} />
+          <Route path="/guide" element={<Guide />} />
         </Routes>
       </motion.main>
     </AnimatePresence>

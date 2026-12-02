@@ -3,64 +3,65 @@ import { motion } from 'motion/react'
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { api, type Provenance } from '@/lib/api'
 import { Page, PageHeader, ChartCard, tooltipStyle, axisTick } from '@/components/Page'
-import { ProvenanceBadge } from '@/components/ProvenanceBadge'
 import { RollingNumber } from '@/components/RollingNumber'
 import { EASE } from '@/lib/device'
 
-type DS = { name: string; source: string; use: string; from: number; to: number; p: Provenance; detail: string }
-const Y0 = 2000, Y1 = 2027
+type DS = { name: string; source: string; use: string; period: string; p: Provenance; detail: string }
+const LADDER = [
+  { p: 'verified' as Provenance, title: 'Measured', sub: 'satellites, gauges, the dam', color: '#2fd08a' },
+  { p: 'literature' as Provenance, title: 'Published', sub: 'reports and research', color: '#f5a524' },
+  { p: 'model' as Provenance, title: 'Modelled', sub: 'calculated by Irriguard', color: '#6b83ff' },
+  { p: 'simulated' as Provenance, title: 'Stand-in', sub: 'until real data exists', color: '#a08bff' },
+]
 const DATASETS: DS[] = [
-  { name: 'Ukai level & live storage', source: 'India-WRIS (Gujarat agency)', use: 'Starting storage for every decision; calibration target', from: 2009, to: 2023.95, p: 'verified', detail: '3,707 days · FRL 105.16 m · 7,414 MCM' },
-  { name: 'Gauge rainfall', source: 'IMD gridded 0.25°', use: 'Rain on fields and catchment', from: 2000, to: 2026, p: 'verified', detail: '2000–2025, no gaps · primary rain' },
-  { name: 'Satellite rainfall', source: 'GPM IMERG (NASA POWER)', use: 'Rain after 2025; cross-check of IMD', from: 2000.42, to: 2026.7, p: 'verified', detail: 'monthly r 0.98 with IMD' },
-  { name: 'Weather for reference ET', source: 'NASA POWER (MERRA-2, CERES)', use: 'FAO-56 Penman–Monteith ET', from: 2000, to: 2026.5, p: 'verified', detail: '4 points · dew point bias-corrected vs Surat' },
-  { name: 'Ground station check', source: 'NOAA GSOD, Surat', use: 'Bias check of reanalysis', from: 2000, to: 2026, p: 'verified', detail: '9,238 days' },
-  { name: 'Crop greenness (NDVI)', source: 'MODIS MOD13Q1.061 via AppEEARS', use: 'Crop factor per zone', from: 2014.95, to: 2026.85, p: 'verified', detail: '6 zones × 274 composites · cloud-checked' },
-  { name: 'Crop calendar & Kc tables', source: 'FAO-56 (Allen et al. 1998)', use: 'Fallback crop factor in cloudy weeks', from: Y0, to: Y1, p: 'literature', detail: 'sugarcane, wheat, paddy, summer veg.' },
-  { name: 'MDDL 82.30 m', source: 'SANDRP Ukai report (2006)', use: 'Storage floor', from: Y0, to: Y1, p: 'literature', detail: '' },
-  { name: 'Annual allocation, command areas', source: 'SCET Ukai visit report', use: 'Canal capacities (estimated), fixed-schedule baseline', from: Y0, to: Y1, p: 'literature', detail: '3,960 MCM · RBC 2,275 km² · LBC 1,522 km²' },
-  { name: 'Inflow', source: 'Rain-runoff model', use: 'Water entering Ukai', from: 2000, to: 2026.5, p: 'model', detail: 'calibrated on observed storage, r 0.93' },
-  { name: 'Canal releases (baseline)', source: 'Synthetic fixed schedule', use: 'Comparison only', from: Y0, to: Y1, p: 'simulated', detail: 'no department records published' },
-  { name: 'Zones and canal lines', source: 'Prototype geometry', use: 'Map and demand areas', from: Y0, to: Y1, p: 'simulated', detail: 'not official boundaries' },
+  { name: 'Ukai level & live storage', source: 'India-WRIS (Gujarat agency)', use: 'Starting storage for every decision; calibration target', period: '2009 – 2023', p: 'verified', detail: '3,707 days · FRL 105.16 m · 7,414 MCM' },
+  { name: 'Gauge rainfall', source: 'IMD gridded 0.25°', use: 'Rain on fields and catchment', period: '2000 – 2025', p: 'verified', detail: '2000–2025, no gaps · primary rain' },
+  { name: 'Satellite rainfall', source: 'GPM IMERG (NASA POWER)', use: 'Rain after 2025; cross-check of IMD', period: '2000 – 2026', p: 'verified', detail: 'monthly r 0.98 with IMD' },
+  { name: 'Weather for reference ET', source: 'NASA POWER (MERRA-2, CERES)', use: 'FAO-56 Penman–Monteith ET', period: '2000 – 2026', p: 'verified', detail: '4 points · dew point bias-corrected vs Surat' },
+  { name: 'Ground station check', source: 'NOAA GSOD, Surat', use: 'Bias check of reanalysis', period: '2000 – 2025', p: 'verified', detail: '9,238 days' },
+  { name: 'Crop greenness (NDVI)', source: 'MODIS MOD13Q1.061 via AppEEARS', use: 'Crop factor per zone', period: '2014 – 2026, every 16 days', p: 'verified', detail: '6 zones × 274 composites · cloud-checked' },
+  { name: 'Crop calendar & Kc tables', source: 'FAO-56 (Allen et al. 1998)', use: 'Fallback crop factor in cloudy weeks', period: 'fixed values', p: 'literature', detail: 'sugarcane, wheat, paddy, summer veg.' },
+  { name: 'MDDL 82.30 m', source: 'SANDRP Ukai report (2006)', use: 'Storage floor', period: 'fixed value', p: 'literature', detail: '' },
+  { name: 'Annual allocation, command areas', source: 'SCET Ukai visit report', use: 'Canal capacities (estimated), fixed-schedule baseline', period: 'fixed values', p: 'literature', detail: '3,960 MCM · RBC 2,275 km² · LBC 1,522 km²' },
+  { name: 'Inflow', source: 'Rain-runoff model', use: 'Water entering Ukai', period: '2000 – 2026, daily', p: 'model', detail: 'calibrated on observed storage, r 0.93' },
+  { name: 'Canal releases (baseline)', source: 'Synthetic fixed schedule', use: 'Comparison only', period: 'one season replay', p: 'simulated', detail: 'no department records published' },
+  { name: 'Zones and canal lines', source: 'Prototype geometry', use: 'Map and demand areas', period: 'fixed shapes', p: 'simulated', detail: 'not official boundaries' },
 ]
 
 export function Data() {
   const { data: bt } = useQuery({ queryKey: ['backtest'], queryFn: () => api<{ mae_by_lead_mm: Record<string, number[]>; mae_10day_mm: Record<string, number>; skill_vs_climatology_pct: number; origins: number }>('/forecast/backtest') })
   const lead = bt ? bt.data.mae_by_lead_mm.arima.map((v, i) => ({ lead: i + 1, arima: v, blend: bt.data.mae_by_lead_mm.blend[i], climatology: bt.data.mae_by_lead_mm.climatology[i] })) : []
-  const years = Array.from({ length: (Y1 - Y0) / 5 + 1 }, (_, i) => Y0 + i * 5)
 
   return (
     <Page>
       <PageHeader eyebrow="Data & methods" title="Every number," accent="and where it came from." lede="Real measurements where they exist, published values where they don't, and models only where nothing else is possible. Each one is labelled on every screen." />
 
-      <ChartCard className="mt-10" title="Coverage, 2000 → 2026">
-        <div className="overflow-x-auto">
-          <div className="min-w-[760px]">
-            <div className="relative ml-[300px] h-5 text-[11px] text-dim">{years.map((y) => <span key={y} className="absolute -translate-x-1/2" style={{ left: `${((y - Y0) / (Y1 - Y0)) * 100}%` }}>{y}</span>)}</div>
-            <div className="space-y-2">
-              {DATASETS.map((d, i) => {
-                const left = ((d.from - Y0) / (Y1 - Y0)) * 100, width = ((d.to - d.from) / (Y1 - Y0)) * 100
-                const color = { verified: 'var(--crop)', literature: 'var(--sun)', model: 'var(--water)', simulated: 'var(--sim)' }[d.p]
-                return (
-                  <motion.div key={d.name} initial={{ opacity: 0, x: -10 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.04, duration: 0.5, ease: EASE }} className="group grid grid-cols-[300px_1fr] items-center gap-0">
-                    <div className="pr-4">
-                      <div className="flex items-center gap-2 text-sm font-medium">{d.name}<ProvenanceBadge p={d.p} /></div>
-                      <div className="truncate text-xs text-dim">{d.source}</div>
-                    </div>
-                    <div className="relative h-7 rounded-lg bg-raised">
-                      <motion.div className="absolute inset-y-1 rounded-md" style={{ left: `${left}%`, background: color, opacity: d.p === 'verified' ? 0.85 : 0.4 }} initial={{ width: 0 }} whileInView={{ width: `${width}%` }} viewport={{ once: true }} transition={{ delay: 0.2 + i * 0.04, duration: 0.9, ease: EASE }} />
-                      <span className="pointer-events-none absolute inset-y-0 left-2 flex items-center text-[11px] text-fg opacity-0 transition-opacity group-hover:opacity-100">{d.use}{d.detail ? ` · ${d.detail}` : ''}</span>
-                    </div>
-                  </motion.div>
-                )
-              })}
-            </div>
-          </div>
+      {/* Trust ladder */}
+      <section className="section-dark panel-xl -mx-4 mt-12 px-6 py-14 md:-mx-6 md:px-12">
+        <div className="flex items-center gap-2 text-sm text-white/60"><span className="text-water">▶</span>How much to trust each number</div>
+        <h2 className="mt-3 max-w-[820px] text-[clamp(30px,4vw,56px)] font-medium leading-[1.04] tracking-[-0.04em]">From measured to stand-in, <span className="text-white/50">left to right.</span></h2>
+        <div className="mt-10 grid gap-4 lg:grid-cols-4">
+          {LADDER.map((col, ci) => (
+            <motion.div key={col.p} initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: ci * 0.08, duration: 0.6, ease: EASE }} className="flex flex-col gap-3">
+              <div className="flex items-center justify-between rounded-2xl bg-white/5 px-4 py-3">
+                <div><div className="text-lg font-medium">{col.title}</div><div className="text-xs text-white/50">{col.sub}</div></div>
+                <span className="size-3 rounded-full" style={{ background: col.color }} />
+              </div>
+              {DATASETS.filter((d) => d.p === col.p).map((d) => (
+                <div key={d.name} className="rounded-3xl bg-white/[0.06] p-5 ring-1 ring-white/10 transition-colors duration-300 hover:bg-white/[0.1]">
+                  <div className="text-[15px] font-medium leading-snug">{d.name}</div>
+                  <div className="mt-1 text-xs text-white/55">{d.source}</div>
+                  <div className="mt-4 flex items-center gap-2 text-xs"><span className="rounded-full px-2 py-0.5 text-[11px] font-medium text-[#111]" style={{ background: col.color }}>{d.period}</span></div>
+                  <div className="mt-3 text-[13px] leading-relaxed text-white/70">{d.use}{d.detail ? `. ${d.detail}` : ''}</div>
+                </div>
+              ))}
+            </motion.div>
+          ))}
         </div>
-      </ChartCard>
+      </section>
 
       <div className="mt-4 grid gap-4 lg:grid-cols-[1.4fr_1fr]">
-        <ChartCard title="Forecast skill on years it never saw" p="model" note={`ARIMA(2,0,1) on reference-ET anomalies, trained 2001–2019, tested on ${bt?.data.origins ?? '…'} forecasts in 2021–2025. Lower is better.`}>
+        <ChartCard title="Forecast skill on years it never saw" p="model" loading={!lead.length} note={`ARIMA(2,0,1) on reference-ET anomalies, trained 2001–2019, tested on ${bt?.data.origins ?? '…'} forecasts in 2021–2025. Lower is better.`}>
           <div className="h-[260px]">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={lead} margin={{ left: 0, right: 8, top: 4 }}>
@@ -77,8 +78,8 @@ export function Data() {
         </ChartCard>
         <div className="card-primary grid grid-cols-2 gap-6 p-7">
           {[
-            { l: 'Day-1 forecast error', v: lead[0]?.arima ?? 0, d: 2, u: 'mm' },
-            { l: 'Skill over climatology', v: bt?.data.skill_vs_climatology_pct ?? 0, d: 1, u: '%' },
+            { l: 'Day-1 forecast error', v: lead[0]?.arima, d: 2, u: 'mm' },
+            { l: 'Skill over climatology', v: bt?.data.skill_vs_climatology_pct, d: 1, u: '%' },
             { l: 'Storage model fit', v: 0.93, d: 2, u: 'r' },
             { l: 'Level curve error', v: 0.15, d: 2, u: 'm' },
           ].map((k) => (

@@ -2,7 +2,7 @@ import { Suspense, lazy, useEffect, useMemo, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { motion, useMotionValueEvent, useScroll, useTransform } from 'motion/react'
 import { useQuery } from '@tanstack/react-query'
-import { ArrowRight, ChevronDown } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, CalendarX, ChevronDown, MessageSquareText, ShieldCheck } from 'lucide-react'
 import { Bar, ComposedChart, Line, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { api, decisionQuery, type ClimMonth } from '@/lib/api'
 import { useTheme } from '@/lib/theme'
@@ -156,6 +156,57 @@ export function Story() {
             </motion.div>
           </WhenVisible>
         </CursorLight>
+      </section>
+
+      {/* WHY: Kerny-style trio */}
+      <section className="mx-auto max-w-[1300px] px-6 py-16">
+        <RevealGroup className="grid gap-10 text-center md:grid-cols-3">
+          {[
+            { icon: CalendarX, t: 'No fixed schedules', d: 'Releases follow what crops need today, not a calendar written years ago.' },
+            { icon: MessageSquareText, t: 'No numbers without context', d: 'Every value says where it came from and what it means in plain words.' },
+            { icon: ShieldCheck, t: 'No black box', d: 'The plan shows its reasons. People decide; Irriguard advises.' },
+          ].map((c) => (
+            <RevealItem key={c.t} className="flex flex-col items-center">
+              <div className="grid size-16 place-items-center rounded-[22px] bg-raised shadow-[0_12px_30px_-12px_rgb(17_18_20/0.25)]"><c.icon className="size-7 text-water" strokeWidth={1.6} /></div>
+              <h3 className="mt-6 text-[28px] font-medium leading-tight tracking-[-0.03em]">{c.t}</h3>
+              <p className="mt-2 max-w-[300px] text-[15px] leading-relaxed text-mut">{c.d}</p>
+            </RevealItem>
+          ))}
+        </RevealGroup>
+      </section>
+
+      {/* WORKSPACE: dark section with feature panels */}
+      <section className="section-dark py-24">
+        <div className="mx-auto max-w-[1300px] px-6">
+          <div className="flex items-center gap-2 text-sm text-white/60"><span className="text-water">▶</span>One simple workspace</div>
+          <h2 className="mt-4 max-w-[860px] text-[clamp(34px,4.8vw,68px)] font-medium leading-[1.02] tracking-[-0.04em]">Everything you need to plan a day of water</h2>
+          <div className="mt-12 grid gap-4 lg:grid-cols-2">
+            {[
+              { to: '/console', t: 'Console', d: 'Today’s release, the map of zones and the reservoir at a glance.', c: 'grain-blue', big: true },
+              { to: '/reservoir', t: 'Reservoir', d: 'Fifteen years of real Ukai storage.', c: 'grain-dusk' },
+              { to: '/demand', t: 'Crop demand', d: 'Crop thirst read from satellite greenness.', c: 'grain-night' },
+              { to: '/release', t: 'Release plan', d: 'Ten days ahead, and a full season replayed.', c: 'grain-dusk' },
+              { to: '/scenarios', t: 'Scenarios', d: 'Dry year? Heatwave? See the plan respond.', c: 'grain-aurora' },
+            ].map((f, i) => (
+              <motion.div key={f.to} initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.06, duration: 0.7, ease: EASE }} className={f.big ? 'lg:col-span-2' : ''}>
+                <Link to={f.to} className={`${f.c} panel-xl group relative flex min-h-[260px] flex-col justify-end overflow-hidden p-10 transition-transform duration-500 hover:-translate-y-1 ${f.big ? 'lg:min-h-[360px]' : ''}`}>
+                  <h3 className={`${f.big ? 'text-[clamp(48px,6vw,96px)]' : 'text-[clamp(34px,3.4vw,52px)]'} font-medium leading-none tracking-[-0.045em]`}>{f.t}</h3>
+                  <p className="mt-4 max-w-[460px] text-lg text-white/80">{f.d}</p>
+                  <ArrowUpRight className="absolute right-8 top-8 size-8 text-white/70 transition-transform duration-300 group-hover:-translate-y-1 group-hover:translate-x-1" />
+                </Link>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* GUIDE band */}
+      <section className="grain-blue">
+        <div className="mx-auto flex max-w-[1300px] flex-wrap items-center justify-between gap-6 px-6 py-12">
+          <h2 className="text-3xl font-medium tracking-tight">New to irrigation terms?</h2>
+          <p className="max-w-[520px] text-white/85">MCM, m³/s, crop factor, NDVI… The guide explains every unit and screen in everyday words.</p>
+          <Link to="/guide" className="press flex items-center gap-2 rounded-full bg-white px-6 py-3 font-medium text-[#111]">Read the guide <ArrowUpRight className="size-4" /></Link>
+        </div>
       </section>
 
       {/* STATS */}

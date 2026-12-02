@@ -5,7 +5,7 @@ import { Lock, RotateCcw } from 'lucide-react'
 import { decisionQuery, type DecisionParams } from '@/lib/api'
 import { useReplay } from '@/lib/replay'
 import { Page, PageHeader } from '@/components/Page'
-import { RollingNumber } from '@/components/RollingNumber'
+import { RollingNumber, rnd, pct } from '@/components/RollingNumber'
 import { SliderField } from '@/components/SliderField'
 import { ReplayPicker } from '@/components/ReplayPicker'
 import { ProvenanceBadge } from '@/components/ProvenanceBadge'
@@ -43,11 +43,20 @@ export function Scenarios() {
     <Page>
       <PageHeader eyebrow="What-if" title="Change the world," accent="watch the plan respond." lede="Move a slider and the optimiser re-solves the 10-day plan on the spot. Nothing here changes real data." right={<ReplayPicker />} />
 
-      <div className="mt-8 flex flex-wrap gap-2">
-        {PRESETS.map((p) => (
-          <button key={p.name} onClick={() => { setS({ ...BASE, ...p.s }); setActive(p.name) }} className={`press rounded-full px-4 py-2 text-sm transition-colors ${active === p.name ? 'bg-fg text-bg' : 'bg-surface text-fg hover:bg-raised'}`} title={p.note}>{p.name}</button>
+      <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+        {PRESETS.map((p, i) => (
+          <button key={p.name} onClick={() => { setS({ ...BASE, ...p.s }); setActive(p.name) }}
+            className={`press group relative overflow-hidden rounded-[28px] p-5 text-left transition-shadow ${['grain-dusk', 'grain-blue', 'grain-night', 'grain-aurora'][i]} ${active === p.name ? 'ring-4 ring-water/40' : ''}`}>
+            <div className="text-xs text-white/60">Preset</div>
+            <div className="mt-6 text-xl font-medium tracking-tight">{p.name}</div>
+            <div className="mt-1 text-[13px] leading-snug text-white/75">{p.note}</div>
+            {active === p.name && <motion.span layoutId="preset-dot" className="absolute right-5 top-5 size-2.5 rounded-full bg-white" />}
+          </button>
         ))}
-        <button onClick={() => { setS(BASE); setActive(null) }} className="press flex items-center gap-1.5 rounded-full px-4 py-2 text-sm text-mut hover:text-fg"><RotateCcw className="size-3.5" />Reset</button>
+        <button onClick={() => { setS(BASE); setActive(null) }} className="press flex flex-col justify-between rounded-[28px] border border-line bg-surface p-5 text-left hover:bg-raised">
+          <RotateCcw className="size-5 text-mut" />
+          <div><div className="text-xl font-medium tracking-tight">Real conditions</div><div className="mt-1 text-[13px] text-mut">Reset every slider</div></div>
+        </button>
       </div>
 
       <div className="mt-6 grid gap-4 lg:grid-cols-[380px_1fr]">
@@ -65,13 +74,13 @@ export function Scenarios() {
             <AnimatePresence>{isFetching && <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="absolute right-5 top-5 flex items-center gap-2 text-xs text-mut"><span className="size-3 animate-spin rounded-full border-[1.5px] border-water border-t-transparent" />Re-solving</motion.div>}</AnimatePresence>
             <div className="flex items-center gap-3"><span className="eyebrow">Recommended release</span><ProvenanceBadge p="model" /></div>
             <div className="mt-3 flex flex-wrap items-end gap-6">
-              <div className="text-[clamp(64px,8vw,112px)] font-semibold leading-none tracking-[-0.05em]"><RollingNumber value={Math.round(r?.recommendation.release_cumecs ?? 0)} /><span className="ml-2 text-2xl font-normal text-mut">m³/s</span></div>
+              <div className="text-[clamp(64px,8vw,112px)] font-semibold leading-none tracking-[-0.05em]"><RollingNumber value={rnd(r?.recommendation.release_cumecs)} /><span className="ml-2 text-2xl font-normal text-mut">m³/s</span></div>
               <div className={`mb-3 rounded-full px-3 py-1 text-sm ${delta < -0.5 ? 'bg-sun/10 text-sun' : delta > 0.5 ? 'bg-crop/10 text-crop' : 'bg-surface text-mut'}`}>{delta > 0 ? '+' : ''}{delta.toFixed(0)} vs today’s real conditions</div>
             </div>
             <div className="mt-6 grid gap-4 sm:grid-cols-3">
-              <div><div className="text-xs text-mut">Demand met</div><div className="text-2xl font-semibold" style={{ color: metColor(r?.recommendation.demand_met ?? 1) }}><RollingNumber value={Math.round((r?.recommendation.demand_met ?? 0) * 100)} />%</div></div>
-              <div><div className="text-xs text-mut">Left / right bank</div><div className="text-2xl font-semibold"><RollingNumber value={Math.round(r?.recommendation.by_canal_cumecs.lbc ?? 0)} /> / <RollingNumber value={Math.round(r?.recommendation.by_canal_cumecs.rbc ?? 0)} /></div></div>
-              <div><div className="text-xs text-mut">Storage after 10 days</div><div className="text-2xl font-semibold"><RollingNumber value={Math.round(r?.plan[r.plan.length - 1]?.storage_end_mcm ?? 0)} /> <span className="text-sm font-normal text-mut">MCM</span></div></div>
+              <div><div className="text-xs text-mut">Demand met</div><div className="text-2xl font-semibold" style={{ color: metColor(r?.recommendation.demand_met ?? 1) }}><RollingNumber value={pct(r?.recommendation.demand_met)} />%</div></div>
+              <div><div className="text-xs text-mut">Left / right bank</div><div className="text-2xl font-semibold"><RollingNumber value={rnd(r?.recommendation.by_canal_cumecs.lbc)} /> / <RollingNumber value={rnd(r?.recommendation.by_canal_cumecs.rbc)} /></div></div>
+              <div><div className="text-xs text-mut">Storage after 10 days</div><div className="text-2xl font-semibold"><RollingNumber value={rnd(r?.plan[r.plan.length - 1]?.storage_end_mcm)} /> <span className="text-sm font-normal text-mut">MCM</span></div></div>
             </div>
             <div className="mt-4 flex flex-wrap gap-2">
               <AnimatePresence initial={false}>

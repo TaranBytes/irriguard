@@ -47,11 +47,19 @@ _Updated with every meaningful change. Newest entries at the top of the log._
 
 ## Waiting on Sahib
 
-- Feedback on the new screens (`media/screens-v5.webm`).
+- Feedback on the refresh (`media/refresh-v6.webm`).
 - Accounts for India-WRIS and NASA Earthdata, signed in inside the Claude app browser so Claude can run the downloads.
 - Disk space: the Mac had ~4 GB free after installs.
 
 ## Log
+
+### 2026-12-02 (evening, IST), Kerny-inspired refresh + Guide
+- Sahib asked for less same-looking pages, a plain-language page, a calendar, better Data visuals and animation fixes; reference kerny.io.
+- Timing audit (frames at 150/450/900/1800 ms): fixed the blank flash between pages (quick crossfade instead of wait-then-enter), numbers rolling from "00.0" before data (placeholder until data, then one roll), and empty chart axes before data (skeleton cards). Calendar popover was trapped under cards by a z-index rule; fixed.
+- Global: DM Sans, indigo-blue accent, grainy gradient surfaces (blue, dusk, night, aurora), centred pill navbar that turns dark on dark pages.
+- Distinct layouts: Story gains a Kerny-style "No fixed schedules / No numbers without context / No black box" trio, a dark workspace section with big gradient panels linking each screen, and a Guide band. Reservoir is a dark, immersive page. Crop demand uses split showcase panels (light then dark). Release plan adds three gradient step cards and a full gradient band for the season result. Scenarios presets are gradient tiles. Data replaces the coverage bars with a "trust ladder" (Measured → Published → Modelled → Stand-in) of dataset cards.
+- New **Guide** page `/guide`: the lake/canals/fields, four steps in everyday words, a live converter (m³/s → litres/second, million litres/day, MCM/day, Olympic pools), 14 unit cards (MCM, BCM, MCM/day, m³/s, mm, mm/day, ET, Kc, NDVI, % full, FRL, MDDL, ha/km², % met) with comparisons, the four labels, and an FAQ carousel.
+- **Calendar** date picker on every replay control: month grid, month/year selects, five quick jumps, dots on days with a real India-WRIS storage reading. Recording `media/refresh-v6.webm`.
 
 ### 2026-12-02 (afternoon, IST), all screens built
 - Studied Awwwards UI-design picks; took the "water column with labelled dashed levels" hero idea and huge numerals, inside the existing identity.

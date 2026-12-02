@@ -43,15 +43,16 @@ export function Reservoir() {
   const shown = hover ?? (res ? { date, pct: res.storage_pct } : null)
 
   return (
+    <div className="dark min-h-screen bg-bg text-fg">
     <Page>
       <PageHeader eyebrow="Ukai Reservoir · Tapi" title="The reservoir," accent="day by day since 2009." lede="3,707 days of real level and storage from India-WRIS. This is the water Irriguard has to share between the fields and the rest of the year." right={<ReplayPicker />} />
 
       {/* Water-column hero */}
-      <motion.section initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.9, delay: 0.2, ease: EASE }} className="relative mt-10 overflow-hidden rounded-[32px] bg-[#071a33] text-white shadow-[0_40px_80px_-40px_rgb(10_40_90/0.6)]">
+      <motion.section initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.9, delay: 0.2, ease: EASE }} className="grain-blue panel-xl relative mt-10 overflow-hidden text-white shadow-[0_40px_120px_-40px_rgb(61_90_254/0.55)]">
         <div className="absolute left-6 top-6 z-10 md:left-10 md:top-9">
           <div className="flex items-center gap-2 text-xs uppercase tracking-[0.16em] text-white/60">Live storage <ProvenanceBadge p="verified" className="text-white" /></div>
           <div className="mt-2 flex items-baseline gap-3">
-            <span className="text-[clamp(56px,8vw,112px)] font-semibold leading-none tracking-[-0.05em]"><RollingNumber value={shown?.pct ?? 0} decimals={1} /></span>
+            <span className="text-[clamp(56px,8vw,112px)] font-semibold leading-none tracking-[-0.05em]"><RollingNumber value={shown?.pct} decimals={1} /></span>
             <span className="text-2xl text-white/70">%</span>
           </div>
           <div className="mt-2 text-sm text-white/70">{shown ? `${fmtDay(shown.date)} · ${Math.round(((shown.pct ?? 0) * CAP) / 100).toLocaleString('en-IN')} MCM · level ${levelAt(((shown.pct ?? 0) * CAP) / 100).toFixed(1)} m` : '…'}</div>
@@ -60,14 +61,14 @@ export function Reservoir() {
           <ResponsiveContainer width="100%" height="100%">
             <AreaChart data={series} margin={{ top: 0, right: 0, left: 0, bottom: 0 }} onMouseMove={(e) => { const i = Number(e?.activeIndex); const p = Number.isFinite(i) ? series[i] : undefined; if (p) setHover({ date: p.date, pct: p.pct }) }} onMouseLeave={() => setHover(null)}>
               <defs>
-                <linearGradient id="water" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#4c9bff" stopOpacity={0.95} /><stop offset="1" stopColor="#0a4fb8" stopOpacity={0.9} /></linearGradient>
+                <linearGradient id="water" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#ffffff" stopOpacity={0.55} /><stop offset="1" stopColor="#ffffff" stopOpacity={0.08} /></linearGradient>
               </defs>
               <YAxis hide domain={[0, 104]} />
               <XAxis dataKey="date" hide />
               <Tooltip content={() => null} cursor={{ stroke: 'rgba(255,255,255,.6)', strokeWidth: 1 }} />
               <ReferenceLine y={100} stroke="rgba(255,255,255,.55)" strokeDasharray="5 6" label={{ value: 'FRL 105.16 m · 7,414 MCM', fill: '#fff', fontSize: 11, position: 'insideTopRight' }} />
-              <ReferenceLine y={MDDL_PCT} stroke="#f5a524" strokeDasharray="5 6" label={{ value: 'Storage floor (MDDL 82.30 m)', fill: '#f5a524', fontSize: 11, position: 'insideTopRight' }} />
-              <Area type="monotone" dataKey="pct" stroke="#9cc8ff" strokeWidth={1.5} fill="url(#water)" animationDuration={2200} />
+              <ReferenceLine y={MDDL_PCT} stroke="#ffd27a" strokeDasharray="5 6" label={{ value: 'Storage floor (MDDL 82.30 m)', fill: '#ffd27a', fontSize: 11, position: 'insideTopRight' }} />
+              <Area type="monotone" dataKey="pct" stroke="#ffffff" strokeWidth={1.5} fill="url(#water)" animationDuration={2200} />
             </AreaChart>
           </ResponsiveContainer>
         </div>
@@ -79,14 +80,14 @@ export function Reservoir() {
           { l: 'Live capacity at FRL', v: 7414, u: 'MCM', f: 'India-WRIS' },
           { l: 'Full reservoir level', v: 105.16, d: 2, u: 'm', f: 'India-WRIS' },
           { l: 'Minimum drawdown level', v: 82.3, d: 2, u: 'm', f: 'SANDRP 2006' },
-          { l: 'Typical June low', v: seasonal[5]?.pct ?? 0, d: 0, u: '% full', f: 'mean of observed Junes' },
+          { l: 'Typical June low', v: series.length ? seasonal[5]?.pct : undefined, d: 0, u: '% full', f: 'mean of observed Junes' },
         ].map((k) => (
           <div key={k.l} className="card lift p-5"><Stat label={k.l} foot={k.f}><RollingNumber value={k.v} decimals={k.d ?? 0} /><span className="ml-1 text-base font-normal text-mut">{k.u}</span></Stat></div>
         ))}
       </div>
 
       <div className="mt-4 grid gap-4 lg:grid-cols-2">
-        <ChartCard title="Inflow model vs real storage" p="model" note="Rain-runoff model on IMD catchment rain, calibrated to the observed series. r = 0.93, typical error 782 MCM (10.5 % of capacity).">
+        <ChartCard title="Inflow model vs real storage" p="model" loading={!fit.length} note="Rain-runoff model on IMD catchment rain, calibrated to the observed series. r = 0.93, typical error 782 MCM (10.5 % of capacity).">
           <div className="h-[260px]">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={fit} margin={{ left: 0, right: 8, top: 4 }}>
@@ -102,7 +103,7 @@ export function Reservoir() {
           <div className="mt-3 flex gap-5 text-xs text-mut"><span className="flex items-center gap-1.5"><span className="h-0.5 w-4 bg-water" />Observed (India-WRIS)</span><span className="flex items-center gap-1.5"><span className="h-0.5 w-4 border-t-2 border-dashed border-sun" />Model</span></div>
         </ChartCard>
 
-        <ChartCard title="Level vs storage" p="verified" note="Each dot is a real day. The line is the cubic Irriguard fitted to turn storage into level (error 0.15 m).">
+        <ChartCard title="Level vs storage" p="verified" loading={!scatter.length} note="Each dot is a real day. The line is the cubic Irriguard fitted to turn storage into level (error 0.15 m).">
           <div className="h-[260px]">
             <ResponsiveContainer width="100%" height="100%">
               <ComposedChart margin={{ left: 0, right: 8, top: 4 }}>
@@ -117,7 +118,7 @@ export function Reservoir() {
           </div>
         </ChartCard>
 
-        <ChartCard title="The yearly cycle" p="verified" note="Mean storage by month. Full after the monsoon, drawn down through the dry season.">
+        <ChartCard title="The yearly cycle" p="verified" loading={!series.length} note="Mean storage by month. Full after the monsoon, drawn down through the dry season.">
           <div className="h-[240px]">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={seasonal} margin={{ left: 0, right: 0, top: 4 }}>
@@ -130,7 +131,7 @@ export function Reservoir() {
           </div>
         </ChartCard>
 
-        <ChartCard title="Water leaving the dam" p="model" note="Inferred from real storage changes, modelled inflow and evaporation. Includes hydropower; not department records.">
+        <ChartCard title="Water leaving the dam" p="model" loading={!out} note="Inferred from real storage changes, modelled inflow and evaporation. Includes hydropower; not department records.">
           <div className="h-[240px]">
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart data={(out?.data ?? []).filter((_, i) => i % 2 === 0)} margin={{ left: 0, right: 8, top: 4 }}>
@@ -145,5 +146,6 @@ export function Reservoir() {
         </ChartCard>
       </div>
     </Page>
+    </div>
   )
 }

@@ -10,7 +10,7 @@ export function Page({ children }: { children: React.ReactNode }) {
 
 export function PageHeader({ eyebrow, title, accent, lede, right }: { eyebrow: string; title: string; accent?: string; lede?: React.ReactNode; right?: React.ReactNode }) {
   return (
-    <div className="flex flex-wrap items-end justify-between gap-6">
+    <div className="relative z-40 flex flex-wrap items-end justify-between gap-6">
       <div className="max-w-[860px]">
         <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, ease: EASE }} className="eyebrow">{eyebrow}</motion.div>
         <h1 className="mt-3 text-[clamp(38px,5.4vw,80px)] font-normal leading-[0.98] tracking-[-0.045em]">
@@ -19,12 +19,12 @@ export function PageHeader({ eyebrow, title, accent, lede, right }: { eyebrow: s
         </h1>
         {lede && <motion.p initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.35, ease: EASE }} className="mt-4 max-w-[640px] text-lg leading-relaxed text-mut">{lede}</motion.p>}
       </div>
-      {right && <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.4 }}>{right}</motion.div>}
+      {right && <div className="relative z-50">{right}</div>}
     </div>
   )
 }
 
-export function ChartCard({ title, p, note, right, className, children }: { title: string; p?: Provenance; note?: React.ReactNode; right?: React.ReactNode; className?: string; children: React.ReactNode }) {
+export function ChartCard({ title, p, note, right, className, loading, children }: { title: string; p?: Provenance; note?: React.ReactNode; right?: React.ReactNode; className?: string; loading?: boolean; children: React.ReactNode }) {
   return (
     <motion.section
       initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: '-60px' }} transition={{ duration: 0.7, ease: EASE }}
@@ -35,7 +35,7 @@ export function ChartCard({ title, p, note, right, className, children }: { titl
         {right}
       </div>
       {note && <p className="mt-1 text-sm text-mut">{note}</p>}
-      <div className="mt-5">{children}</div>
+      <div className="mt-5">{loading ? <div className="h-[240px] animate-pulse rounded-2xl bg-raised/70" /> : children}</div>
     </motion.section>
   )
 }
