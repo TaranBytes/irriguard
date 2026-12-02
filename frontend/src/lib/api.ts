@@ -78,7 +78,7 @@ export interface Decision {
     observed_on?: string | null
   }
   forecast: { date: string; et0_mm: number; rain_mm: number }[]
-  plan: { day: number; release_cumecs: { lbc: number; rbc: number }; storage_end_mcm: number }[]
+  plan: { day: number; release_cumecs: { lbc: number; rbc: number }; storage_end_mcm: number; zones: Record<string, { demand_mcm: number; allocated_mcm: number }> }[]
   zones: ZoneDecision[]
   assumptions: Record<string, unknown>
 }
@@ -97,3 +97,7 @@ export const decisionQuery = (p: DecisionParams) => {
   const q = new URLSearchParams(Object.entries(p).filter(([, v]) => v !== undefined).map(([k, v]) => [k, String(v)]))
   return { queryKey: ['decision', p], queryFn: () => api<Decision>(`/decision?${q}`) }
 }
+
+export interface EvalRow { date: string; policy: 'irriguard' | 'fixed'; release_cumecs: number; released_mcm: number; demand_mcm: number; supplied_mcm: number; excess_mcm: number; storage_mcm: number; min_zone_met: number }
+export interface EvalSummary { released_mcm: number; demand_mcm: number; supplied_mcm: number; unmet_mcm: number; excess_mcm: number; demand_met_pct: number; water_productivity_pct: number; end_storage_mcm: number; min_storage_mcm: number; days_any_zone_below_70pct: number }
+export interface Evaluation { start: string; end: string; start_storage_mcm: number; summary: { irriguard: EvalSummary; fixed: EvalSummary }; daily: EvalRow[] }

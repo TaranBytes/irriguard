@@ -24,7 +24,7 @@ _Updated with every meaningful change. Newest entries at the top of the log._
 - [x] Overview wired to the model with a replay-date picker
 
 **Day 4–5: all screens, evaluation, demo prep**
-- [ ] All screens in the new UI wired to the API, animated
+- [x] All screens in the new UI wired to the API, animated
 - [x] Baseline comparison: fixed schedule vs optimiser (season replay 2022–23)
 - [ ] Demo guide, README, this file
 
@@ -47,11 +47,20 @@ _Updated with every meaningful change. Newest entries at the top of the log._
 
 ## Waiting on Sahib
 
-- Feedback on the polish pass (`media/polish-v4.webm`).
+- Feedback on the new screens (`media/screens-v5.webm`).
 - Accounts for India-WRIS and NASA Earthdata, signed in inside the Claude app browser so Claude can run the downloads.
 - Disk space: the Mac had ~4 GB free after installs.
 
 ## Log
+
+### 2026-12-02 (afternoon, IST), all screens built
+- Studied Awwwards UI-design picks; took the "water column with labelled dashed levels" hero idea and huge numerals, inside the existing identity.
+- **Reservoir** `/reservoir`: full-width water-column chart of 3,707 verified days with FRL and MDDL lines and a hover readout; capacity/FRL/MDDL/June-low tiles; inflow model vs real storage; level–storage scatter with fitted curve; monthly cycle; inferred outflow.
+- **Crop demand** `/demand`: satellite vs calendar Kc (dry season shaded) with the 22 % finding and live release comparison; NDVI per zone with zone switcher; season demand; zone cards (Kc source badge, soil water).
+- **Release plan** `/release`: 10-day stacked canal plan vs demand and storage; day-1 card with reasons and binding constraints; season replay headline (−45 % water) with KPI tiles, cumulative release and daily release vs need.
+- **Scenarios** `/scenarios`: five sliders (storage, demand, canal capacity, inflow, carry-over value) and presets (Dry year, Heatwave, Canal repairs, Save for summer); live re-solve with rolling numbers, delta vs real conditions, binding chips, zone bars.
+- **Data** `/data`: coverage timeline of every dataset coloured by provenance; forecast skill by lead; key fit numbers; method in four lines.
+- Fixed NaN JSON on `/api/reservoir/observed`; added an endpoint smoke test (9 tests pass). Recording `media/screens-v5.webm`.
 
 ### 2026-12-02 (afternoon, IST), trained forecast
 - `models/forecast.py`: ARIMA(2,0,1) on daily ET0 anomalies from a smoothed climatology, **trained 2001–2019**, **validated on held-out 2021–2025** (365 forecast origins, 1–10 day leads). MAE over 10 days: ARIMA 0.677 mm, previous persistence–climatology blend 0.683, climatology 0.750 → 9.7 % skill over climatology. Strongest at short lead: day 1 MAE 0.465 vs 0.606 (blend), 23 % better. Saved model `data/processed/models/et0_arima.pkl`; the optimiser now uses it. Endpoint `/api/forecast/backtest`.

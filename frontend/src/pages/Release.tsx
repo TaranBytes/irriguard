@@ -1,0 +1,140 @@
+import { useMemo } from 'react'
+import { keepPreviousData, useQuery } from '@tanstack/react-query'
+import { AnimatePresence, motion } from 'motion/react'
+import { Bar, CartesianGrid, ComposedChart, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis, Area } from 'recharts'
+import { Lock } from 'lucide-react'
+import { api, decisionQuery, type Evaluation } from '@/lib/api'
+import { shiftDate, useReplay } from '@/lib/replay'
+import { Page, PageHeader, ChartCard, tooltipStyle, axisTick, fmtDay } from '@/components/Page'
+import { RollingNumber } from '@/components/RollingNumber'
+import { ReplayPicker } from '@/components/ReplayPicker'
+import { ProvenanceBadge } from '@/components/ProvenanceBadge'
+import { EASE } from '@/lib/device'
+
+export function Release() {
+  const { date } = useReplay()
+  const { data: dec } = useQuery({ ...decisionQuery({ date }), placeholderData: keepPreviousData })
+  const { data: ev } = useQuery({ queryKey: ['eval'], queryFn: () => api<Evaluation>('/evaluation') })
+
+  const plan = (dec?.data.plan ?? []).map((p) => ({ day: fmtDay(shiftDate(date, p.day)).slice(0, 6), lbc: p.release_cumecs.lbc, rbc: p.release_cumecs.rbc, storage: p.storage_end_mcm, demand: Object.values(p.zones ?? {}).reduce((s, z) => s + z.demand_mcm, 0) / 0.0864 }))
+  const e = ev?.data
+  const series = useMemo(() => {
+    if (!e) return []
+    const byDate = new Map<string, Record<string, number>>()
+    let ci = 0, cf = 0
+    e.daily.forEach((r) => {
+      const row = byDate.get(r.date) ?? { }
+      if (r.policy === 'irriguard') { ci += r.released_mcm; row.cumI = ci; row.relI = r.release_cumecs; row.stI = r.storage_mcm; row.demand = r.demand_mcm / 0.0864 }
+      else { cf += r.released_mcm; row.cumF = cf; row.relF = r.release_cumecs; row.stF = r.storage_mcm }
+      byDate.set(r.date, row)
+    })
+    return [...byDate.entries()].map(([date, v]) => ({ date, ...v }))
+  }, [e])
+  const I = e?.summary.irriguard, F = e?.summary.fixed
+  const saved = I && F ? (1 - I.released_mcm / F.released_mcm) * 100 : 0
+
+  return (
+    <Page>
+      <PageHeader eyebrow="Release plan" title="Ten days ahead," accent="re-planned every morning." lede="The optimiser plans both canals for the next 10 days and only day 1 goes to the operator. Below it, a full season replayed against a fixed schedule." right={<ReplayPicker />} />
+
+      <div className="mt-10 grid gap-4 lg:grid-cols-[1.6fr_1fr]">
+        <ChartCard title="The 10-day plan" p="model" note="Canal releases (bars) against forecast demand (line). Right axis: storage at the end of each day.">
+          <div className="h-[300px]">
+            <ResponsiveContainer width="100%" height="100%">
+              <ComposedChart data={plan} margin={{ left: 0, right: 0, top: 8 }}>
+                <CartesianGrid stroke="var(--line)" vertical={false} />
+                <XAxis dataKey="day" tick={axisTick} axisLine={false} tickLine={false} />
+                <YAxis yAxisId="q" tick={axisTick} axisLine={false} tickLine={false} width={36} />
+                <YAxis yAxisId="s" orientation="right" tick={axisTick} axisLine={false} tickLine={false} width={44} domain={['auto', 'auto']} tickFormatter={(v) => `${(v / 1000).toFixed(1)}k`} />
+                <Tooltip contentStyle={tooltipStyle} formatter={(v, n) => [n === 'storage' ? `${Math.round(Number(v)).toLocaleString('en-IN')} MCM` : `${Number(v).toFixed(0)} m³/s`, ({ lbc: 'Left bank', rbc: 'Right bank', demand: 'Demand', storage: 'Storage' } as Record<string, string>)[String(n)]]} />
+                <Bar yAxisId="q" dataKey="rbc" stackId="r" fill="var(--crop)" radius={[0, 0, 4, 4]} animationDuration={900} />
+                <Bar yAxisId="q" dataKey="lbc" stackId="r" fill="var(--water)" radius={[6, 6, 0, 0]} animationDuration={900} />
+                <Line yAxisId="q" dataKey="demand" stroke="var(--fg)" strokeDasharray="4 4" dot={false} strokeWidth={1.5} animationDuration={1200} />
+                <Line yAxisId="s" dataKey="storage" stroke="var(--sun)" strokeWidth={2} dot={{ r: 3, fill: 'var(--sun)', strokeWidth: 0 }} animationDuration={1400} />
+              </ComposedChart>
+            </ResponsiveContainer>
+          </div>
+          <div className="mt-3 flex flex-wrap gap-5 text-xs text-mut"><span className="flex items-center gap-1.5"><span className="size-2.5 rounded-sm bg-water" />Left bank</span><span className="flex items-center gap-1.5"><span className="size-2.5 rounded-sm bg-crop" />Right bank</span><span className="flex items-center gap-1.5"><span className="h-0.5 w-4 border-t-2 border-dashed border-fg" />Demand</span><span className="flex items-center gap-1.5"><span className="h-0.5 w-4 bg-sun" />Storage</span></div>
+        </ChartCard>
+
+        <div className="card-primary flex flex-col gap-5 p-6">
+          <div className="flex items-center justify-between"><span className="eyebrow">Day 1 · {fmtDay(date)}</span><ProvenanceBadge p="model" /></div>
+          <div className="text-[64px] font-semibold leading-none tracking-[-0.05em]"><RollingNumber value={Math.round(dec?.data.recommendation.release_cumecs ?? 0)} /><span className="ml-2 text-xl font-normal text-mut">m³/s</span></div>
+          <div className="grid grid-cols-2 gap-3 text-sm">
+            <div className="rounded-xl bg-surface p-3"><div className="text-xs text-mut">Left bank</div><b className="text-lg"><RollingNumber value={Math.round(dec?.data.recommendation.by_canal_cumecs.lbc ?? 0)} /></b> / 96</div>
+            <div className="rounded-xl bg-surface p-3"><div className="text-xs text-mut">Right bank</div><b className="text-lg"><RollingNumber value={Math.round(dec?.data.recommendation.by_canal_cumecs.rbc ?? 0)} /></b> / 144</div>
+          </div>
+          <div>
+            <div className="text-xs text-mut">Why this number</div>
+            <ul className="mt-2 space-y-1.5 text-sm">
+              <li>Forecast ET from the trained ARIMA model, crop factor from NDVI.</li>
+              <li>Storage {dec?.data.reservoir.storage_pct.toFixed(0)}% ({dec?.data.reservoir.provenance}), reserve target {Math.round(dec?.data.reservoir.reserve_target_mcm ?? 0).toLocaleString('en-IN')} MCM.</li>
+            </ul>
+            <AnimatePresence initial={false}>
+              {(dec?.data.recommendation.binding ?? []).map((b) => (
+                <motion.div key={b} initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }} className="mt-2 flex items-center gap-2 rounded-xl bg-sun/10 px-3 py-2 text-xs text-sun"><Lock className="size-3.5" />{b}</motion.div>
+              ))}
+            </AnimatePresence>
+          </div>
+        </div>
+      </div>
+
+      {/* Season replay */}
+      <motion.section initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: '-80px' }} transition={{ duration: 0.8, ease: EASE }} className="mt-16">
+        <div className="eyebrow">Season replay · 15 Oct 2022 → 15 Jun 2023</div>
+        <h2 className="mt-3 max-w-[900px] text-[clamp(32px,4.4vw,64px)] font-normal leading-[1.02] tracking-[-0.04em]">
+          <RollingNumber value={Math.round(saved)} />% less water released <span className="serif-accent">than a fixed schedule.</span>
+        </h2>
+        <p className="mt-3 max-w-[700px] text-mut">Both start from the real Ukai storage on 15 Oct 2022 and face the same weather and crop demand. The fixed schedule runs both canals at a constant flow sized to the official annual allocation. It is a synthetic baseline, not department records.</p>
+      </motion.section>
+
+      <div className="mt-8 grid gap-4 md:grid-cols-4">
+        {[
+          { l: 'Water released', i: I?.released_mcm, f: F?.released_mcm, u: 'MCM', better: 'low' },
+          { l: 'Crop demand met', i: I?.demand_met_pct, f: F?.demand_met_pct, u: '%', d: 1, better: 'high' },
+          { l: 'Released water used by crops', i: I?.water_productivity_pct, f: F?.water_productivity_pct, u: '%', d: 0, better: 'high' },
+          { l: 'Storage left on 15 Jun', i: I?.end_storage_mcm, f: F?.end_storage_mcm, u: 'MCM', better: 'high' },
+        ].map((k) => (
+          <div key={k.l} className="card lift p-5">
+            <div className="text-xs text-mut">{k.l}</div>
+            <div className="mt-2 text-[30px] font-semibold leading-none tracking-[-0.03em] text-water"><RollingNumber value={k.i ?? 0} decimals={k.d ?? 0} /><span className="ml-1 text-sm font-normal text-mut">{k.u}</span></div>
+            <div className="mt-2 text-sm text-mut">Fixed schedule <span className="num">{(k.f ?? 0).toLocaleString('en-IN', { maximumFractionDigits: k.d ?? 0 })}</span> {k.u}</div>
+          </div>
+        ))}
+      </div>
+
+      <div className="mt-4 grid gap-4 lg:grid-cols-2">
+        <ChartCard title="Cumulative water released" p="model">
+          <div className="h-[280px]">
+            <ResponsiveContainer width="100%" height="100%">
+              <LineChart data={series} margin={{ left: 0, right: 8, top: 4 }}>
+                <CartesianGrid stroke="var(--line)" vertical={false} />
+                <XAxis dataKey="date" tick={axisTick} axisLine={false} tickLine={false} minTickGap={60} tickFormatter={(d) => new Date(d).toLocaleDateString('en-IN', { month: 'short' })} />
+                <YAxis tick={axisTick} axisLine={false} tickLine={false} width={44} tickFormatter={(v) => `${(v / 1000).toFixed(1)}k`} />
+                <Tooltip contentStyle={tooltipStyle} labelFormatter={(d) => fmtDay(String(d))} formatter={(v, n) => [`${Math.round(Number(v)).toLocaleString('en-IN')} MCM`, n === 'cumI' ? 'Irriguard' : 'Fixed schedule']} />
+                <Line dataKey="cumF" stroke="var(--dim)" strokeWidth={2} strokeDasharray="5 4" dot={false} animationDuration={1800} />
+                <Line dataKey="cumI" stroke="var(--water)" strokeWidth={2.5} dot={false} animationDuration={2200} />
+              </LineChart>
+            </ResponsiveContainer>
+          </div>
+        </ChartCard>
+        <ChartCard title="Daily release vs need" p="model" note="Irriguard follows the crops; the fixed schedule does not.">
+          <div className="h-[280px]">
+            <ResponsiveContainer width="100%" height="100%">
+              <ComposedChart data={series} margin={{ left: 0, right: 8, top: 4 }}>
+                <defs><linearGradient id="need" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="var(--crop)" stopOpacity={0.3} /><stop offset="1" stopColor="var(--crop)" stopOpacity={0} /></linearGradient></defs>
+                <CartesianGrid stroke="var(--line)" vertical={false} />
+                <XAxis dataKey="date" tick={axisTick} axisLine={false} tickLine={false} minTickGap={60} tickFormatter={(d) => new Date(d).toLocaleDateString('en-IN', { month: 'short' })} />
+                <YAxis tick={axisTick} axisLine={false} tickLine={false} width={36} />
+                <Tooltip contentStyle={tooltipStyle} labelFormatter={(d) => fmtDay(String(d))} formatter={(v, n) => [`${Math.round(Number(v))} m³/s`, ({ demand: 'Crop need', relI: 'Irriguard', relF: 'Fixed schedule' } as Record<string, string>)[String(n)]]} />
+                <Area dataKey="demand" stroke="none" fill="url(#need)" animationDuration={1200} />
+                <Line dataKey="relF" stroke="var(--dim)" strokeWidth={1.5} strokeDasharray="5 4" dot={false} animationDuration={1500} />
+                <Line dataKey="relI" stroke="var(--water)" strokeWidth={1.8} dot={false} animationDuration={1800} />
+              </ComposedChart>
+            </ResponsiveContainer>
+          </div>
+        </ChartCard>
+      </div>
+    </Page>
+  )
+}

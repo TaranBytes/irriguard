@@ -5,7 +5,11 @@ import { useEffect } from 'react'
 import { Navbar } from '@/components/Navbar'
 import { Story } from '@/pages/Story'
 import { Console } from '@/pages/Console'
-import { Soon } from '@/pages/Soon'
+import { Reservoir } from '@/pages/Reservoir'
+import { Demand } from '@/pages/Demand'
+import { Release } from '@/pages/Release'
+import { Scenarios } from '@/pages/Scenarios'
+import { Data } from '@/pages/Data'
 import { ReplayProvider } from '@/lib/replay'
 import { ThemeProvider } from '@/lib/theme'
 import { scrollTop, startSmoothScroll } from '@/lib/smoothScroll'
@@ -22,11 +26,11 @@ function Routed() {
         <Routes location={loc}>
           <Route path="/" element={<Story />} />
           <Route path="/console" element={<Console />} />
-          <Route path="/reservoir" element={<Soon title="Reservoir" day="Day 3" />} />
-          <Route path="/demand" element={<Soon title="Crop demand" day="Day 3" />} />
-          <Route path="/release" element={<Soon title="Release plan" day="Day 4" />} />
-          <Route path="/scenarios" element={<Soon title="Scenarios" day="Day 4" />} />
-          <Route path="/data" element={<Soon title="Data sources" day="Day 4" />} />
+          <Route path="/reservoir" element={<Reservoir />} />
+          <Route path="/demand" element={<Demand />} />
+          <Route path="/release" element={<Release />} />
+          <Route path="/scenarios" element={<Scenarios />} />
+          <Route path="/data" element={<Data />} />
         </Routes>
       </motion.main>
     </AnimatePresence>

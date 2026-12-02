@@ -54,3 +54,9 @@ def test_evaluation_summary_present():
     r = client.get("/api/evaluation").json()["data"]["summary"]
     assert r["irriguard"]["released_mcm"] < r["fixed"]["released_mcm"]
     assert r["irriguard"]["water_productivity_pct"] > r["fixed"]["water_productivity_pct"]
+
+
+def test_all_read_endpoints_are_json_safe():
+    for u in ["/api/reservoir/observed", "/api/reservoir/series", "/api/releases/inferred", "/api/demand/kc-compare",
+              "/api/ndvi/zones", "/api/demand/series", "/api/evaluation", "/api/forecast/backtest", "/api/weather/climatology"]:
+        assert client.get(u).status_code == 200, u

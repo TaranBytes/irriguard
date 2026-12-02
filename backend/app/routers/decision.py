@@ -13,7 +13,7 @@ router = APIRouter(prefix="/api", tags=["decision"])
 def _rec(df):
     out = df.copy()
     out["date"] = out["date"].dt.strftime("%Y-%m-%d")
-    return out.to_dict(orient="records")
+    return out.astype(object).where(out.notna(), None).to_dict(orient="records")
 
 
 @router.get("/meta/dates")
