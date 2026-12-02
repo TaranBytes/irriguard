@@ -53,6 +53,13 @@ _Updated with every meaningful change. Newest entries at the top of the log._
 
 ## Log
 
+### 2026-12-03, new data after Dec 2023 (approved by Sahib: river flow, CWC bulletins)
+- **CWC weekly bulletins** (`data/raw/cwc/`, script `data/scripts/fetch_cwc_ukai.py`): 99 bulletins 2023-06-01 → 2025-05-08 parsed (0 failed; 3 date formats handled, PDFs deleted after parsing). Overlap check on 28 weeks vs India-WRIS: level differs 0.007 m (sd 0.02); India-WRIS storage = CWC live + 689 MCM (sd 27), which independently confirms the 684 MCM dead storage. Loaded 71 new weekly rows (2023-12-21 → 2025-05-08) into `reservoir_daily` as verified; gross = CWC live + 684 (`backend/app/db/load_cwc.py`).
+- Decisions use a verified reading within 2 days as is; a reading 3–10 days old is **anchored** (reading + modelled change since, badge "Model"); otherwise the simulation, which now **restarts from the last verified reading** (8 May 2025) instead of carrying 25 years of drift. Sanity checks: simulated storage is full on 29 Sep 2025 (news: 97.7 %), and 35 % usable on 29 Jun 2026 (third-party tracker: 39.5 % on 30 Jul 2026).
+- **Second season replay, 2024–25** (start 15 Oct 2024 from the CWC-verified 7,299 MCM): Irriguard released 2,000 MCM vs 3,976 (−50 %), met 90.3 % of crop demand vs 93.8 %, 85 % of released water used by crops vs 44 %, 2,690 MCM usable left vs 1,153. Same pattern as 2022–23. Release page has a 2022–23 / 2024–25 switch.
+- **River flow (GloFAS via Open-Meteo, `data/raw/glofas/`):** not adopted. Scaled by 0.4 it fits real storage no better than the rain-runoff model (RMSE 832 vs 816 MCM; r 0.92 vs 0.93). On two reported flood days it is nearer the news figures than our model but still half. Kept as reference.
+- Still no verified Ukai storage after 8 May 2025 (CWC archive stops there); those dates are simulated from the last reading. reservoirs.earth was not used (figures inconsistent with official capacities).
+
 ### 2026-12-03, data availability audit after Dec 2023 (nothing downloaded yet)
 - Confirmed: the India-WRIS Gujarat-agency file has no rows after 2023-12-12.
 - CWC weekly "Live Storage Status of 161 Reservoirs" PDFs (cwc.gov.in/reservoirs-storage-bulletin): archive from 23 Apr 2015, newest listed 08 May 2025 (10 Apr 2025 missing). Ukai presence in the PDFs not yet verified. The CWC portal is reported as reachable only from Indian IPs.

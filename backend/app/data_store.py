@@ -56,8 +56,8 @@ def manifest() -> dict:
 def reservoir_observed() -> pd.DataFrame:
     """Verified Ukai daily level/storage from India-WRIS (empty if not loaded)."""
     with connect() as conn, conn.cursor() as cur:
-        cur.execute("SELECT date, level_m, live_storage_mcm FROM reservoir_daily WHERE provenance = 'verified' ORDER BY date")
-        df = pd.DataFrame(cur.fetchall(), columns=["date", "level_m", "live_storage_mcm"])
+        cur.execute("SELECT date, level_m, live_storage_mcm, source FROM reservoir_daily WHERE provenance = 'verified' ORDER BY date")
+        df = pd.DataFrame(cur.fetchall(), columns=["date", "level_m", "live_storage_mcm", "source"])
     df["date"] = pd.to_datetime(df["date"])
     df[["level_m", "live_storage_mcm"]] = df[["level_m", "live_storage_mcm"]].astype(float)
     return df

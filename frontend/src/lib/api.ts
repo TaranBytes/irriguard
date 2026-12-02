@@ -79,6 +79,7 @@ export interface Decision {
     reserve_target_mcm: number
     provenance: string
     observed_on?: string | null
+    observed_source?: string | null
   }
   operations: { enabled: boolean; in_season: boolean; min_flow_cumecs: { lbc: number; rbc: number }; ramp_cumecs_per_day: { lbc: number; rbc: number }; prev_release_cumecs: { lbc: number; rbc: number }; status: string }
   forecast: { date: string; et0_mm: number; rain_mm: number }[]

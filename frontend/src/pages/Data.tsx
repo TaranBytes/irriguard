@@ -14,7 +14,7 @@ const LADDER = [
   { p: 'simulated' as Provenance, title: 'Stand-in', sub: 'until real data exists', color: '#a08bff' },
 ]
 const DATASETS: DS[] = [
-  { name: 'Ukai level & live storage', source: 'India-WRIS (Gujarat agency)', use: 'Starting storage for every decision; calibration target', period: '2009 – 2023', p: 'verified', detail: '3,707 days · 7,414 MCM total, 6,730 usable' },
+  { name: 'Ukai level & storage', source: 'India-WRIS (daily) + CWC weekly bulletin', use: 'Starting storage for every decision; calibration target', period: '2009 – May 2025', p: 'verified', detail: '3,700 daily readings to Dec 2023, then 71 weekly CWC readings · 7,414 MCM total, 6,730 usable' },
   { name: 'Gauge rainfall', source: 'IMD gridded 0.25°', use: 'Rain on fields and catchment', period: '2000 – 2025', p: 'verified', detail: '2000–2025, no gaps · primary rain' },
   { name: 'Satellite rainfall', source: 'GPM IMERG (NASA POWER)', use: 'Rain after 2025; cross-check of IMD', period: '2000 – 2026', p: 'verified', detail: 'monthly r 0.98 with IMD' },
   { name: 'Weather for reference ET', source: 'NASA POWER (MERRA-2, CERES)', use: 'FAO-56 Penman–Monteith ET', period: '2000 – 2026', p: 'verified', detail: '4 points · dew point bias-corrected vs Surat' },

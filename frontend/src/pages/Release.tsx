@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { AnimatePresence, motion } from 'motion/react'
 import { Bar, CartesianGrid, ComposedChart, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis, Area } from 'recharts'
@@ -16,7 +16,9 @@ import { CAP, CANAL_NAME } from '@/lib/canals'
 export function Release() {
   const { date } = useReplay()
   const { data: dec } = useQuery({ ...decisionQuery({ date }), placeholderData: keepPreviousData })
-  const { data: ev } = useQuery({ queryKey: ['eval'], queryFn: () => api<Evaluation>('/evaluation') })
+  const [season, setSeason] = useState<'2022' | '2024'>('2022')
+  const win = season === '2022' ? { a: '2022-10-15', b: '2023-06-15' } : { a: '2024-10-15', b: '2025-06-15' }
+  const { data: ev } = useQuery({ queryKey: ['eval', season], queryFn: () => api<Evaluation>(`/evaluation?start=${win.a}&end=${win.b}`), placeholderData: keepPreviousData })
 
   const plan = (dec?.data.plan ?? []).map((p) => ({ day: fmtDay(shiftDate(date, p.day)).slice(0, 6), lbc: p.release_cumecs.lbc, rbc: p.release_cumecs.rbc, storage: p.storage_end_mcm - (dec?.data.reservoir.dead_storage_mcm ?? 684), demand: Object.values(p.zones ?? {}).reduce((s, z) => s + z.demand_mcm, 0) / 0.0864 }))
   const e = ev?.data
@@ -99,11 +101,11 @@ export function Release() {
 
       {/* Season replay */}
       <motion.section initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: '-80px' }} transition={{ duration: 0.8, ease: EASE }} className="grain-blue panel-xl mt-16 p-8 md:p-14">
-        <div className="text-sm text-white/75">Season replay · 15 Oct 2022 → 15 Jun 2023</div>
+        <div className="flex flex-wrap items-center justify-between gap-3"><div className="text-sm text-white/75">Season replay · {fmtDay(win.a)} → {fmtDay(win.b)}</div><div className="flex rounded-full bg-white/15 p-1 text-xs" role="tablist" aria-label="Season">{(['2022', '2024'] as const).map((k) => (<button key={k} role="tab" aria-selected={season === k} onClick={() => setSeason(k)} className={`press relative rounded-full px-3 py-1.5 ${season === k ? 'text-[#111]' : 'text-white/80'}`}>{season === k && <motion.span layoutId="season-pill" className="absolute inset-0 rounded-full bg-white" transition={{ type: 'tween', duration: 0.25 }} />}<span className="relative">{k === '2022' ? '2022–23' : '2024–25'}</span></button>))}</div></div>
         <h2 className="mt-4 max-w-[980px] text-[clamp(36px,5.2vw,80px)] font-medium leading-[0.98] tracking-[-0.045em]">
           <RollingNumber value={I && F ? Math.round(saved) : undefined} />% less water released than a fixed schedule.
         </h2>
-        <p className="mt-5 max-w-[700px] text-white/80">Both start from the real Ukai storage on 15 Oct 2022 and face the same weather and crop demand. The fixed schedule runs every canal at its design capacity all season, which is the full official allocation. It is a synthetic baseline, not department records.</p>
+        <p className="mt-5 max-w-[700px] text-white/80">Both start from the real Ukai storage on {fmtDay(win.a)} and face the same weather and crop demand. The fixed schedule runs every canal at its design capacity all season, which is the full official allocation. It is a synthetic baseline, not department records.</p>
       </motion.section>
 
       <div className="mt-8 grid gap-4 md:grid-cols-4">

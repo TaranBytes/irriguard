@@ -14,6 +14,7 @@ type Obs = { date: string; level_m: number | null; live_storage_mcm: number | nu
 type Sim = { date: string; storage_mcm: number; inflow_cumecs: number }
 type Out = { date: string; outflow_cumecs: number }
 import { DEAD_STORAGE_MCM as DEAD, GROSS_CAPACITY_MCM as CAP, LIVE_CAPACITY_MCM as LIVE } from '@/lib/canals'
+const monYear = (d: string) => new Date(d + 'T00:00:00Z').toLocaleDateString('en-IN', { month: 'short', year: 'numeric', timeZone: 'UTC' })
 const gross = (livePct: number) => DEAD + (livePct * LIVE) / 100
 const LEVEL = [0.07285465418397714, -1.2763929414165525, 9.241488945542299, 77.2968631654408]
 const levelAt = (mcm: number) => { const x = mcm / 1000; return ((LEVEL[0] * x + LEVEL[1]) * x + LEVEL[2]) * x + LEVEL[3] }
@@ -22,7 +23,7 @@ const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', '
 export function Reservoir() {
   const { date } = useReplay()
   const { data: obs } = useQuery({ queryKey: ['obs'], queryFn: () => api<Obs[]>('/reservoir/observed') })
-  const { data: sim } = useQuery({ queryKey: ['sim'], queryFn: () => api<Sim[]>('/reservoir/series?start=2009-01-01&end=2023-12-31') })
+  const { data: sim } = useQuery({ queryKey: ['sim'], queryFn: () => api<Sim[]>('/reservoir/series?start=2009-01-01&end=2025-05-31') })
   const { data: out } = useQuery({ queryKey: ['outflow'], queryFn: () => api<Out[]>('/releases/inferred?start=2019-01-01&end=2023-12-31') })
   const { data: dec } = useQuery(decisionQuery({ date }))
   const [hover, setHover] = useState<{ date: string; pct: number } | null>(null)
@@ -45,7 +46,7 @@ export function Reservoir() {
   return (
     <div className="dark min-h-screen bg-bg text-fg">
     <Page>
-      <PageHeader eyebrow="Ukai Reservoir · Tapi" title="The reservoir," accent="day by day since 2009." lede="3,707 days of real level and storage from India-WRIS. The big number is the share of usable water left; the 684 MCM below the outlets is never counted." right={<ReplayPicker />} />
+      <PageHeader eyebrow="Ukai Reservoir · Tapi" title="The reservoir," accent="since 2009, in real data." lede={`${series.length.toLocaleString('en-IN')} real readings of level and storage: daily from India-WRIS until Dec 2023, weekly from the CWC bulletin until May 2025. The big number is the share of usable water left; the 684 MCM below the outlets is never counted.`} right={<ReplayPicker />} />
 
       {/* Water-column hero */}
       <motion.section initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.9, delay: 0.2, ease: EASE }} className="grain-blue panel-xl relative mt-10 overflow-hidden text-white shadow-[0_40px_120px_-40px_rgb(61_90_254/0.55)]">
@@ -72,7 +73,7 @@ export function Reservoir() {
             </AreaChart>
           </ResponsiveContainer>
         </div>
-        <div className="absolute right-6 top-8 text-right text-[11px] leading-relaxed text-white/55 md:right-10"><div>Jan 2009 → Dec 2023</div><div>Hover to read any day</div></div>
+        <div className="absolute right-6 top-8 text-right text-[11px] leading-relaxed text-white/55 md:right-10"><div>{series.length ? `${monYear(series[0].date)} → ${monYear(series[series.length - 1].date)}` : ''}</div><div>Hover to read any day</div></div>
       </motion.section>
 
       <div className="mt-6 grid gap-4 md:grid-cols-4">

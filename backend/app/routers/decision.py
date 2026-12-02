@@ -119,7 +119,7 @@ def reservoir_observed_series(start: str = "2009-01-01", end: str = "2026-12-31"
     from ..data_store import reservoir_observed
     r = reservoir_observed()
     r = r[(r["date"] >= start) & (r["date"] <= end)]
-    return envelope(_rec(r), "verified", "India-WRIS, Ukai daily level and live storage (Gujarat agency)")
+    return envelope(_rec(r), "verified", "India-WRIS daily (2009–Dec 2023) + CWC weekly bulletin (to May 2025); gross storage")
 
 
 @router.get("/reservoir/series")

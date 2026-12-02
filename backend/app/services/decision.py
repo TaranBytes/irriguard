@@ -43,8 +43,20 @@ def demand_history(kc_mode: str = "ndvi") -> pd.DataFrame:
 
 @lru_cache
 def reservoir_history() -> pd.DataFrame:
+    """Simulated storage. Runs from 2000, then restarts from the last VERIFIED reading so that the
+    years after the real series ends (May 2025) are not carried by 25 years of accumulated error."""
     tot = demand_history("calendar").groupby("date")["gross_mcm"].sum()
-    return simulate(weather(), tot)
+    full = simulate(weather(), tot)
+    obs = reservoir_observed().dropna(subset=["live_storage_mcm"])
+    if obs.empty:
+        return full
+    last = obs.iloc[-1]
+    w = weather()
+    tail = w[w["date"] > last["date"]].reset_index(drop=True)
+    if tail.empty:
+        return full
+    sim_tail = simulate(tail, tot, start_mcm=float(last["live_storage_mcm"]))
+    return pd.concat([full[full["date"] <= last["date"]], sim_tail], ignore_index=True)
 
 
 @lru_cache
@@ -150,18 +162,27 @@ def decide(date_str: str = DEFAULT_DATE, horizon: int = 10, hedge: float = 1.1,
     if date not in res.index:
         raise ValueError(f"No data for {date_str}")
     state = res.loc[date]
-    # Prefer the verified India-WRIS observation (same day, or up to 2 days earlier)
-    obs = reservoir_observed().dropna(subset=["live_storage_mcm"]).set_index("date")["live_storage_mcm"]
-    near = obs.loc[date - pd.Timedelta(days=2): date]
+    # Verified readings: India-WRIS daily (2009–Dec 2023), CWC weekly bulletins (to May 2025).
+    # A reading within 2 days is used as is; up to 10 days old it is "anchored": the reading plus the
+    # modelled change since then.
+    obs_df = reservoir_observed().dropna(subset=["live_storage_mcm"]).set_index("date")
+    near = obs_df.loc[date - pd.Timedelta(days=10): date]
     obs_date = str(near.index[-1].date()) if len(near) else None
+    obs_source = str(near.iloc[-1]["source"]) if len(near) else None
     if storage_pct is not None:
         storage, storage_prov = float(DEAD_STORAGE_MCM + storage_pct / 100 * LIVE_CAPACITY_MCM), "scenario"  # live %
     elif obs_date:
-        storage, storage_prov = float(near.iloc[-1]), "verified"
+        reading = float(near.iloc[-1]["live_storage_mcm"])
+        gap_days = (date - near.index[-1]).days
+        if gap_days <= 2:
+            storage, storage_prov = reading, "verified"
+        else:
+            drift = float(res.loc[date, "storage_mcm"] - res.loc[near.index[-1], "storage_mcm"]) if near.index[-1] in res.index else 0.0
+            storage, storage_prov = max(DEAD_STORAGE_MCM, min(GROSS_CAPACITY_MCM, reading + drift)), "anchored"
     else:
         storage, storage_prov = float(state["storage_mcm"]), "simulated"
-    prev = obs.loc[date - pd.Timedelta(days=9): date - pd.Timedelta(days=5)]
-    if storage_prov == "verified" and len(prev):
+    prev = obs_df["live_storage_mcm"].loc[date - pd.Timedelta(days=12): date - pd.Timedelta(days=5)]
+    if storage_prov in ("verified", "anchored") and len(prev):
         change7 = (storage - float(prev.iloc[-1])) / LIVE_CAPACITY_MCM * 100
     else:
         change7 = float(state["storage_pct"] - res.loc[:date].iloc[-8]["storage_pct"])
@@ -237,6 +258,7 @@ def decide(date_str: str = DEFAULT_DATE, horizon: int = 10, hedge: float = 1.1,
             "inflow_cumecs": round(inflow0 / CUMECS_TO_MCM_DAY, 1),
             "storage_change_7d_pct": round(change7, 2),
             "observed_on": obs_date,
+            "observed_source": obs_source,
             "floor_mcm": floor,
             "reserve_target_mcm": round(target, 1),
             "provenance": storage_prov,

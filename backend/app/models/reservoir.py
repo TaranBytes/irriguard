@@ -83,13 +83,13 @@ def inflow_series(weather: pd.DataFrame) -> pd.Series:
     return pd.Series(q, index=weather["date"])
 
 
-def simulate(weather: pd.DataFrame, demand_total_mcm: pd.Series, start_pct: float = 0.35) -> pd.DataFrame:
+def simulate(weather: pd.DataFrame, demand_total_mcm: pd.Series, start_pct: float = 0.35, inflow_mcm: pd.Series | None = None, start_mcm: float | None = None) -> pd.DataFrame:
     """Daily storage when irrigation demand is released as asked (capped by canals)."""
     w = weather.set_index("date")
-    q = inflow_series(weather)
+    q = inflow_series(weather) if inflow_mcm is None else inflow_mcm.reindex(weather["date"]).fillna(0.0)
     cap_mcm = sum(CANAL_CAP_CUMECS.values()) * CUMECS_TO_MCM_DAY
     clim_et0 = w["et0_mm"].groupby(w.index.dayofyear).mean()
-    s = GROSS_CAPACITY_MCM * start_pct
+    s = start_mcm if start_mcm is not None else GROSS_CAPACITY_MCM * start_pct
     rows = []
     for d in w.index:
         et0 = w.at[d, "et0_mm"]

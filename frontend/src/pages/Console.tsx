@@ -157,14 +157,14 @@ export function Console() {
           </Reveal>
 
           <Reveal delay={0.2} className="card-primary lift flex flex-col p-6">
-            <div className="flex items-center justify-between"><span className="eyebrow">Live storage</span><ProvenanceBadge p={res?.provenance === 'verified' ? 'verified' : 'simulated'} /></div>
+            <div className="flex items-center justify-between"><span className="eyebrow">Live storage</span><ProvenanceBadge p={res?.provenance === 'verified' ? 'verified' : res?.provenance === 'anchored' ? 'model' : 'simulated'} /></div>
             <div className="mt-3 flex items-baseline gap-2">
               <span className="text-4xl font-semibold"><RollingNumber value={res?.storage_pct} decimals={1} />%</span>
               <span className="text-sm text-mut"><RollingNumber value={rnd(res?.live_mcm)} /> MCM usable</span>
             </div>
             <div className="mt-4 h-24 overflow-hidden rounded-2xl bg-surface"><Tank pct={res?.storage_pct ?? 0} mddlPct={1.5} /></div>
             <div className="mt-3 flex justify-between text-xs text-mut">
-              <span className="num">Level {res?.level_m.toFixed(1)} m{res?.observed_on ? ` · India-WRIS ${res.observed_on}` : ''}</span>
+              <span className="num">Level {res?.level_m.toFixed(1)} m{res?.observed_on ? ` · ${res.observed_source?.startsWith('CWC') ? 'CWC' : 'India-WRIS'} ${res.observed_on}${res.provenance === 'anchored' ? ' + model' : ''}` : ''}</span>
               {res && (
                 <span className={`flex items-center gap-1 ${res.storage_change_7d_pct < 0 ? 'text-sun' : 'text-crop'}`}>
                   {res.storage_change_7d_pct < 0 ? <ArrowDownRight className="size-3.5" /> : <ArrowUpRight className="size-3.5" />}{res.storage_change_7d_pct.toFixed(1)}% in 7 days
