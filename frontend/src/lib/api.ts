@@ -7,8 +7,8 @@ export interface Envelope<T> {
   generatedAt: string
 }
 
-export async function api<T>(path: string): Promise<Envelope<T>> {
-  const res = await fetch(`/api${path}`)
+export async function api<T>(path: string, init?: RequestInit): Promise<Envelope<T>> {
+  const res = await fetch(`/api${path}`, init)
   if (!res.ok) throw new Error(`API ${path} failed: ${res.status}`)
   return res.json()
 }
@@ -82,7 +82,9 @@ export interface Decision {
     observed_source?: string | null
   }
   operations: { enabled: boolean; in_season: boolean; min_flow_cumecs: { lbc: number; rbc: number }; ramp_cumecs_per_day: { lbc: number; rbc: number }; prev_release_cumecs: { lbc: number; rbc: number }; status: string }
-  forecast: { date: string; et0_mm: number; rain_mm: number }[]
+  forecast: { date: string; et0_mm: number; rain_mm: number; source: string }[]
+  forecast_source: string
+  is_today: boolean
   plan: { day: number; release_cumecs: { lbc: number; rbc: number }; storage_end_mcm: number; zones: Record<string, { demand_mcm: number; allocated_mcm: number }> }[]
   zones: ZoneDecision[]
   assumptions: Record<string, unknown>
@@ -106,3 +108,18 @@ export const decisionQuery = (p: DecisionParams) => {
 export interface EvalRow { date: string; policy: 'irriguard' | 'fixed'; release_cumecs: number; released_mcm: number; demand_mcm: number; supplied_mcm: number; excess_mcm: number; storage_mcm: number; min_zone_met: number }
 export interface EvalSummary { released_mcm: number; demand_mcm: number; supplied_mcm: number; unmet_mcm: number; excess_mcm: number; demand_met_pct: number; water_productivity_pct: number; end_storage_mcm: number; end_live_mcm: number; min_storage_mcm: number; days_any_zone_below_70pct: number }
 export interface Evaluation { start: string; end: string; start_storage_mcm: number; summary: { irriguard: EvalSummary; fixed: EvalSummary }; daily: EvalRow[] }
+
+export interface LiveStatus {
+  today?: string
+  built_utc?: string
+  age_hours?: number
+  first?: string
+  last?: string
+  ok?: boolean
+  error?: string
+  calibration?: {
+    et0: { daily_r: number; mae_mm_after_ratio: number }
+    rain_command: { annual_imd_mm: number; annual_om_point_mm: number; daily_r: number; monthly_r: number }
+    forecast_skill_2023_2025: { rain_daily_r_vs_imd: number; rain_mae_mm_forecast: number; rain_mae_mm_climatology: number; et0_mae_mm_forecast_calibrated: number; et0_mae_mm_climatology: number }
+  } | null
+}

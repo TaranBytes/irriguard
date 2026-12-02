@@ -15,6 +15,7 @@ from ..data_store import command_area_daily, ndvi_kc, reservoir_observed, zones_
 from ..models.crops import ZONE_CANAL, ZONE_CROPS, zone_kc
 from ..models.demand import ASSUMPTIONS, EFFICIENCY, IRRIGABLE_FRACTION, RAIN_FACTOR, TAW_MM, all_zones
 from ..models.baseline import in_season
+from . import live
 from ..models.optimise import OptInput, solve
 from ..models.reservoir import (
     CANAL_CAP_CUMECS, CANAL_SOURCE, CUMECS_TO_MCM_DAY, DEAD_STORAGE_MCM, GROSS_CAPACITY_MCM, LIVE_CAPACITY_MCM, OPS, PARAMS, RECESSION_K,
@@ -27,8 +28,20 @@ MONSOON_ONSET_DOY = 166  # ~15 June, typical onset over south Gujarat
 
 @lru_cache
 def weather() -> pd.DataFrame:
+    """NASA POWER ET0 + IMD/IMERG rain to 29 Jun 2026, then the Open-Meteo-based live frame to today."""
     w = command_area_daily()
-    return w[(w["date"] >= "2000-06-01") & w["et0_mm"].notna()].reset_index(drop=True)
+    w = w[(w["date"] >= "2000-06-01") & w["et0_mm"].notna()].reset_index(drop=True)
+    obs = live.observed()
+    obs = obs[obs["date"] > w["date"].max()]
+    if len(obs):
+        ext = obs[["date", "et0_mm", "command_rain_mm", "catchment_rain_mm", "rain_source"]]
+        w = pd.concat([w, ext], ignore_index=True)
+    return w
+
+
+def clear_caches() -> None:
+    for fn in (weather, demand_history, reservoir_history, climatology):
+        fn.cache_clear()
 
 
 @lru_cache
@@ -80,6 +93,11 @@ def forecast(date: pd.Timestamp, horizon: int) -> pd.DataFrame:
     clim = climatology()
     days = pd.date_range(date + pd.Timedelta(days=1), periods=horizon)
     doy = np.minimum(days.dayofyear.to_numpy(), 365)
+    nwp = live.forecast_rows(date, horizon)
+    if nwp is not None:
+        out = pd.DataFrame({"date": nwp["date"].to_numpy(), "et0_mm": nwp["et0_mm"].round(2).to_numpy(), "rain_mm": nwp["command_rain_mm"].round(2).to_numpy()})
+        out["source"] = "Open-Meteo forecast"
+        return out
     m = fmod.load()
     if m is not None:
         res, c = m
@@ -89,7 +107,7 @@ def forecast(date: pd.Timestamp, horizon: int) -> pd.DataFrame:
         alpha = np.exp(-np.arange(1, horizon + 1) / 4)  # trust persistence early, climatology later
         et0 = alpha * last7 + (1 - alpha) * clim.loc[doy, "et0_mm"].to_numpy()
     rain = clim.loc[doy, "command_rain_mm"].to_numpy()
-    return pd.DataFrame({"date": days, "et0_mm": et0.round(2), "rain_mm": rain.round(2)})
+    return pd.DataFrame({"date": days, "et0_mm": et0.round(2), "rain_mm": rain.round(2), "source": "ARIMA + climatology"})
 
 
 def zone_forecast_demand(date: pd.Timestamp, fc: pd.DataFrame, kc_mode: str = "ndvi") -> dict[str, list[float]]:
@@ -264,6 +282,8 @@ def decide(date_str: str = DEFAULT_DATE, horizon: int = 10, hedge: float = 1.1,
             "provenance": storage_prov,
         },
         "forecast": fc.assign(date=fc["date"].dt.strftime("%Y-%m-%d")).to_dict(orient="records"),
+        "forecast_source": str(fc["source"].iloc[0]),
+        "is_today": bool(live.today() is not None and date == live.today()),
         "plan": result.get("plan", []),
         "zones": zones,
         "operations": {

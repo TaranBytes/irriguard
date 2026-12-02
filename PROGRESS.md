@@ -53,6 +53,15 @@ _Updated with every meaningful change. Newest entries at the top of the log._
 
 ## Log
 
+### 2026-12-03, Today mode (real recent weather + 10-day forecast)
+- New `backend/app/pipeline/openmeteo.py` downloads Open-Meteo archive (ERA5, ~5 days behind) and forecast (past days + 16 forecast days) for the command point and 3 catchment points; writes `data/processed/live_weather.csv`, `live_meta.json`, `openmeteo_calibration.json`; raw JSON in `data/raw/openmeteo/`.
+- Calibration vs our own series 2020-2025: ET0 monthly ratios applied (daily r 0.919, MAE 0.48 mm); IMERG scaled to IMD level (command x1.154, catchment x0.875). Forecast skill 2023-2025: rain MAE 3.65 mm vs 5.06 climatology (r 0.70); ET0 MAE 0.49 vs 0.76 mm.
+- `services/live.py` + `decision.py`: weather extended past 29 Jun 2026; on the date == today the 10-day forecast comes from the numerical weather forecast, otherwise ARIMA + climatology. Response has `is_today`, `forecast_source`.
+- API: `/api/meta/dates` now has `today`; `/api/live/status`; POST `/api/live/refresh`.
+- UI: calendar "Today" jump, live strip with Refresh on the Console, "Weather outlook, next 10 days" on Release, forecast-skill cards on Data, Guide FAQ.
+- Limits: storage after 8 May 2025 is simulated (no newer verified reading); Open-Meteo rain reads low vs IMD so rain-driven cuts are cautious; needs internet to refresh (cached files otherwise).
+- Refresh: `backend/.venv/bin/python -m backend.app.pipeline.openmeteo`.
+
 ### 2026-12-03, new data after Dec 2023 (approved by Sahib: river flow, CWC bulletins)
 - **CWC weekly bulletins** (`data/raw/cwc/`, script `data/scripts/fetch_cwc_ukai.py`): 99 bulletins 2023-06-01 → 2025-05-08 parsed (0 failed; 3 date formats handled, PDFs deleted after parsing). Overlap check on 28 weeks vs India-WRIS: level differs 0.007 m (sd 0.02); India-WRIS storage = CWC live + 689 MCM (sd 27), which independently confirms the 684 MCM dead storage. Loaded 71 new weekly rows (2023-12-21 → 2025-05-08) into `reservoir_daily` as verified; gross = CWC live + 684 (`backend/app/db/load_cwc.py`).
 - Decisions use a verified reading within 2 days as is; a reading 3–10 days old is **anchored** (reading + modelled change since, badge "Model"); otherwise the simulation, which now **restarts from the last verified reading** (8 May 2025) instead of carrying 25 years of drift. Sanity checks: simulated storage is full on 29 Sep 2025 (news: 97.7 %), and 35 % usable on 29 Jun 2026 (third-party tracker: 39.5 % on 30 Jul 2026).

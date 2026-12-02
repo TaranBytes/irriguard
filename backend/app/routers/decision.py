@@ -19,7 +19,19 @@ def _rec(df):
 @router.get("/meta/dates")
 def dates():
     lo, hi = svc.date_range()
-    return envelope({"min": lo, "max": hi, "default": svc.DEFAULT_DATE, "mode": "replay"}, "verified", "weather data coverage")
+    t = svc.live.today()
+    return envelope({"min": lo, "max": hi, "default": svc.DEFAULT_DATE, "today": str(t.date()) if t is not None else None, "mode": "replay"}, "verified", "weather data coverage")
+
+
+@router.get("/live/status")
+def live_status():
+    return envelope(svc.live.status(), "model", "Open-Meteo archive + forecast, calibrated to our own series")
+
+
+@router.post("/live/refresh")
+def live_refresh():
+    """Re-download recent weather and the forecast (needs internet; keeps the cache on failure)."""
+    return envelope(svc.live.refresh(), "model", "Open-Meteo")
 
 
 @router.get("/decision")

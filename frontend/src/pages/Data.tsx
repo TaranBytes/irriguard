@@ -4,6 +4,7 @@ import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YA
 import { api, type Provenance } from '@/lib/api'
 import { Page, PageHeader, ChartCard, tooltipStyle, axisTick } from '@/components/Page'
 import { RollingNumber } from '@/components/RollingNumber'
+import type { LiveStatus } from '@/lib/api'
 import { EASE } from '@/lib/device'
 
 type DS = { name: string; source: string; use: string; period: string; p: Provenance; detail: string }
@@ -20,6 +21,7 @@ const DATASETS: DS[] = [
   { name: 'Weather for reference ET', source: 'NASA POWER (MERRA-2, CERES)', use: 'FAO-56 Penman–Monteith ET', period: '2000 – 2026', p: 'verified', detail: '4 points · dew point bias-corrected vs Surat' },
   { name: 'Ground station check', source: 'NOAA GSOD, Surat', use: 'Bias check of reanalysis', period: '2000 – 2025', p: 'verified', detail: '9,238 days' },
   { name: 'Crop greenness (NDVI)', source: 'MODIS MOD13Q1.061 via AppEEARS', use: 'Crop factor per zone', period: '2014 – 2026, every 16 days', p: 'verified', detail: '6 zones × 274 composites · cloud-checked' },
+  { name: 'Recent weather & 10-day forecast', source: 'Open-Meteo (ERA5 archive + weather-model forecast)', use: 'Fills Jul 2026 → today and feeds Today mode', period: 'Jul 2026 → today + 15 days', p: 'model', detail: 'calibrated to our ET0; rain reads low' },
   { name: 'Crop calendar & Kc tables', source: 'FAO-56 (Allen et al. 1998)', use: 'Fallback crop factor in cloudy weeks', period: 'fixed values', p: 'literature', detail: 'sugarcane, wheat, paddy, summer veg.' },
   { name: 'MDDL 82.30 m · dead storage 684 MCM', source: 'Gujarat NWRWS Ukai page, SANDRP 2006', use: 'Storage floor: nothing below it is released', period: 'fixed value', p: 'literature', detail: '' },
   { name: 'Canal capacities & allocation', source: 'Gujarat NWRWS Dept, IOSR-JMCE 2014, IJIRST 2015, SCET 2017', use: 'Release limits and the fixed-schedule baseline', period: 'fixed values', p: 'literature', detail: 'left bank 35 + 85.6, right bank 70.2 m³/s · 3,960 MCM a year' },
@@ -30,6 +32,8 @@ const DATASETS: DS[] = [
 
 export function Data() {
   const { data: bt } = useQuery({ queryKey: ['backtest'], queryFn: () => api<{ mae_by_lead_mm: Record<string, number[]>; mae_10day_mm: Record<string, number>; skill_vs_climatology_pct: number; origins: number }>('/forecast/backtest') })
+  const { data: live } = useQuery({ queryKey: ['live-status'], queryFn: () => api<LiveStatus>('/live/status') })
+  const sk = live?.data.calibration?.forecast_skill_2023_2025
   const lead = bt ? bt.data.mae_by_lead_mm.arima.map((v, i) => ({ lead: i + 1, arima: v, blend: bt.data.mae_by_lead_mm.blend[i], climatology: bt.data.mae_by_lead_mm.climatology[i] })) : []
 
   return (
@@ -87,6 +91,20 @@ export function Data() {
           ))}
         </div>
       </div>
+
+      <ChartCard className="mt-4" title="Today mode: how good is the weather forecast?" p="model" note="Archived Open-Meteo forecasts compared with what IMD and our own ET measured, Jan 2023 – Dec 2025. Lower error is better.">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {[
+            { l: 'Rain error, forecast', v: sk?.rain_mae_mm_forecast, d: 1, u: 'mm/day' },
+            { l: 'Rain error, "normal"', v: sk?.rain_mae_mm_climatology, d: 1, u: 'mm/day' },
+            { l: 'ET error, forecast', v: sk?.et0_mae_mm_forecast_calibrated, d: 2, u: 'mm/day' },
+            { l: 'ET error, "normal"', v: sk?.et0_mae_mm_climatology, d: 2, u: 'mm/day' },
+          ].map((k) => (
+            <div key={k.l} className="rounded-2xl bg-raised p-4"><div className="text-xs text-mut">{k.l}</div><div className="mt-1 text-[28px] font-semibold leading-none tracking-[-0.03em]"><RollingNumber value={k.v} decimals={k.d} /><span className="ml-1 text-sm font-normal text-mut">{k.u}</span></div></div>
+          ))}
+        </div>
+        <p className="mt-4 text-sm text-mut">Forecast rain is {sk ? Math.round((1 - sk.rain_mae_mm_forecast / sk.rain_mae_mm_climatology) * 100) : '…'}% closer to reality than assuming a normal day, and forecast ET {sk ? Math.round((1 - sk.et0_mae_mm_forecast_calibrated / sk.et0_mae_mm_climatology) * 100) : '…'}% closer. Open-Meteo’s rain at a single point reads lower than IMD’s area average, so rain-driven cuts are on the cautious side.</p>
+      </ChartCard>
 
       <ChartCard className="mt-4" title="Method, in four lines">
         <ol className="grid gap-4 text-[15px] leading-relaxed text-mut md:grid-cols-2">

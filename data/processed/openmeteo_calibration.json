@@ -1,0 +1,35 @@
+{
+  "et0": {
+    "monthly_ratio_ours_over_om": {
+      "1": 1.0273,
+      "2": 1.0208,
+      "3": 1.0285,
+      "4": 1.0819,
+      "5": 1.1149,
+      "6": 1.0598,
+      "7": 1.0409,
+      "8": 0.9688,
+      "9": 1.0096,
+      "10": 0.89,
+      "11": 0.8153,
+      "12": 0.9708
+    },
+    "daily_r": 0.919,
+    "mean_bias_mm_before": -0.056,
+    "mae_mm_after_ratio": 0.479
+  },
+  "rain_command": {
+    "annual_imd_mm": 1951,
+    "annual_om_point_mm": 1402,
+    "daily_r": 0.671,
+    "monthly_r": 0.943
+  },
+  "forecast_skill_2023_2025": {
+    "rain_daily_r_vs_imd": 0.695,
+    "rain_mae_mm_forecast": 3.65,
+    "rain_mae_mm_climatology": 5.061,
+    "et0_mae_mm_forecast_calibrated": 0.489,
+    "et0_mae_mm_climatology": 0.761
+  },
+  "calibrated_utc": "2026-12-02T22:02:19"
+}

@@ -7,16 +7,15 @@ import { shiftDate, useReplay } from '@/lib/replay'
 import { EASE } from '@/lib/device'
 
 const MIN = '2001-01-01'
-const MAX = '2026-06-29'
+const FALLBACK_MAX = '2026-06-29'
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
 const fmt = (d: string) => new Date(d + 'T00:00:00Z').toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
 const iso = (y: number, m: number, d: number) => `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`
-const QUICK = [
+const QUICK_BASE = [
   { label: 'Demo day', d: '2023-05-13', note: 'peak demand, left bank at capacity' },
   { label: 'Easy day', d: '2023-04-15', note: 'dry season, canals have room' },
   { label: 'Monsoon', d: '2022-08-10', note: 'canals mostly closed' },
   { label: 'Rabi sowing', d: '2022-11-20', note: 'wheat season starts' },
-  { label: 'Latest data', d: '2026-06-29', note: 'storage simulated' },
 ]
 
 /** Replay date control: step arrows plus a calendar popover. Dots mark days with a real India-WRIS storage reading. */
@@ -25,6 +24,9 @@ export function ReplayPicker() {
   const [open, setOpen] = useState(false)
   const [view, setView] = useState(() => ({ y: Number(date.slice(0, 4)), m: Number(date.slice(5, 7)) - 1 }))
   const ref = useRef<HTMLDivElement>(null)
+  const { data: meta } = useQuery({ queryKey: ['meta-dates'], queryFn: () => api<{ min: string; max: string; today: string | null }>('/meta/dates'), staleTime: 60_000 })
+  const MAX = meta?.data.max ?? FALLBACK_MAX
+  const TODAY = meta?.data.today ?? null
   const { data: obs } = useQuery({ queryKey: ['obs-dates'], queryFn: () => api<{ date: string; live_storage_mcm: number | null }[]>('/reservoir/observed'), staleTime: Infinity })
   const real = useMemo(() => new Set((obs?.data ?? []).filter((d) => d.live_storage_mcm != null).map((d) => d.date)), [obs])
 
@@ -38,6 +40,7 @@ export function ReplayPicker() {
     return () => { document.removeEventListener('pointerdown', onDown); document.removeEventListener('keydown', onKey) }
   }, [open])
 
+  const QUICK = TODAY ? [{ label: 'Today', d: TODAY, note: 'live weather and 10-day forecast' }, ...QUICK_BASE] : QUICK_BASE
   const go = (n: number) => { const d = shiftDate(date, n); if (d >= MIN && d <= MAX) setDate(d) }
   const pick = (d: string) => { if (d >= MIN && d <= MAX) { setDate(d); setOpen(false) } }
   const move = (k: number) => setView((v) => { const m = v.m + k; return { y: v.y + Math.floor(m / 12), m: ((m % 12) + 12) % 12 } })
@@ -51,7 +54,11 @@ export function ReplayPicker() {
   return (
     <div ref={ref} className="relative">
       <div className="flex items-center gap-1 rounded-full bg-surface p-1 text-sm">
-        <span className="hidden items-center gap-1.5 rounded-full bg-sim/12 px-2.5 py-1 text-[11px] font-medium text-sim sm:flex"><History className="size-3.5" />Replay</span>
+        {TODAY && date === TODAY ? (
+          <span className="hidden items-center gap-1.5 rounded-full bg-crop/12 px-2.5 py-1 text-[11px] font-medium text-crop sm:flex"><span className="relative flex size-1.5"><span className="absolute inline-flex size-full animate-ping rounded-full bg-crop opacity-70" /><span className="relative size-1.5 rounded-full bg-crop" /></span>Today</span>
+        ) : (
+          <span className="hidden items-center gap-1.5 rounded-full bg-sim/12 px-2.5 py-1 text-[11px] font-medium text-sim sm:flex"><History className="size-3.5" />Replay</span>
+        )}
         <button onClick={() => go(-1)} className="press grid size-8 place-items-center rounded-full text-mut hover:bg-raised hover:text-fg" aria-label="Previous day"><ChevronLeft className="size-4" /></button>
         <button onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-haspopup="dialog" className="press flex items-center gap-2 rounded-full px-3 py-1.5 hover:bg-raised">
           <CalendarDays className="size-4 text-water" />
@@ -59,6 +66,7 @@ export function ReplayPicker() {
             <motion.span key={date} initial={{ y: 8, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: -8, opacity: 0 }} transition={{ duration: 0.18 }} className="num block min-w-[132px] text-left text-[13px]">{fmt(date)}</motion.span>
           </AnimatePresence>
         </button>
+        {TODAY && date !== TODAY && <button onClick={() => pick(TODAY)} className="press rounded-full bg-fg px-3 py-1.5 text-[11px] font-medium text-bg hover:opacity-85">Go to today</button>}
         <button onClick={() => go(1)} className="press grid size-8 place-items-center rounded-full text-mut hover:bg-raised hover:text-fg" aria-label="Next day"><ChevronRight className="size-4" /></button>
       </div>
 

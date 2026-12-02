@@ -92,3 +92,7 @@ The app runs in replay mode: pick any date from 2001 to 29 Jun 2026 and see what
 - ET0 uses FAO-56 Penman–Monteith (Allen et al. 1998) with Ra from POWER `TOA_SW_DWN`. MERRA-2 dew point is 3.79 °C drier than the Surat station, so dew point is bias-corrected by +3.79 °C (capped at Tmin). The uncorrected value is kept as `et0_raw_mm`.
 - The four command points fall in two MERRA-2 cells, so the command-area series is a plain mean.
 - Study-area boxes and zones are approximate (`data/study_area.yaml`, `verified: false`).
+
+## Today mode
+Real recent weather and a 10-day forecast (Open-Meteo, calibrated to our ET0 and IMD rain) drive the plan when the replay date is today.
+Refresh with `backend/.venv/bin/python -m backend.app.pipeline.openmeteo` or the Refresh button on the Console. Works offline from cached files.

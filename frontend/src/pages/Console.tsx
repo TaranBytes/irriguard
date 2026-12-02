@@ -3,6 +3,7 @@ import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { AnimatePresence, motion } from 'motion/react'
 import { Area, Bar, ComposedChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { Link } from 'react-router-dom'
+import { LiveStrip } from '@/components/LiveStrip'
 import { ArrowDownRight, ArrowUpRight, CloudRain, Droplets, Gauge, Lock, ShieldCheck, Sun, X } from 'lucide-react'
 import { api, decisionQuery, type WeatherDay, type ZoneDecision } from '@/lib/api'
 import { shiftDate, useReplay } from '@/lib/replay'
@@ -59,6 +60,7 @@ export function Console() {
           <AnimatePresence mode="wait">
             <motion.p key={headline} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} className="mt-3 text-lg text-mut">{headline}</motion.p>
           </AnimatePresence>
+          {d?.is_today && <LiveStrip />}
         </div>
         <div className="flex flex-col items-end gap-2">
           <ReplayPicker />

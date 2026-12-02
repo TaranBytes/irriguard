@@ -84,6 +84,26 @@ export function Release() {
         </div>
       </div>
 
+
+      {/* Weather outlook */}
+      <ChartCard className="mt-4" title="Weather outlook, next 10 days" p={dec?.data.is_today ? 'model' : 'model'} loading={!dec?.data.forecast?.length}
+        note={dec?.data.is_today ? 'Live forecast from Open-Meteo: rain (bars) and crop reference ET (line). Dry, hot days raise the release; rain lowers it before it falls.' : `Replay day: ${dec?.data.forecast_source ?? ''}. Real weather forecasts are used on Today.`}>
+        <div className="h-[200px]">
+          <ResponsiveContainer width="100%" height="100%">
+            <ComposedChart data={dec?.data.forecast ?? []} margin={{ left: 0, right: 8, top: 4 }}>
+              <CartesianGrid stroke="var(--line)" vertical={false} />
+              <XAxis dataKey="date" tick={axisTick} axisLine={false} tickLine={false} tickFormatter={(d) => fmtDay(String(d)).slice(0, 6)} />
+              <YAxis yAxisId="r" tick={axisTick} axisLine={false} tickLine={false} width={30} />
+              <YAxis yAxisId="e" orientation="right" tick={axisTick} axisLine={false} tickLine={false} width={26} domain={[0, 10]} />
+              <Tooltip contentStyle={tooltipStyle} labelFormatter={(d) => fmtDay(String(d))} formatter={(v, n) => [`${Number(v).toFixed(1)} mm`, n === 'rain_mm' ? 'Rain' : 'Reference ET']} />
+              <Bar yAxisId="r" dataKey="rain_mm" fill="var(--water)" radius={[4, 4, 0, 0]} animationDuration={900} />
+              <Line yAxisId="e" dataKey="et0_mm" stroke="var(--sun)" strokeWidth={2.2} dot={{ r: 3, fill: 'var(--sun)', strokeWidth: 0 }} animationDuration={1200} />
+            </ComposedChart>
+          </ResponsiveContainer>
+        </div>
+        <div className="mt-3 flex flex-wrap gap-5 text-xs text-mut"><span className="flex items-center gap-1.5"><span className="size-2.5 rounded-sm bg-water" />Rain, mm</span><span className="flex items-center gap-1.5"><span className="h-0.5 w-4 bg-sun" />Reference ET, mm/day</span><span>Source: {dec?.data.forecast_source}</span></div>
+      </ChartCard>
+
       {/* How the plan is made */}
       <RevealGroup className="mt-4 grid gap-3 md:grid-cols-3">
         {[
