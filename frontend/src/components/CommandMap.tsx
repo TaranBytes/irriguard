@@ -317,7 +317,7 @@ export function CommandMap({ zoneData, flow, hovered, selected, onHover, onSelec
               <div><div className="eyebrow">Demand</div><div className="mt-0.5 text-base font-semibold"><RollingNumber value={hz.demand_mcm} decimals={2} /> <span className="text-xs font-normal text-mut">MCM</span></div></div>
               <div><div className="eyebrow">Supplied</div><div className="mt-0.5 text-base font-semibold" style={{ color: `rgb(${STRESS_RGB[hz.stress].join(' ')})` }}><RollingNumber value={Math.round(hz.met * 100)} />%</div></div>
               <div><div className="eyebrow">Crop ET</div><div className="num mt-0.5">{hz.etc_mm.toFixed(1)} mm</div></div>
-              <div><div className="eyebrow">Kc</div><div className="num mt-0.5">{hz.kc.toFixed(2)}</div></div>
+              <div><div className="eyebrow">Kc · {hz.kc_source === 'ndvi' ? 'NDVI' : 'calendar'}</div><div className="num mt-0.5">{hz.kc.toFixed(2)}</div></div>
             </div>
             <div className="mt-2.5 text-[11px] text-mut">{Math.round(hz.area_ha).toLocaleString('en-IN')} ha · click to {selected === hovered ? 'release' : 'select'}</div>
           </motion.div>

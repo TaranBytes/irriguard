@@ -195,8 +195,8 @@ export function Story() {
         </RevealGroup>
         <RevealGroup className="mt-14 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
           {[
-            { t: 'Sense', d: 'Satellite rainfall over the catchment and fields, and reanalysis weather for four points in the command area.' },
-            { t: 'Estimate', d: 'Crop water need per zone: FAO-56 crop coefficients × reference ET, minus the rain the soil holds.' },
+            { t: 'Sense', d: 'Satellite rainfall and MODIS crop greenness (NDVI) for every zone, reanalysis weather, and Ukai storage from India-WRIS.' },
+            { t: 'Estimate', d: 'Crop water need per zone: a crop factor read from NDVI × reference ET, minus the rain the soil holds.' },
             { t: 'Optimise', d: 'A linear programme plans 10 days of canal releases within storage, canal capacity and a dry-season reserve.' },
             { t: 'Advise', d: 'Day one goes to the operator with the reasons behind it. Tomorrow it is solved again with new data.' },
           ].map((s, i) => (

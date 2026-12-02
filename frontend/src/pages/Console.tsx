@@ -20,7 +20,8 @@ const metColor = (m: number) => (m >= 0.9 ? 'var(--crop)' : m >= 0.7 ? 'var(--su
 
 export function Console() {
   const { date } = useReplay()
-  const { data: dec, isFetching } = useQuery({ ...decisionQuery({ date }), placeholderData: keepPreviousData })
+  const [kcMode, setKcMode] = useState<'ndvi' | 'calendar'>('ndvi')
+  const { data: dec, isFetching } = useQuery({ ...decisionQuery({ date, kc_mode: kcMode }), placeholderData: keepPreviousData })
   const [hovered, setHovered] = useState<string | null>(null)
   const [selected, setSelected] = useState<string | null>(null)
   const start = shiftDate(date, -150)
@@ -57,6 +58,17 @@ export function Console() {
         </div>
         <div className="flex flex-col items-end gap-2">
           <ReplayPicker />
+          <div className="flex items-center gap-3">
+            <span className="text-xs text-mut">Crop factor</span>
+            <div className="relative flex rounded-full bg-surface p-1 text-xs" role="tablist" aria-label="Crop factor source">
+              {([['ndvi', 'Satellite NDVI'], ['calendar', 'Crop calendar']] as const).map(([k, label]) => (
+                <button key={k} role="tab" aria-selected={kcMode === k} onClick={() => setKcMode(k)} className={`press relative rounded-full px-3 py-1.5 transition-colors ${kcMode === k ? 'text-fg' : 'text-mut hover:text-fg'}`}>
+                  {kcMode === k && <motion.span layoutId="kc-pill" className="absolute inset-0 rounded-full bg-raised shadow-sm" transition={{ type: 'tween', duration: 0.3, ease: [0.22, 1, 0.36, 1] }} />}
+                  <span className="relative">{label}</span>
+                </button>
+              ))}
+            </div>
+          </div>
           <span className="flex items-center gap-1.5 text-xs text-dim"><ShieldCheck className="size-3.5" />Advisory only. Operators decide.</span>
         </div>
       </div>
@@ -141,12 +153,12 @@ export function Console() {
         {/* KPI row: switches to the selected zone */}
         {[
           sel
-            ? { icon: <Sun className="size-5 text-sun" />, label: `Crop ET · Zone ${selected}`, v: sel.etc_mm, d: 1, unit: 'mm', p: 'model' as const, foot: `Kc ${sel.kc.toFixed(2)} × reference ET` }
+            ? { icon: <Sun className="size-5 text-sun" />, label: `Crop ET · Zone ${selected}`, v: sel.etc_mm, d: 1, unit: 'mm', p: 'model' as const, foot: `Kc ${sel.kc.toFixed(2)} (${sel.kc_source === 'ndvi' ? 'satellite NDVI' : 'crop calendar'}) × reference ET` }
             : { icon: <Sun className="size-5 text-sun" />, label: 'Reference ET today', v: today?.et0_mm ?? 0, d: 1, unit: 'mm', p: 'verified' as const, foot: 'FAO-56 · NASA POWER' },
           { icon: <CloudRain className="size-5 text-water" />, label: 'Rain, last 30 days', v: rain30, d: 0, unit: 'mm', p: 'verified' as const, foot: 'GPM IMERG' },
           sel
             ? { icon: <Droplets className="size-5 text-crop" />, label: `Demand · Zone ${selected}`, v: sel.demand_mcm, d: 2, unit: 'MCM', p: 'model' as const, foot: `${sel.allocated_mcm.toFixed(2)} MCM allocated` }
-            : { icon: <Droplets className="size-5 text-crop" />, label: 'Crop demand', v: rec?.demand_mcm ?? 0, d: 1, unit: 'MCM', p: 'model' as const, foot: 'Kc × ET, at canal head' },
+            : { icon: <Droplets className="size-5 text-crop" />, label: 'Crop demand', v: rec?.demand_mcm ?? 0, d: 1, unit: 'MCM', p: 'model' as const, foot: kcMode === 'ndvi' ? 'satellite Kc × ET, at canal head' : 'calendar Kc × ET, at canal head' },
           sel
             ? { icon: <Gauge className="size-5 text-water" />, label: `Soil water · Zone ${selected}`, v: sel.soil_mm, d: 0, unit: 'mm', p: 'model' as const, foot: 'root-zone bucket, of 120 mm' }
             : { icon: <Gauge className="size-5 text-water" />, label: 'Inflow', v: res?.inflow_cumecs ?? 0, d: 0, unit: 'm³/s', p: 'model' as const, foot: 'calibrated rain-runoff model' },

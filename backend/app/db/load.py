@@ -25,7 +25,7 @@ def copy_csv(cur, table: str, path: Path) -> None:
 def main() -> None:
     with connect() as conn, conn.cursor() as cur:
         cur.execute((Path(__file__).parent / "schema.sql").read_text())
-        cur.execute("TRUNCATE weather_daily, et0_point_daily, zones")
+        cur.execute("TRUNCATE weather_daily, et0_point_daily, ndvi_zone_daily, zones")
         copy_csv(cur, "weather_daily", PROCESSED / "command_area_daily.csv")
         copy_csv(cur, "et0_point_daily", PROCESSED / "et0_daily_points.csv")
         gj = json.loads((ROOT / "data" / "geo" / "prototype_zones.geojson").read_text())
@@ -35,7 +35,10 @@ def main() -> None:
                 "INSERT INTO zones (zone_id, name, status, verified, geom) VALUES (%s, %s, %s, false, ST_SetSRID(ST_GeomFromGeoJSON(%s), 4326))",
                 (p["zone_id"], p["name"], p["status"], json.dumps(f["geometry"])),
             )
-        for t in ("weather_daily", "et0_point_daily", "zones", "reservoir_daily"):
+        ndvi = PROCESSED / "ndvi_zone_daily.csv"
+        if ndvi.exists():
+            copy_csv(cur, "ndvi_zone_daily", ndvi)
+        for t in ("weather_daily", "et0_point_daily", "zones", "ndvi_zone_daily", "reservoir_daily"):
             cur.execute(f"SELECT count(*) FROM {t}")
             print(t, cur.fetchone()[0])
 

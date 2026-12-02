@@ -11,7 +11,7 @@ from functools import lru_cache
 import numpy as np
 import pandas as pd
 
-from ..data_store import command_area_daily, reservoir_observed, zones_geojson
+from ..data_store import command_area_daily, ndvi_kc, reservoir_observed, zones_geojson
 from ..models.crops import ZONE_CANAL, ZONE_CROPS, zone_kc
 from ..models.demand import ASSUMPTIONS, EFFICIENCY, IRRIGABLE_FRACTION, RAIN_FACTOR, TAW_MM, all_zones
 from ..models.optimise import OptInput, solve
@@ -37,13 +37,13 @@ def zone_areas() -> dict[str, float]:
 
 
 @lru_cache
-def demand_history() -> pd.DataFrame:
-    return all_zones(weather(), zone_areas())
+def demand_history(kc_mode: str = "ndvi") -> pd.DataFrame:
+    return all_zones(weather(), zone_areas(), ndvi_kc() if kc_mode == "ndvi" else None)
 
 
 @lru_cache
 def reservoir_history() -> pd.DataFrame:
-    tot = demand_history().groupby("date")["gross_mcm"].sum()
+    tot = demand_history("calendar").groupby("date")["gross_mcm"].sum()
     return simulate(weather(), tot)
 
 
@@ -73,12 +73,18 @@ def forecast(date: pd.Timestamp, horizon: int) -> pd.DataFrame:
     return pd.DataFrame({"date": days, "et0_mm": et0.round(2), "rain_mm": rain.round(2)})
 
 
-def zone_forecast_demand(date: pd.Timestamp, fc: pd.DataFrame) -> dict[str, list[float]]:
-    dh = demand_history()
+def zone_forecast_demand(date: pd.Timestamp, fc: pd.DataFrame, kc_mode: str = "ndvi") -> dict[str, list[float]]:
+    dh = demand_history(kc_mode)
     out = {}
     for z in ZONE_CROPS:
-        soil = float(dh[(dh["zone_id"] == z) & (dh["date"] == date)]["soil_mm"].iloc[0])
-        kc = zone_kc(z, fc["date"])
+        today = dh[(dh["zone_id"] == z) & (dh["date"] == date)].iloc[0]
+        soil = float(today["soil_mm"])
+        if kc_mode == "ndvi" and today["kc_source"] == "ndvi":
+            # canopy changes slowly: hold today's satellite Kc, nudged by the calendar's trend
+            cal = zone_kc(z, pd.concat([pd.Series([date]), fc["date"]], ignore_index=True))
+            kc = float(today["kc"]) + (cal[1:] - cal[0])
+        else:
+            kc = zone_kc(z, fc["date"])
         etc = kc * fc["et0_mm"].to_numpy()
         vals = []
         for i in range(len(fc)):
@@ -97,7 +103,7 @@ def reserve_target(date: pd.Timestamp, storage_floor: float) -> float:
     days_left = (MONSOON_ONSET_DOY - doy) % 365
     if days_left > 200 or doy > MONSOON_ONSET_DOY and doy < 280:  # monsoon / post-monsoon refill
         return storage_floor
-    dh = demand_history()
+    dh = demand_history("calendar")
     tot = dh.groupby("date")["gross_mcm"].sum()
     tot = tot[tot.index.year.isin(range(2001, 2026))]
     clim_tot = tot.groupby(tot.index.dayofyear).mean()
@@ -108,7 +114,7 @@ def reserve_target(date: pd.Timestamp, storage_floor: float) -> float:
 
 def decide(date_str: str = DEFAULT_DATE, horizon: int = 10, hedge: float = 1.1,
            storage_pct: float | None = None, canal_scale: float = 1.0, demand_scale: float = 1.0,
-           inflow_scale: float = 1.0) -> dict:
+           inflow_scale: float = 1.0, kc_mode: str = "ndvi") -> dict:
     date = pd.Timestamp(date_str)
     res = reservoir_history().set_index("date")
     if date not in res.index:
@@ -133,14 +139,14 @@ def decide(date_str: str = DEFAULT_DATE, horizon: int = 10, hedge: float = 1.1,
     inflow0 = float(state["inflow_mcm"])
     inflow = [inflow0 * RECESSION_K ** (t + 1) * inflow_scale for t in range(horizon)]
     evap = [evaporation_mcm(storage, e) for e in fc["et0_mm"]]
-    dem = {z: [v * demand_scale for v in vals] for z, vals in zone_forecast_demand(date, fc).items()}
+    dem = {z: [v * demand_scale for v in vals] for z, vals in zone_forecast_demand(date, fc, kc_mode).items()}
     floor = FLOOR_PCT / 100 * LIVE_CAPACITY_MCM
     target = reserve_target(date, floor)
     caps = {c: v * canal_scale for c, v in CANAL_CAP_CUMECS.items()}
     result = solve(OptInput(storage, inflow, evap, dem, floor, target, caps, None, hedge))
 
     # today's zone picture (model, from actual weather up to the date)
-    dh = demand_history()
+    dh = demand_history(kc_mode)
     today = dh[dh["date"] == date].set_index("zone_id")
     zones = []
     day0 = result.get("plan", [{}])[0]
@@ -151,7 +157,7 @@ def decide(date_str: str = DEFAULT_DATE, horizon: int = 10, hedge: float = 1.1,
         met = alloc / dmd if dmd > 1e-6 else 1.0
         zones.append({
             "zone_id": z, "canal": ZONE_CANAL[z], "area_ha": zone_areas()[z],
-            "kc": float(today.at[z, "kc"]), "etc_mm": float(today.at[z, "etc_mm"]),
+            "kc": float(today.at[z, "kc"]), "kc_source": str(today.at[z, "kc_source"]), "etc_mm": float(today.at[z, "etc_mm"]),
             "nir_mm": float(today.at[z, "nir_mm"]), "soil_mm": float(today.at[z, "soil_mm"]),
             "demand_mcm": round(dmd, 3), "allocated_mcm": round(alloc, 3), "met": round(met, 3),
             "stress": "low" if met >= 0.9 else "moderate" if met >= 0.7 else "high",
@@ -190,6 +196,7 @@ def decide(date_str: str = DEFAULT_DATE, horizon: int = 10, hedge: float = 1.1,
         "assumptions": {**ASSUMPTIONS, "reservoir": PARAMS, "hedge_weight": hedge,
                         "forecast": "ET0: persistence (last 7 d) blended into 2001-2025 climatology; rain: climatology; inflow: recession",
                         "storage_floor_pct": FLOOR_PCT},
-        "provenance": {"weather": "verified", "demand": "model", "kc": "literature",
+        "kc_mode": kc_mode,
+        "provenance": {"weather": "verified", "demand": "model", "kc": "verified" if kc_mode == "ndvi" else "literature",
                        "reservoir": storage_prov, "inflow": "model", "recommendation": "model"},
     }

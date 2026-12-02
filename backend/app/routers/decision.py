@@ -31,10 +31,11 @@ def decision(
     canal_scale: float = Query(1.0, ge=0.1, le=2),
     demand_scale: float = Query(1.0, ge=0.1, le=3),
     inflow_scale: float = Query(1.0, ge=0, le=5),
+    kc_mode: str = Query("ndvi", pattern="^(ndvi|calendar)$"),
 ):
     """Optimised release recommendation for one morning (replay mode). Advisory only."""
     try:
-        out = svc.decide(date, horizon, hedge, storage_pct, canal_scale, demand_scale, inflow_scale)
+        out = svc.decide(date, horizon, hedge, storage_pct, canal_scale, demand_scale, inflow_scale, kc_mode)
     except ValueError as e:
         raise HTTPException(404, str(e))
     return envelope(out, "model", "Irriguard demand model + PuLP optimiser; reservoir simulated")
@@ -53,6 +54,14 @@ def demand_zones(start: str = "2026-01-01", end: str = "2026-06-29"):
     d = svc.demand_history()
     d = d[(d["date"] >= start) & (d["date"] <= end)]
     return envelope(_rec(d), "model", "FAO-56 Kc × ET0 bucket model")
+
+
+@router.get("/ndvi/zones")
+def ndvi_zones(start: str = "2015-01-01", end: str = "2026-12-31"):
+    from ..data_store import ndvi_kc
+    d = ndvi_kc()
+    d = d[(d["date"] >= start) & (d["date"] <= end)]
+    return envelope(_rec(d), "verified", "MODIS MOD13Q1.061 NDVI via AppEEARS; Kc = 1.457·NDVI − 0.1725 (Kamble et al. 2013)")
 
 
 @router.get("/reservoir/observed")

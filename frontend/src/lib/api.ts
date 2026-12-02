@@ -42,6 +42,7 @@ export interface ZoneDecision {
   canal: 'lbc' | 'rbc'
   area_ha: number
   kc: number
+  kc_source: 'ndvi' | 'calendar'
   etc_mm: number
   nir_mm: number
   soil_mm: number
@@ -89,6 +90,7 @@ export interface DecisionParams {
   canal_scale?: number
   demand_scale?: number
   inflow_scale?: number
+  kc_mode?: 'ndvi' | 'calendar'
 }
 
 export const decisionQuery = (p: DecisionParams) => {

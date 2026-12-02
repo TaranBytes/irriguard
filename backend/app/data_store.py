@@ -61,3 +61,14 @@ def reservoir_observed() -> pd.DataFrame:
     df["date"] = pd.to_datetime(df["date"])
     df[["level_m", "live_storage_mcm"]] = df[["level_m", "live_storage_mcm"]].astype(float)
     return df
+
+
+@lru_cache
+def ndvi_kc() -> pd.DataFrame:
+    """Daily NDVI-derived Kc per zone (MODIS MOD13Q1, Kamble et al. 2013)."""
+    with connect() as conn, conn.cursor() as cur:
+        cur.execute("SELECT zone_id, date, ndvi, kc_ndvi FROM ndvi_zone_daily WHERE kc_ndvi IS NOT NULL ORDER BY zone_id, date")
+        df = pd.DataFrame(cur.fetchall(), columns=["zone_id", "date", "ndvi", "kc_ndvi"])
+    df["date"] = pd.to_datetime(df["date"])
+    df[["ndvi", "kc_ndvi"]] = df[["ndvi", "kc_ndvi"]].astype(float)
+    return df

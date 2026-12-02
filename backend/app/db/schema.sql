@@ -46,3 +46,12 @@ CREATE TABLE IF NOT EXISTS reservoir_daily (
   source          text NOT NULL,
   provenance      text NOT NULL CHECK (provenance IN ('verified','simulated'))
 );
+
+-- MODIS NDVI per zone, interpolated daily, with the crop coefficient derived from it
+CREATE TABLE IF NOT EXISTS ndvi_zone_daily (
+  zone_id  text NOT NULL REFERENCES zones(zone_id),
+  date     date NOT NULL,
+  ndvi     real,
+  kc_ndvi  real,
+  PRIMARY KEY (zone_id, date)
+);

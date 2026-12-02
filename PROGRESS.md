@@ -18,6 +18,7 @@ _Updated with every meaningful change. Newest entries at the top of the log._
 - [x] Crop demand: FAO-56 Kc × real ET0 with a root-zone bucket and effective rain, per zone (`backend/app/models/demand.py`)
 - [x] Reservoir: simulated rain-runoff + mass balance driven by real IMERG catchment rain (`models/reservoir.py`), labelled simulated; India-WRIS will replace it
 - [ ] Forecast: ARIMA/Prophet vs current persistence-climatology blend, with a backtest
+- [x] Satellite crop factor from MODIS NDVI per zone
 - [x] Release optimiser: PuLP LP over a 10-day receding horizon, canal capacity, storage floor, carry-over hedging, equity term (`models/optimise.py`)
 - [x] API: `/api/decision`, `/api/demand/{series,zones}`, `/api/reservoir/series`, `/api/meta/dates`
 - [x] Overview wired to the model with a replay-date picker
@@ -46,12 +47,19 @@ _Updated with every meaningful change. Newest entries at the top of the log._
 
 ## Waiting on Sahib
 
-- AppEEARS NDVI: request submitted, waiting for NASA's email. IMD rainfall (step 2, optional).
+- IMD rainfall (step 2, optional).
 - Feedback on the polish pass (`media/polish-v4.webm`).
 - Accounts for India-WRIS and NASA Earthdata, signed in inside the Claude app browser so Claude can run the downloads.
 - Disk space: the Mac had ~4 GB free after installs.
 
 ## Log
+
+### 2026-12-02 (afternoon, IST), satellite NDVI
+- AppEEARS NDVI downloaded (5 CSVs) into `data/raw/appeears/` (README there). 6 zones × 274 composites, Dec 2014 → Nov 2026.
+- `backend/app/pipeline/ndvi.py`: QC (≥ 50 % usable pixels), Kc = 1.457·NDVI − 0.1725 (Kamble et al. 2013), daily interpolation; loaded to Postgres `ndvi_zone_daily` (26,016 rows). New endpoint `/api/ndvi/zones`.
+- Demand model now uses the satellite Kc wherever a usable composite exists (Oct–May almost always) and the FAO-56 calendar only for cloudy monsoon gaps. Forecast holds today's NDVI Kc, nudged by the calendar trend.
+- Finding: the assumed calendar overstates dry-season crop water use. Mar–May mean Kc 0.45–0.50 from NDVI vs 0.63–0.67 from the calendar. On 15 Apr 2023 demand drops from 17.1 to 13.5 MCM/day; the release falls from 165 to 146 m³/s and 93 % of demand is met instead of 83 %.
+- Console has a "Satellite NDVI / Crop calendar" switch so this comparison can be shown live in the demo. Tooltips name the Kc source.
 
 ### 2026-12-03 (early morning, IST), real Ukai data
 - India-WRIS download done (form filled by Claude in the browser pane, personal purpose form by Sahib). File in `data/raw/india_wris/`, details in its README. 3,707 verified days of Ukai level and live storage, 2009-01-02 → 2023-12-12. Loaded into `reservoir_daily` (provenance verified).
