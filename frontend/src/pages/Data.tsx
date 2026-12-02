@@ -14,15 +14,15 @@ const LADDER = [
   { p: 'simulated' as Provenance, title: 'Stand-in', sub: 'until real data exists', color: '#a08bff' },
 ]
 const DATASETS: DS[] = [
-  { name: 'Ukai level & live storage', source: 'India-WRIS (Gujarat agency)', use: 'Starting storage for every decision; calibration target', period: '2009 – 2023', p: 'verified', detail: '3,707 days · FRL 105.16 m · 7,414 MCM' },
+  { name: 'Ukai level & live storage', source: 'India-WRIS (Gujarat agency)', use: 'Starting storage for every decision; calibration target', period: '2009 – 2023', p: 'verified', detail: '3,707 days · 7,414 MCM total, 6,730 usable' },
   { name: 'Gauge rainfall', source: 'IMD gridded 0.25°', use: 'Rain on fields and catchment', period: '2000 – 2025', p: 'verified', detail: '2000–2025, no gaps · primary rain' },
   { name: 'Satellite rainfall', source: 'GPM IMERG (NASA POWER)', use: 'Rain after 2025; cross-check of IMD', period: '2000 – 2026', p: 'verified', detail: 'monthly r 0.98 with IMD' },
   { name: 'Weather for reference ET', source: 'NASA POWER (MERRA-2, CERES)', use: 'FAO-56 Penman–Monteith ET', period: '2000 – 2026', p: 'verified', detail: '4 points · dew point bias-corrected vs Surat' },
   { name: 'Ground station check', source: 'NOAA GSOD, Surat', use: 'Bias check of reanalysis', period: '2000 – 2025', p: 'verified', detail: '9,238 days' },
   { name: 'Crop greenness (NDVI)', source: 'MODIS MOD13Q1.061 via AppEEARS', use: 'Crop factor per zone', period: '2014 – 2026, every 16 days', p: 'verified', detail: '6 zones × 274 composites · cloud-checked' },
   { name: 'Crop calendar & Kc tables', source: 'FAO-56 (Allen et al. 1998)', use: 'Fallback crop factor in cloudy weeks', period: 'fixed values', p: 'literature', detail: 'sugarcane, wheat, paddy, summer veg.' },
-  { name: 'MDDL 82.30 m', source: 'SANDRP Ukai report (2006)', use: 'Storage floor', period: 'fixed value', p: 'literature', detail: '' },
-  { name: 'Annual allocation, command areas', source: 'SCET Ukai visit report', use: 'Canal capacities (estimated), fixed-schedule baseline', period: 'fixed values', p: 'literature', detail: '3,960 MCM · RBC 2,275 km² · LBC 1,522 km²' },
+  { name: 'MDDL 82.30 m · dead storage 684 MCM', source: 'Gujarat NWRWS Ukai page, SANDRP 2006', use: 'Storage floor: nothing below it is released', period: 'fixed value', p: 'literature', detail: '' },
+  { name: 'Canal capacities & allocation', source: 'Gujarat NWRWS Dept, IOSR-JMCE 2014, IJIRST 2015, SCET 2017', use: 'Release limits and the fixed-schedule baseline', period: 'fixed values', p: 'literature', detail: 'left bank 35 + 85.6, right bank 70.2 m³/s · 3,960 MCM a year' },
   { name: 'Inflow', source: 'Rain-runoff model', use: 'Water entering Ukai', period: '2000 – 2026, daily', p: 'model', detail: 'calibrated on observed storage, r 0.93' },
   { name: 'Canal releases (baseline)', source: 'Synthetic fixed schedule', use: 'Comparison only', period: 'one season replay', p: 'simulated', detail: 'no department records published' },
   { name: 'Zones and canal lines', source: 'Prototype geometry', use: 'Map and demand areas', period: 'fixed shapes', p: 'simulated', detail: 'not official boundaries' },

@@ -24,7 +24,7 @@ from ..data_store import reservoir_observed
 from ..models.baseline import fixed_schedule
 from ..models.crops import ZONE_CANAL
 from ..models.reservoir import (
-    CUMECS_TO_MCM_DAY, LIVE_CAPACITY_MCM, MIN_RELEASE_MCM, OTHER_RELEASE_MCM, evaporation_mcm, inflow_series,
+    CUMECS_TO_MCM_DAY, DEAD_STORAGE_MCM, GROSS_CAPACITY_MCM, LIVE_CAPACITY_MCM, MIN_RELEASE_MCM, OTHER_RELEASE_MCM, evaporation_mcm, inflow_series,
 )
 from ..services import decision as svc
 
@@ -51,7 +51,7 @@ def run(start: str, end: str, hedge: float = 1.1) -> dict:
     dh = svc.demand_history("ndvi")
     obs = reservoir_observed().dropna(subset=["live_storage_mcm"]).set_index("date")["live_storage_mcm"]
     s0 = float(obs.loc[:days[0]].iloc[-1])
-    floor = svc.FLOOR_PCT / 100 * LIVE_CAPACITY_MCM
+    floor = DEAD_STORAGE_MCM  # nothing below the dead level can be released
     state = {"irriguard": s0, "fixed": s0}
     rows = []
     for d in days:
@@ -60,7 +60,7 @@ def run(start: str, end: str, hedge: float = 1.1) -> dict:
         for pol in ("irriguard", "fixed"):
             s = state[pol]
             if pol == "irriguard":
-                rec = svc.decide(str(d.date()), hedge=hedge, storage_pct=s / LIVE_CAPACITY_MCM * 100)["recommendation"]["by_canal_cumecs"]
+                rec = svc.decide(str(d.date()), hedge=hedge, storage_pct=(s - DEAD_STORAGE_MCM) / LIVE_CAPACITY_MCM * 100)["recommendation"]["by_canal_cumecs"]
             else:
                 rec = fixed_schedule(d)
             evap = evaporation_mcm(s, et0)
@@ -71,7 +71,7 @@ def run(start: str, end: str, hedge: float = 1.1) -> dict:
                 rec = {c: v * k for c, v in rec.items()}
             sup, excess = deliver(rec, dem)
             released = (rec["lbc"] + rec["rbc"]) * CUMECS_TO_MCM_DAY
-            s_new = min(LIVE_CAPACITY_MCM, s + q[d] - evap - MIN_RELEASE_MCM - OTHER_RELEASE_MCM - released)
+            s_new = min(GROSS_CAPACITY_MCM, s + q[d] - evap - MIN_RELEASE_MCM - OTHER_RELEASE_MCM - released)
             state[pol] = max(0.0, s_new)
             rows.append({
                 "date": d.date().isoformat(), "policy": pol, "release_cumecs": round(released / CUMECS_TO_MCM_DAY, 1),
@@ -92,11 +92,13 @@ def run(start: str, end: str, hedge: float = 1.1) -> dict:
             "demand_met_pct": round(g["supplied_mcm"].sum() / g["demand_mcm"].sum() * 100, 1),
             "water_productivity_pct": round(g["supplied_mcm"].sum() / max(g["released_mcm"].sum(), 1e-6) * 100, 1),
             "end_storage_mcm": float(g["storage_mcm"].iloc[-1]),
+            "end_live_mcm": round(float(g["storage_mcm"].iloc[-1]) - DEAD_STORAGE_MCM, 1),
             "min_storage_mcm": float(g["storage_mcm"].min()),
+            "min_live_mcm": round(float(g["storage_mcm"].min()) - DEAD_STORAGE_MCM, 1),
             "days_any_zone_below_70pct": int((g["min_zone_met"] < 0.7).sum()),
         }
     out = {"start": start, "end": end, "start_storage_mcm": s0, "start_storage_source": "India-WRIS (verified)",
-           "kc": "satellite NDVI", "baseline": "synthetic fixed schedule sized to the annual allocation", "summary": summ}
+           "kc": "satellite NDVI", "baseline": "synthetic full-design-allocation schedule (canals near design capacity all season)", "canal_capacity_cumecs": {"lbc": 120.6, "rbc": 70.2}, "summary": summ}
     proc = ROOT / "data" / "processed"
     df.to_csv(proc / f"eval_{start}_{end}.csv", index=False)
     (proc / f"eval_{start}_{end}.json").write_text(json.dumps(out, indent=2))

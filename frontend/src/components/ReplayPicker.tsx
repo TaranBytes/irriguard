@@ -12,8 +12,8 @@ const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 
 const fmt = (d: string) => new Date(d + 'T00:00:00Z').toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
 const iso = (y: number, m: number, d: number) => `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`
 const QUICK = [
-  { label: 'Demo day', d: '2023-04-15', note: 'dry season, real storage' },
-  { label: 'Peak summer', d: '2023-05-20', note: 'highest crop demand' },
+  { label: 'Demo day', d: '2023-05-13', note: 'peak demand, left bank at capacity' },
+  { label: 'Easy day', d: '2023-04-15', note: 'dry season, canals have room' },
   { label: 'Monsoon', d: '2022-08-10', note: 'canals mostly closed' },
   { label: 'Rabi sowing', d: '2022-11-20', note: 'wheat season starts' },
   { label: 'Latest data', d: '2026-06-29', note: 'storage simulated' },

@@ -4,31 +4,39 @@
   "start_storage_mcm": 7433.74,
   "start_storage_source": "India-WRIS (verified)",
   "kc": "satellite NDVI",
-  "baseline": "synthetic fixed schedule sized to the annual allocation",
+  "baseline": "synthetic full-design-allocation schedule (canals near design capacity all season)",
+  "canal_capacity_cumecs": {
+    "lbc": 120.6,
+    "rbc": 70.2
+  },
   "summary": {
     "fixed": {
       "released_mcm": 3976.0,
       "demand_mcm": 2194.0,
-      "supplied_mcm": 2144.0,
-      "unmet_mcm": 50.0,
-      "excess_mcm": 1832.0,
-      "demand_met_pct": 97.7,
-      "water_productivity_pct": 53.9,
+      "supplied_mcm": 2095.0,
+      "unmet_mcm": 99.0,
+      "excess_mcm": 1881.0,
+      "demand_met_pct": 95.5,
+      "water_productivity_pct": 52.7,
       "end_storage_mcm": 1670.0,
+      "end_live_mcm": 986.0,
       "min_storage_mcm": 1670.0,
-      "days_any_zone_below_70pct": 0
+      "min_live_mcm": 986.0,
+      "days_any_zone_below_70pct": 3
     },
     "irriguard": {
-      "released_mcm": 2180.0,
+      "released_mcm": 2092.0,
       "demand_mcm": 2194.0,
-      "supplied_mcm": 2054.0,
-      "unmet_mcm": 140.0,
-      "excess_mcm": 126.0,
-      "demand_met_pct": 93.6,
-      "water_productivity_pct": 94.2,
-      "end_storage_mcm": 3038.6,
-      "min_storage_mcm": 3038.6,
-      "days_any_zone_below_70pct": 15
+      "supplied_mcm": 1985.0,
+      "unmet_mcm": 209.0,
+      "excess_mcm": 106.0,
+      "demand_met_pct": 90.5,
+      "water_productivity_pct": 94.9,
+      "end_storage_mcm": 3125.0,
+      "end_live_mcm": 2441.0,
+      "min_storage_mcm": 3125.0,
+      "min_live_mcm": 2441.0,
+      "days_any_zone_below_70pct": 17
     }
   }
 }

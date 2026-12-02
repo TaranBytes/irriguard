@@ -43,8 +43,10 @@ ZONE_CROPS: dict[str, dict[str, float]] = {
     "F": {"sugarcane": 0.30, "wheat": 0.30, "paddy": 0.15, "summer": 0.10},
 }
 
-# Which canal serves each zone (schematic): north row = right bank, south = left bank
-ZONE_CANAL = {"A": "rbc", "B": "rbc", "C": "rbc", "D": "lbc", "E": "lbc", "F": "lbc"}
+# Which canal serves each zone (schematic). Department gross command: left bank 368,410 ha vs
+# right bank 100,220 ha (21 % right). The right bank (Kakrapar RBMC, 70 m3/s) is represented by the
+# north-east zone C (19 % of zone area); the other five zones are served by the left-bank canals.
+ZONE_CANAL = {"A": "lbc", "B": "lbc", "C": "rbc", "D": "lbc", "E": "lbc", "F": "lbc"}
 
 
 def kc_curve(crop: Crop, doy: np.ndarray) -> np.ndarray:

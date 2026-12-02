@@ -3,7 +3,7 @@ export const UKAI = {
   name: 'Ukai Reservoir',
   river: 'Tapi',
   lngLat: [73.5897, 21.2536] as [number, number],
-  liveCapacityMcm: 7414, // India-WRIS, live capacity at FRL
+  liveCapacityMcm: 6730, // Gujarat NWRWS: live storage (7,414 gross − 684 dead)
 }
 
 /** Schematic river and canal lines [lng, lat]. Not surveyed alignments. */

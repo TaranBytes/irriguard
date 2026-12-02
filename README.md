@@ -65,11 +65,11 @@ Tables: `weather_daily`, `et0_point_daily`, `zones` (PostGIS polygons), `reservo
 3. **Optimise (PuLP linear programme):** choose daily releases for both canals over 10 days to minimise unmet demand, keep shortfalls fair across zones, and hold a carry-over reserve for the rest of the dry season, within canal capacity and above the storage floor. Only day 1 is recommended; it is re-solved every day.
 4. **Reservoir:** starts from the verified India-WRIS storage on that date when one exists (2009–2023). Otherwise, and for inflow, a rain-runoff model on IMD catchment rainfall, calibrated against the observed storage (r = 0.93), stands in and is labelled simulated.
 
-The app runs in replay mode: pick any date from 2001 to 29 Jun 2026 and see what Irriguard would have recommended that morning. The default demo date is 15 Apr 2023, which has verified storage.
+The app runs in replay mode: pick any date from 2001 to 29 Jun 2026 and see what Irriguard would have recommended that morning. The default demo date is 13 May 2023 (verified storage, peak demand, left bank at its limit).
 
 ## Evaluation
 
-`backend/.venv/bin/python -m backend.app.evaluation.season 2022-10-15 2023-06-15` replays a full irrigation season from verified storage. Result (2022–23): Irriguard released 45 % less water than a fixed schedule sized to the official allocation, met 93.6 % of crop demand (vs 97.7 %), put 94 % of released water to crop use (vs 54 %) and finished with 3,039 MCM in store (vs 1,670). The fixed schedule is a synthetic rule-of-thumb baseline, not department data.
+`backend/.venv/bin/python -m backend.app.evaluation.season 2022-10-15 2023-06-15` replays a full irrigation season from verified storage. Result (2022–23): Irriguard released 47 % less water than the full-design-allocation schedule, met 90.5 % of crop demand (vs 95.5 %), put 95 % of released water to crop use (vs 53 %) and finished with 2,441 MCM of usable water (vs 986). The fixed schedule runs each canal near its design capacity all season; it is a synthetic baseline, not department data.
 
 ## Data in use
 
@@ -80,10 +80,10 @@ The app runs in replay mode: pick any date from 2001 to 29 Jun 2026 and see what
 | Ground check | NOAA GSOD Surat | 2000–2025 | verified |
 | Crop greenness (NDVI) per zone → crop factor | NASA MODIS MOD13Q1.061 via AppEEARS | 2014-12 → 2026-11, 16-day | verified |
 | Ukai level and live storage | India-WRIS (Gujarat agency) | 2009-01-02 → 2023-12-12, 3,707 days | verified |
-| Ukai FRL 105.156 m, live capacity 7,414 MCM | India-WRIS | – | verified |
+| Ukai FRL 105.156 m; 7,414 MCM gross, 684 MCM dead, 6,730 MCM usable | India-WRIS; Gujarat NWRWS Dept | – | verified |
 | Ukai inflow | calibrated rain-runoff model on IMERG catchment rain | 2000 → 2026 | model |
-| MDDL 82.30 m | SANDRP Ukai flood report (2006) | – | literature |
-| Canal capacities (RBC 144, LBC 96 m³/s) | estimated from annual allocation 3,960 MCM and command areas (SCET Ukai report) | – | estimate |
+| MDDL 82.30 m (dead-storage level) | SANDRP Ukai flood report (2006); Gujarat NWRWS | – | literature |
+| Canal design capacities: left bank 120.6 (Ukai 35 + Kakrapar 85.6), right bank 70.2 m³/s | Gujarat NWRWS Dept, IOSR-JMCE 2014, IJIRST 2015 (`docs/UKAI_CANAL_FACTS.md`) | – | literature |
 | Canal releases | none published; fixed-schedule baseline is synthetic, total outflow inferred by mass balance | – | synthetic / inferred |
 
 ### Method notes

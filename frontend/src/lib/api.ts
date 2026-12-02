@@ -73,6 +73,9 @@ export interface Decision {
     inflow_cumecs: number
     storage_change_7d_pct: number
     floor_mcm: number
+    live_mcm: number
+    dead_storage_mcm: number
+    live_capacity_mcm: number
     reserve_target_mcm: number
     provenance: string
     observed_on?: string | null
@@ -99,5 +102,5 @@ export const decisionQuery = (p: DecisionParams) => {
 }
 
 export interface EvalRow { date: string; policy: 'irriguard' | 'fixed'; release_cumecs: number; released_mcm: number; demand_mcm: number; supplied_mcm: number; excess_mcm: number; storage_mcm: number; min_zone_met: number }
-export interface EvalSummary { released_mcm: number; demand_mcm: number; supplied_mcm: number; unmet_mcm: number; excess_mcm: number; demand_met_pct: number; water_productivity_pct: number; end_storage_mcm: number; min_storage_mcm: number; days_any_zone_below_70pct: number }
+export interface EvalSummary { released_mcm: number; demand_mcm: number; supplied_mcm: number; unmet_mcm: number; excess_mcm: number; demand_met_pct: number; water_productivity_pct: number; end_storage_mcm: number; end_live_mcm: number; min_storage_mcm: number; days_any_zone_below_70pct: number }
 export interface Evaluation { start: string; end: string; start_storage_mcm: number; summary: { irriguard: EvalSummary; fixed: EvalSummary }; daily: EvalRow[] }

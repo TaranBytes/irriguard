@@ -52,7 +52,7 @@ export function Story() {
     return () => { window.removeEventListener('pointermove', move); document.removeEventListener('pointerleave', leave) }
   }, [q])
 
-  const { data: dec } = useQuery(decisionQuery({ date: '2023-04-15' }))
+  const { data: dec } = useQuery(decisionQuery({ date: '2023-05-13' }))
   const { data: clim } = useQuery({ queryKey: ['clim'], queryFn: () => api<ClimMonth[]>('/weather/climatology') })
   const { data: annual } = useQuery({ queryKey: ['annual'], queryFn: () => api<{ year: number; et0_mm: number; command_rain_mm: number }[]>('/weather/annual') })
   const climData = (clim?.data ?? []).map((m) => ({ ...m, name: MONTHS[m.month - 1], et0_month: m.et0_mm * 30.4, rain_month: m.command_rain_mm * 30.4 }))
@@ -215,8 +215,8 @@ export function Story() {
           {[
             { label: 'Days of weather analysed', v: 9754, d: 0, unit: '', p: 'verified' as const, foot: 'NASA POWER + GPM IMERG, 2000–2026' },
             { label: 'Reference ET per year', v: meanEt || 1897, d: 0, unit: 'mm', p: 'verified' as const, foot: 'FAO-56 Penman–Monteith' },
-            { label: 'Crop water demand per year', v: 2.8, d: 1, unit: 'BCM', p: 'model' as const, foot: '6 zones, 2 canals' },
-            { label: 'Release advised, 15 Apr 2023', v: dec?.data.recommendation.release_cumecs ?? 0, d: 0, unit: 'm³/s', p: 'model' as const, foot: `${Math.round((dec?.data.recommendation.demand_met ?? 0) * 100)}% of demand met` },
+            { label: 'Crop water demand per year', v: 2.8, d: 1, unit: 'BCM', p: 'model' as const, foot: '6 zones, 3 main canals' },
+            { label: 'Release advised, 13 May 2023', v: dec?.data.recommendation.release_cumecs ?? 0, d: 0, unit: 'm³/s', p: 'model' as const, foot: `${Math.round((dec?.data.recommendation.demand_met ?? 0) * 100)}% of demand met` },
           ].map((s) => (
             <RevealItem key={s.label} className="card lift flex flex-col justify-between gap-6 p-7">
               <div className="flex items-start justify-between gap-2 text-[13px] text-mut">{s.label}<ProvenanceBadge p={s.p} /></div>

@@ -11,7 +11,7 @@ Decision: how much to release into each canal on each day of a short horizon
      x_z,t + short_z,t = D_z,t                     demand balance (gross, at canal head)
      Σ_{z on canal c} x_z,t = r_c,t ≤ cap_c        canal capacity
      S_t+1 = S_t + I_t − Σ_c r_c,t − E_t − R_min − R_other   mass balance
-     S_t ≥ S_floor                                 storage floor (MDDL + dead reserve)
+     S_t ≥ S_floor                                 storage floor = dead storage (684 MCM, MDDL 82.30 m)
      S_H + reserve_gap ≥ S_reserve                 soft carry-over target
      short_z,t ≤ max_fraction_short·D_z,t
 

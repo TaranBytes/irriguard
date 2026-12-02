@@ -13,8 +13,8 @@ import { EASE } from '@/lib/device'
 type Obs = { date: string; level_m: number | null; live_storage_mcm: number | null }
 type Sim = { date: string; storage_mcm: number; inflow_cumecs: number }
 type Out = { date: string; outflow_cumecs: number }
-const CAP = 7414
-const MDDL_PCT = 5 // floor used by the optimiser
+import { DEAD_STORAGE_MCM as DEAD, GROSS_CAPACITY_MCM as CAP, LIVE_CAPACITY_MCM as LIVE } from '@/lib/canals'
+const gross = (livePct: number) => DEAD + (livePct * LIVE) / 100
 const LEVEL = [0.07285465418397714, -1.2763929414165525, 9.241488945542299, 77.2968631654408]
 const levelAt = (mcm: number) => { const x = mcm / 1000; return ((LEVEL[0] * x + LEVEL[1]) * x + LEVEL[2]) * x + LEVEL[3] }
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
@@ -27,7 +27,7 @@ export function Reservoir() {
   const { data: dec } = useQuery(decisionQuery({ date }))
   const [hover, setHover] = useState<{ date: string; pct: number } | null>(null)
 
-  const series = useMemo(() => (obs?.data ?? []).filter((d) => d.live_storage_mcm != null).map((d) => ({ date: d.date, pct: (d.live_storage_mcm! / CAP) * 100, mcm: d.live_storage_mcm! })), [obs])
+  const series = useMemo(() => (obs?.data ?? []).filter((d) => d.live_storage_mcm != null).map((d) => ({ date: d.date, pct: ((d.live_storage_mcm! - DEAD) / LIVE) * 100, mcm: d.live_storage_mcm! })), [obs])
   const fit = useMemo(() => {
     const s = new Map((sim?.data ?? []).map((d) => [d.date, d.storage_mcm]))
     return series.filter((_, i) => i % 3 === 0).map((d) => ({ date: d.date, observed: d.mcm, model: s.get(d.date) ?? null }))
@@ -45,17 +45,17 @@ export function Reservoir() {
   return (
     <div className="dark min-h-screen bg-bg text-fg">
     <Page>
-      <PageHeader eyebrow="Ukai Reservoir · Tapi" title="The reservoir," accent="day by day since 2009." lede="3,707 days of real level and storage from India-WRIS. This is the water Irriguard has to share between the fields and the rest of the year." right={<ReplayPicker />} />
+      <PageHeader eyebrow="Ukai Reservoir · Tapi" title="The reservoir," accent="day by day since 2009." lede="3,707 days of real level and storage from India-WRIS. The big number is the share of usable water left; the 684 MCM below the outlets is never counted." right={<ReplayPicker />} />
 
       {/* Water-column hero */}
       <motion.section initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.9, delay: 0.2, ease: EASE }} className="grain-blue panel-xl relative mt-10 overflow-hidden text-white shadow-[0_40px_120px_-40px_rgb(61_90_254/0.55)]">
         <div className="absolute left-6 top-6 z-10 md:left-10 md:top-9">
-          <div className="flex items-center gap-2 text-xs uppercase tracking-[0.16em] text-white/60">Live storage <ProvenanceBadge p="verified" className="text-white" /></div>
+          <div className="flex items-center gap-2 text-xs uppercase tracking-[0.16em] text-white/60">Usable storage <ProvenanceBadge p="verified" className="text-white" /></div>
           <div className="mt-2 flex items-baseline gap-3">
             <span className="text-[clamp(56px,8vw,112px)] font-semibold leading-none tracking-[-0.05em]"><RollingNumber value={shown?.pct} decimals={1} /></span>
             <span className="text-2xl text-white/70">%</span>
           </div>
-          <div className="mt-2 text-sm text-white/70">{shown ? `${fmtDay(shown.date)} · ${Math.round(((shown.pct ?? 0) * CAP) / 100).toLocaleString('en-IN')} MCM · level ${levelAt(((shown.pct ?? 0) * CAP) / 100).toFixed(1)} m` : '…'}</div>
+          <div className="mt-2 text-sm text-white/70">{shown ? `${fmtDay(shown.date)} · ${Math.round(gross(shown.pct ?? 0)).toLocaleString('en-IN')} MCM total · level ${levelAt(gross(shown.pct ?? 0)).toFixed(1)} m` : '…'}</div>
         </div>
         <div className="h-[500px] pt-48">
           <ResponsiveContainer width="100%" height="100%">
@@ -66,8 +66,8 @@ export function Reservoir() {
               <YAxis hide domain={[0, 104]} />
               <XAxis dataKey="date" hide />
               <Tooltip content={() => null} cursor={{ stroke: 'rgba(255,255,255,.6)', strokeWidth: 1 }} />
-              <ReferenceLine y={100} stroke="rgba(255,255,255,.55)" strokeDasharray="5 6" label={{ value: 'FRL 105.16 m · 7,414 MCM', fill: '#fff', fontSize: 11, position: 'insideTopRight' }} />
-              <ReferenceLine y={MDDL_PCT} stroke="#ffd27a" strokeDasharray="5 6" label={{ value: 'Storage floor (MDDL 82.30 m)', fill: '#ffd27a', fontSize: 11, position: 'insideTopRight' }} />
+              <ReferenceLine y={100} stroke="rgba(255,255,255,.55)" strokeDasharray="5 6" label={{ value: 'Full level 105.16 m · 6,730 MCM usable', fill: '#fff', fontSize: 11, position: 'insideTopRight' }} />
+              <ReferenceLine y={1} stroke="#ffd27a" strokeDasharray="5 6" label={{ value: 'Dead storage below 82.30 m (684 MCM)', fill: '#ffd27a', fontSize: 11, position: 'insideTopRight' }} />
               <Area type="monotone" dataKey="pct" stroke="#ffffff" strokeWidth={1.5} fill="url(#water)" animationDuration={2200} />
             </AreaChart>
           </ResponsiveContainer>
@@ -77,10 +77,10 @@ export function Reservoir() {
 
       <div className="mt-6 grid gap-4 md:grid-cols-4">
         {[
-          { l: 'Live capacity at FRL', v: 7414, u: 'MCM', f: 'India-WRIS' },
+          { l: 'Usable (live) storage', v: LIVE, u: 'MCM', f: '7,414 total − 684 dead · Gujarat NWRWS' },
+          { l: 'Dead storage', v: DEAD, u: 'MCM', f: 'below 82.30 m, cannot be released' },
           { l: 'Full reservoir level', v: 105.16, d: 2, u: 'm', f: 'India-WRIS' },
-          { l: 'Minimum drawdown level', v: 82.3, d: 2, u: 'm', f: 'SANDRP 2006' },
-          { l: 'Typical June low', v: series.length ? seasonal[5]?.pct : undefined, d: 0, u: '% full', f: 'mean of observed Junes' },
+          { l: 'Typical June low', v: series.length ? seasonal[5]?.pct : undefined, d: 0, u: '% of usable', f: 'mean of observed Junes' },
         ].map((k) => (
           <div key={k.l} className="card lift p-5"><Stat label={k.l} foot={k.f}><RollingNumber value={k.v} decimals={k.d ?? 0} /><span className="ml-1 text-base font-normal text-mut">{k.u}</span></Stat></div>
         ))}
@@ -118,7 +118,7 @@ export function Reservoir() {
           </div>
         </ChartCard>
 
-        <ChartCard title="The yearly cycle" p="verified" loading={!series.length} note="Mean storage by month. Full after the monsoon, drawn down through the dry season.">
+        <ChartCard title="The yearly cycle" p="verified" loading={!series.length} note="Mean usable storage by month (% of 6,730 MCM). Full after the monsoon, drawn down through the dry season.">
           <div className="h-[240px]">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={seasonal} margin={{ left: 0, right: 0, top: 4 }}>

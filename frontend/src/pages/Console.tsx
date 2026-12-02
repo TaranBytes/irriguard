@@ -8,6 +8,7 @@ import { api, decisionQuery, type WeatherDay, type ZoneDecision } from '@/lib/ap
 import { shiftDate, useReplay } from '@/lib/replay'
 import { CommandMap, needColor, type MapMode } from '@/components/CommandMap'
 import { RollingNumber, rnd } from '@/components/RollingNumber'
+import { CAP, CANAL_NAME } from '@/lib/canals'
 import { CursorLight } from '@/components/Motion'
 import { ProvenanceBadge } from '@/components/ProvenanceBadge'
 import { ReplayPicker } from '@/components/ReplayPicker'
@@ -15,7 +16,6 @@ import { Reveal } from '@/components/Reveal'
 import { Ring } from '@/components/Ring'
 import { Tank } from '@/components/Tank'
 
-const CAP = { lbc: 96, rbc: 144 }
 const fmtDate = (s: string) => new Date(s + 'T00:00:00Z').toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
 const metColor = (m: number) => (m >= 0.9 ? 'var(--crop)' : m >= 0.7 ? 'var(--sun)' : 'var(--alert)')
 
@@ -126,11 +126,11 @@ export function Console() {
           <Reveal delay={0.1} className="card-primary lift p-6">
             <div className="flex items-center justify-between"><span className="eyebrow flex items-center gap-2"><span className="relative flex size-1.5"><span className="absolute inline-flex size-full animate-ping rounded-full bg-crop opacity-70" /><span className="relative size-1.5 rounded-full bg-crop" /></span>Canal releases</span><ProvenanceBadge p="model" /></div>
             <div className="mt-5 space-y-4">
-              {([['lbc', 'Left bank canal', 'bg-water'], ['rbc', 'Right bank canal', 'bg-crop']] as const).map(([k, name, c]) => {
+              {([['lbc', CANAL_NAME.lbc, 'bg-water'], ['rbc', CANAL_NAME.rbc, 'bg-crop']] as const).map(([k, name, c]) => {
                 const v = rec?.by_canal_cumecs[k] ?? 0
                 return (
                   <div key={k}>
-                    <div className="flex items-baseline justify-between"><span className="text-sm text-mut">{name}</span><span className="text-lg font-semibold"><RollingNumber value={rec ? Math.round(v) : undefined} className="telemetry" /><span className="text-sm font-normal text-dim"> / {CAP[k]} m³/s</span></span></div>
+                    <div className="flex items-baseline justify-between"><span className="text-sm text-mut">{name}</span><span className="text-lg font-semibold"><RollingNumber value={rec ? Math.round(v) : undefined} className="telemetry" /><span className="text-sm font-normal text-dim"> / {Math.round(CAP[k])} m³/s</span></span></div>
                     <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-surface">
                       <motion.div className={`h-full rounded-full ${c}`} initial={{ width: 0 }} animate={{ width: `${(v / CAP[k]) * 100}%` }} transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1] }} />
                     </div>
@@ -160,9 +160,9 @@ export function Console() {
             <div className="flex items-center justify-between"><span className="eyebrow">Live storage</span><ProvenanceBadge p={res?.provenance === 'verified' ? 'verified' : 'simulated'} /></div>
             <div className="mt-3 flex items-baseline gap-2">
               <span className="text-4xl font-semibold"><RollingNumber value={res?.storage_pct} decimals={1} />%</span>
-              <span className="text-sm text-mut"><RollingNumber value={rnd(res?.storage_mcm)} /> MCM</span>
+              <span className="text-sm text-mut"><RollingNumber value={rnd(res?.live_mcm)} /> MCM usable</span>
             </div>
-            <div className="mt-4 h-24 overflow-hidden rounded-2xl bg-surface"><Tank pct={res?.storage_pct ?? 0} mddlPct={5} /></div>
+            <div className="mt-4 h-24 overflow-hidden rounded-2xl bg-surface"><Tank pct={res?.storage_pct ?? 0} mddlPct={1.5} /></div>
             <div className="mt-3 flex justify-between text-xs text-mut">
               <span className="num">Level {res?.level_m.toFixed(1)} m{res?.observed_on ? ` · India-WRIS ${res.observed_on}` : ''}</span>
               {res && (

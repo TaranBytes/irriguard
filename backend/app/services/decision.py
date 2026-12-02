@@ -16,13 +16,12 @@ from ..models.crops import ZONE_CANAL, ZONE_CROPS, zone_kc
 from ..models.demand import ASSUMPTIONS, EFFICIENCY, IRRIGABLE_FRACTION, RAIN_FACTOR, TAW_MM, all_zones
 from ..models.optimise import OptInput, solve
 from ..models.reservoir import (
-    CANAL_CAP_CUMECS, CUMECS_TO_MCM_DAY, LIVE_CAPACITY_MCM, PARAMS, RECESSION_K,
+    CANAL_CAP_CUMECS, CANAL_SOURCE, CUMECS_TO_MCM_DAY, DEAD_STORAGE_MCM, GROSS_CAPACITY_MCM, LIVE_CAPACITY_MCM, PARAMS, RECESSION_K,
     evaporation_mcm, level_from_storage, simulate,
 )
 
-DEFAULT_DATE = "2023-04-15"
+DEFAULT_DATE = "2023-05-13"
 MONSOON_ONSET_DOY = 166  # ~15 June, typical onset over south Gujarat
-FLOOR_PCT = 5.0
 
 
 @lru_cache
@@ -116,7 +115,7 @@ def reserve_target(date: pd.Timestamp, storage_floor: float) -> float:
     clim_tot = tot.groupby(tot.index.dayofyear).mean()
     days = [(doy + k - 1) % 365 + 1 for k in range(1, days_left + 1)]
     need = 0.8 * float(clim_tot.reindex(days).fillna(0).sum())
-    return min(storage_floor + need, 0.9 * LIVE_CAPACITY_MCM)
+    return min(storage_floor + need, 0.9 * GROSS_CAPACITY_MCM)
 
 
 def decide(date_str: str = DEFAULT_DATE, horizon: int = 10, hedge: float = 1.1,
@@ -132,7 +131,7 @@ def decide(date_str: str = DEFAULT_DATE, horizon: int = 10, hedge: float = 1.1,
     near = obs.loc[date - pd.Timedelta(days=2): date]
     obs_date = str(near.index[-1].date()) if len(near) else None
     if storage_pct is not None:
-        storage, storage_prov = float(storage_pct / 100 * LIVE_CAPACITY_MCM), "scenario"
+        storage, storage_prov = float(DEAD_STORAGE_MCM + storage_pct / 100 * LIVE_CAPACITY_MCM), "scenario"  # live %
     elif obs_date:
         storage, storage_prov = float(near.iloc[-1]), "verified"
     else:
@@ -154,7 +153,7 @@ def decide(date_str: str = DEFAULT_DATE, horizon: int = 10, hedge: float = 1.1,
     for z in dem:
         if z in yest.index:
             dem[z][0] = float(yest[z]) * demand_scale
-    floor = FLOOR_PCT / 100 * LIVE_CAPACITY_MCM
+    floor = DEAD_STORAGE_MCM  # water below the dead level cannot be released
     target = reserve_target(date, floor)
     caps = {c: v * canal_scale for c, v in CANAL_CAP_CUMECS.items()}
     result = solve(OptInput(storage, inflow, evap, dem, floor, target, caps, None, hedge))
@@ -195,7 +194,10 @@ def decide(date_str: str = DEFAULT_DATE, horizon: int = 10, hedge: float = 1.1,
         },
         "reservoir": {
             "storage_mcm": round(storage, 1),
-            "storage_pct": round(storage / LIVE_CAPACITY_MCM * 100, 2),
+            "storage_pct": round((storage - DEAD_STORAGE_MCM) / LIVE_CAPACITY_MCM * 100, 2),  # live %
+            "live_mcm": round(storage - DEAD_STORAGE_MCM, 1),
+            "dead_storage_mcm": DEAD_STORAGE_MCM,
+            "live_capacity_mcm": LIVE_CAPACITY_MCM,
             "level_m": round(float(level_from_storage(storage)), 2),
             "inflow_cumecs": round(inflow0 / CUMECS_TO_MCM_DAY, 1),
             "storage_change_7d_pct": round(change7, 2),
@@ -209,7 +211,8 @@ def decide(date_str: str = DEFAULT_DATE, horizon: int = 10, hedge: float = 1.1,
         "zones": zones,
         "assumptions": {**ASSUMPTIONS, "reservoir": PARAMS, "hedge_weight": hedge,
                         "forecast": "ET0: ARIMA(2,0,1) on anomalies, trained 2001-2019, backtested 2021-2025; rain: climatology; inflow: recession",
-                        "storage_floor_pct": FLOOR_PCT},
+                        "storage_floor": "dead storage 684 MCM (below MDDL 82.30 m)",
+                        "canal_capacity_cumecs": CANAL_CAP_CUMECS, "canal_capacity_source": CANAL_SOURCE},
         "kc_mode": kc_mode,
         "provenance": {"weather": "verified", "demand": "model", "kc": "verified" if kc_mode == "ndvi" else "literature",
                        "reservoir": storage_prov, "inflow": "model", "recommendation": "model"},

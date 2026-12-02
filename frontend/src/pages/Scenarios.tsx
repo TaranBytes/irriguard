@@ -80,7 +80,7 @@ export function Scenarios() {
             <div className="mt-6 grid gap-4 sm:grid-cols-3">
               <div><div className="text-xs text-mut">Demand met</div><div className="text-2xl font-semibold" style={{ color: metColor(r?.recommendation.demand_met ?? 1) }}><RollingNumber value={pct(r?.recommendation.demand_met)} />%</div></div>
               <div><div className="text-xs text-mut">Left / right bank</div><div className="text-2xl font-semibold"><RollingNumber value={rnd(r?.recommendation.by_canal_cumecs.lbc)} /> / <RollingNumber value={rnd(r?.recommendation.by_canal_cumecs.rbc)} /></div></div>
-              <div><div className="text-xs text-mut">Storage after 10 days</div><div className="text-2xl font-semibold"><RollingNumber value={rnd(r?.plan[r.plan.length - 1]?.storage_end_mcm)} /> <span className="text-sm font-normal text-mut">MCM</span></div></div>
+              <div><div className="text-xs text-mut">Usable storage after 10 days</div><div className="text-2xl font-semibold"><RollingNumber value={rnd(r ? r.plan[r.plan.length - 1]?.storage_end_mcm - r.reservoir.dead_storage_mcm : undefined)} /> <span className="text-sm font-normal text-mut">MCM</span></div></div>
             </div>
             <div className="mt-4 flex flex-wrap gap-2">
               <AnimatePresence initial={false}>

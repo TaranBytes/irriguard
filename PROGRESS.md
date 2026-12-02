@@ -41,7 +41,7 @@ _Updated with every meaningful change. Newest entries at the top of the log._
 
 - ET0 from MERRA-2 is high in the dry season (April mean 8.1 mm/d after the dew-point fix; published values for Surat are nearer 6–7). Next: check against IMD or published Surat ET0 and calibrate wind/radiation if needed.
 - Crop shares per zone and planting dates are assumptions; Kc values are FAO-56 literature values.
-- Canal capacities (RBC 144, LBC 96 m³/s) are estimates from the annual allocation; MDDL, capacity and FRL are sourced. India-WRIS has no inflow/outflow for Ukai, so inflow comes from the calibrated rain-runoff model.
+- Canal capacities are design figures (left 120.6, right 70.2 m³/s); real current capacity may be higher after modernisation (2024 news: right ~99, left ~109). No official release schedule exists, so the fixed baseline is synthetic. India-WRIS has no inflow/outflow for Ukai, so inflow comes from the calibrated rain-runoff model.
 - Verified storage ends 12 Dec 2023; later dates use the calibrated model.
 - Weather ends 29 Jun 2026, so the app runs in replay mode (pick a past date) instead of "today".
 
@@ -53,8 +53,18 @@ _Updated with every meaningful change. Newest entries at the top of the log._
 
 ## Log
 
+### 2026-12-03, canal capacities and dead storage fixed (sourced figures)
+- Source: `docs/UKAI_CANAL_FACTS.md` (research thread; Gujarat NWRWS Dept Ukai page, IOSR-JMCE 2014, IJIRST 2015, SCET 2017).
+- **Canals:** three main canals grouped as two banks. Left bank 120.6 m³/s = Ukai Left Bank Main 35.0 + Kakrapar Left Bank Main 85.6; right bank 70.2 m³/s = Kakrapar Right Bank Main. Total 190.8. (A 2024 news report puts KRBMC ~99 and KLBMC ~109 m³/s; unofficial, not used.) Earlier estimate 144 right / 96 left was backwards and is gone. Shared constants: `backend/app/models/reservoir.py` and `frontend/src/lib/canals.ts`.
+- **Zones to canals:** department gross command is 368,410 ha left vs 100,220 ha right (21 % right). Right bank = zone C only (19 % of zone area); A, B, D, E, F are left bank.
+- **Dead storage:** 7,414 MCM is gross; 684 MCM below 82.30 m is dead, so usable storage is 6,730 MCM. The optimiser and the season replay now never draw below 684 MCM (was 5 % of 7,414 = 371 MCM). The app's "% full" is now % of usable storage = (S − 684) / 6,730; MCM shown are usable. Level curve and calibration remain on gross storage (India-WRIS convention); inflow-model fit unchanged (r 0.93, RMSE 816 MCM).
+- **Baseline:** the synthetic fixed schedule is now described as the "full design allocation": 189 m³/s split by capacity (left 119, right 69), about 99 % of design capacity every day, closed in the monsoon. Previously it split 113/76 and pushed 113 m³/s into a 70 m³/s canal.
+- **Season replay 2022–23 rerun:** Irriguard released 2,092 MCM vs 3,976 (−47 %); met 90.5 % of crop demand vs 95.5 %; 95 % of released water used by crops vs 53 %; 2,441 MCM of usable water left on 15 Jun vs 986. 17 days with a zone below 70 % (fixed schedule: 3).
+- **Map:** zones now fall short in peak season (13 May 2023: left bank at its 121 m³/s limit, five zones at 70 %, zone C 100 %). Default demo day is now **13 May 2023**; 15 Apr 2023 stays as the "Easy day" jump. Tests: 11 pass (capacity, dead-storage and baseline checks added).
+- The Release page, Console, Reservoir, Data, Guide and Story text were updated for the three canals and usable storage.
+
 ### 2026-12-03, why the map was always green
-- Cause: three things stacked. (1) I replaced the demo canal capacities (110/70 m³/s) with an estimate sized to peak demand (96/144 = 240 m³/s) after finding no published figure, so supply can almost never fall short. (2) The default replay day has high storage (58 %), so the optimiser has nothing to hold back. (3) Within a canal the optimiser shares water equally (an equity term), so zones on one canal always show the same percentage. Across the 2022–23 season only 2 of 35 sampled weeks had any zone below 100 %. The model is not broken, but a single "supplied %" colour answers one question that is almost always "yes".
+- Cause: three things stacked. (1) I replaced the demo canal capacities (110/70 m³/s) with an estimate sized to peak demand (96/144 = 240 m³/s) before real figures were found, so supply could almost never fall short (since replaced by the sourced 120.6/70.2). (2) The default replay day has high storage (58 %), so the optimiser has nothing to hold back. (3) Within a canal the optimiser shares water equally (an equity term), so zones on one canal always show the same percentage. Across the 2022–23 season only 2 of 35 sampled weeks had any zone below 100 %. The model is not broken, but a single "supplied %" colour answers one question that is almost always "yes".
 - Fix: map now has a **Water need / Supplied** switch (default Water need: net irrigation need in mm/day, pale to deep blue, varies by zone and date, 0 in wet weeks). The headline says how close the canals are to capacity, and when everything is supplied the map says so and links to Scenarios to stress-test it (Canal repairs at 60 % gives zones from 54 % to 100 %).
 - Hosting note: the project folder is inside iCloud-synced Desktop; with ~3 GB free macOS evicted source files and reads timed out, crashing the API once. Rehydrated; recommend moving the project out of Desktop.
 

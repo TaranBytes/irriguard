@@ -11,13 +11,14 @@ import { ReplayPicker } from '@/components/ReplayPicker'
 import { ProvenanceBadge } from '@/components/ProvenanceBadge'
 import { EASE } from '@/lib/device'
 import { RevealGroup, RevealItem } from '@/components/Motion'
+import { CAP, CANAL_NAME } from '@/lib/canals'
 
 export function Release() {
   const { date } = useReplay()
   const { data: dec } = useQuery({ ...decisionQuery({ date }), placeholderData: keepPreviousData })
   const { data: ev } = useQuery({ queryKey: ['eval'], queryFn: () => api<Evaluation>('/evaluation') })
 
-  const plan = (dec?.data.plan ?? []).map((p) => ({ day: fmtDay(shiftDate(date, p.day)).slice(0, 6), lbc: p.release_cumecs.lbc, rbc: p.release_cumecs.rbc, storage: p.storage_end_mcm, demand: Object.values(p.zones ?? {}).reduce((s, z) => s + z.demand_mcm, 0) / 0.0864 }))
+  const plan = (dec?.data.plan ?? []).map((p) => ({ day: fmtDay(shiftDate(date, p.day)).slice(0, 6), lbc: p.release_cumecs.lbc, rbc: p.release_cumecs.rbc, storage: p.storage_end_mcm - (dec?.data.reservoir.dead_storage_mcm ?? 684), demand: Object.values(p.zones ?? {}).reduce((s, z) => s + z.demand_mcm, 0) / 0.0864 }))
   const e = ev?.data
   const series = useMemo(() => {
     if (!e) return []
@@ -39,7 +40,7 @@ export function Release() {
       <PageHeader eyebrow="Release plan" title="Ten days ahead," accent="re-planned every morning." lede="The optimiser plans both canals for the next 10 days and only day 1 goes to the operator. Below it, a full season replayed against a fixed schedule." right={<ReplayPicker />} />
 
       <div className="mt-10 grid gap-4 lg:grid-cols-[1.6fr_1fr]">
-        <ChartCard title="The 10-day plan" p="model" loading={!plan.length} note="Canal releases (bars) against forecast demand (line). Right axis: storage at the end of each day.">
+        <ChartCard title="The 10-day plan" p="model" loading={!plan.length} note="Canal releases (bars) against forecast demand (line). Right axis: usable storage at the end of each day.">
           <div className="h-[300px]">
             <ResponsiveContainer width="100%" height="100%">
               <ComposedChart data={plan} margin={{ left: 0, right: 0, top: 8 }}>
@@ -62,8 +63,8 @@ export function Release() {
           <div className="flex items-center justify-between"><span className="eyebrow">Day 1 · {fmtDay(date)}</span><ProvenanceBadge p="model" /></div>
           <div className="text-[64px] font-semibold leading-none tracking-[-0.05em]"><RollingNumber value={rnd(dec?.data.recommendation.release_cumecs)} /><span className="ml-2 text-xl font-normal text-mut">m³/s</span></div>
           <div className="grid grid-cols-2 gap-3 text-sm">
-            <div className="rounded-xl bg-surface p-3"><div className="text-xs text-mut">Left bank</div><b className="text-lg"><RollingNumber value={rnd(dec?.data.recommendation.by_canal_cumecs.lbc)} /></b> / 96</div>
-            <div className="rounded-xl bg-surface p-3"><div className="text-xs text-mut">Right bank</div><b className="text-lg"><RollingNumber value={rnd(dec?.data.recommendation.by_canal_cumecs.rbc)} /></b> / 144</div>
+            <div className="rounded-xl bg-surface p-3"><div className="text-xs text-mut">{CANAL_NAME.lbc}</div><b className="text-lg"><RollingNumber value={rnd(dec?.data.recommendation.by_canal_cumecs.lbc)} /></b> / {Math.round(CAP.lbc)}</div>
+            <div className="rounded-xl bg-surface p-3"><div className="text-xs text-mut">{CANAL_NAME.rbc}</div><b className="text-lg"><RollingNumber value={rnd(dec?.data.recommendation.by_canal_cumecs.rbc)} /></b> / {Math.round(CAP.rbc)}</div>
           </div>
           <div>
             <div className="text-xs text-mut">Why this number</div>
@@ -101,7 +102,7 @@ export function Release() {
         <h2 className="mt-4 max-w-[980px] text-[clamp(36px,5.2vw,80px)] font-medium leading-[0.98] tracking-[-0.045em]">
           <RollingNumber value={I && F ? Math.round(saved) : undefined} />% less water released than a fixed schedule.
         </h2>
-        <p className="mt-5 max-w-[700px] text-white/80">Both start from the real Ukai storage on 15 Oct 2022 and face the same weather and crop demand. The fixed schedule runs both canals at a constant flow sized to the official annual allocation. It is a synthetic baseline, not department records.</p>
+        <p className="mt-5 max-w-[700px] text-white/80">Both start from the real Ukai storage on 15 Oct 2022 and face the same weather and crop demand. The fixed schedule runs every canal at its design capacity all season, which is the full official allocation. It is a synthetic baseline, not department records.</p>
       </motion.section>
 
       <div className="mt-8 grid gap-4 md:grid-cols-4">
@@ -109,7 +110,7 @@ export function Release() {
           { l: 'Water released', i: I?.released_mcm, f: F?.released_mcm, u: 'MCM', better: 'low' },
           { l: 'Crop demand met', i: I?.demand_met_pct, f: F?.demand_met_pct, u: '%', d: 1, better: 'high' },
           { l: 'Released water used by crops', i: I?.water_productivity_pct, f: F?.water_productivity_pct, u: '%', d: 0, better: 'high' },
-          { l: 'Storage left on 15 Jun', i: I?.end_storage_mcm, f: F?.end_storage_mcm, u: 'MCM', better: 'high' },
+          { l: 'Usable water left on 15 Jun', i: I?.end_live_mcm, f: F?.end_live_mcm, u: 'MCM', better: 'high' },
         ].map((k) => (
           <div key={k.l} className="card lift p-5">
             <div className="text-xs text-mut">{k.l}</div>

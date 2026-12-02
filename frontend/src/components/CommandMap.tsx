@@ -9,6 +9,7 @@ import { AnimatePresence, motion } from 'motion/react'
 import { CANALS, TAPI_RIVER, UKAI } from '@/lib/demo'
 import type { Stress, ZoneDecision } from '@/lib/api'
 import { prefersReducedMotion } from '@/lib/device'
+import { CAP } from '@/lib/canals'
 import { ProvenanceBadge } from './ProvenanceBadge'
 import { RollingNumber } from './RollingNumber'
 
@@ -35,7 +36,6 @@ const STRESS_RGB: Record<Stress, [number, number, number]> = {
   high: [255, 99, 105],
 }
 const HOME = { center: [73.2, 21.19] as [number, number], zoom: typeof window !== 'undefined' && window.innerWidth < 768 ? 8.3 : 9.15, pitch: 48, bearing: -14 }
-const CAP = { lbc: 96, rbc: 144 }
 
 type ZoneFeature = { properties: { zone_id: string; name: string }; geometry: { coordinates: number[][][] } }
 

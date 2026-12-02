@@ -33,7 +33,7 @@ def test_decision_respects_canal_capacity_and_storage_floor():
     r = client.get("/api/decision?date=2026-04-15").json()["data"]
     assert r["status"] == "Optimal"
     rel = r["recommendation"]["by_canal_cumecs"]
-    assert rel["lbc"] <= 96.0 + 1e-6 and rel["rbc"] <= 144.0 + 1e-6
+    assert rel["lbc"] <= 120.6 + 1e-6 and rel["rbc"] <= 70.2 + 1e-6
     assert all(p["storage_end_mcm"] >= r["reservoir"]["floor_mcm"] - 1e-3 for p in r["plan"])
     assert 0 <= r["recommendation"]["demand_met"] <= 1
 
@@ -60,3 +60,16 @@ def test_all_read_endpoints_are_json_safe():
     for u in ["/api/reservoir/observed", "/api/reservoir/series", "/api/releases/inferred", "/api/demand/kc-compare",
               "/api/ndvi/zones", "/api/demand/series", "/api/evaluation", "/api/forecast/backtest", "/api/weather/climatology"]:
         assert client.get(u).status_code == 200, u
+
+
+def test_dead_storage_is_never_released():
+    r = client.get("/api/decision?date=2023-05-13&storage_pct=2&canal_scale=1.5").json()["data"]
+    assert r["reservoir"]["floor_mcm"] == 684.0
+    assert all(p["storage_end_mcm"] >= 684.0 - 1e-3 for p in r["plan"])
+    assert r["reservoir"]["live_capacity_mcm"] == 6730.0
+
+
+def test_fixed_baseline_respects_canal_capacity():
+    from backend.app.models.baseline import FIXED_SCHEDULE
+    from backend.app.models.reservoir import CANAL_CAP_CUMECS
+    assert all(FIXED_SCHEDULE[c] <= CANAL_CAP_CUMECS[c] for c in FIXED_SCHEDULE)

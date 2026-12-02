@@ -6,24 +6,27 @@
    rain-runoff model and E_t from the evaporation model. Smoothed over 7 days
    and clipped at zero. Only on days with verified storage on both ends.
 
-2. SYNTHETIC fixed canal schedule (provenance "synthetic"): the conventional
-   rule of thumb Irriguard is compared against. Canals run at a constant flow
-   from 15 Oct to 15 Jun and close in the monsoon, sized so one season delivers
-   the official annual allocation (3,960 MCM), split by command area.
-       3,960 MCM / 243 days / 0.0864 = 189 m3/s → RBC 113, LBC 76 m3/s
-   It ignores weather, crop stage and storage. This is NOT department data.
+2. SYNTHETIC fixed canal schedule (provenance "synthetic"): the "full design
+   allocation" Irriguard is compared against. Canals run at a constant flow from
+   15 Oct to 15 Jun and close in the monsoon, sized so one season delivers the
+   official annual allocation (3,960 MCM), split between the banks in proportion
+   to their design capacities (LBC 120.6, RBC 70.2 m3/s), so neither canal is
+   asked for more than it can carry.
+       3,960 MCM / 243 days / 0.0864 = 189 m3/s → LBC ~119, RBC ~69 m3/s
+   It ignores weather, crop stage and storage, and sits at ~99 % of design
+   capacity every day. This is NOT observed practice or department data.
 """
 from __future__ import annotations
 
 import numpy as np
 import pandas as pd
 
-from .reservoir import ANNUAL_ALLOCATION_MCM, CUMECS_TO_MCM_DAY, evaporation_mcm
+from .reservoir import ANNUAL_ALLOCATION_MCM, CANAL_CAP_CUMECS, CUMECS_TO_MCM_DAY, evaporation_mcm
 
 SEASON_DAYS = 243
 FIXED_TOTAL_CUMECS = ANNUAL_ALLOCATION_MCM / SEASON_DAYS / CUMECS_TO_MCM_DAY
-RBC_SHARE = 2275 / (2275 + 1522)
-FIXED_SCHEDULE = {"rbc": round(FIXED_TOTAL_CUMECS * RBC_SHARE, 1), "lbc": round(FIXED_TOTAL_CUMECS * (1 - RBC_SHARE), 1)}
+_CAP_TOTAL = sum(CANAL_CAP_CUMECS.values())
+FIXED_SCHEDULE = {c: round(min(CANAL_CAP_CUMECS[c], FIXED_TOTAL_CUMECS * CANAL_CAP_CUMECS[c] / _CAP_TOTAL), 1) for c in CANAL_CAP_CUMECS}
 
 
 def in_season(date: pd.Timestamp) -> bool:

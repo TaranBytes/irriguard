@@ -10,7 +10,7 @@ import { RollingNumber } from '@/components/RollingNumber'
 
 const UNITS = [
   { u: 'MCM', name: 'Million cubic metres', icon: Waves, plain: 'A volume of water. 1 MCM is one billion litres.', feel: '≈ 400 Olympic swimming pools', where: 'Reservoir storage, daily demand' },
-  { u: 'BCM', name: 'Billion cubic metres', icon: Waves, plain: '1,000 MCM. Used for very large amounts, like a whole year of water.', feel: 'Ukai holds about 7.4 BCM when full', where: 'Yearly totals' },
+  { u: 'BCM', name: 'Billion cubic metres', icon: Waves, plain: '1,000 MCM. Used for very large amounts, like a whole year of water.', feel: 'Ukai holds about 6.7 BCM of usable water when full', where: 'Yearly totals' },
   { u: 'MCM/day', name: 'Million cubic metres per day', icon: Droplets, plain: 'How much water is needed or released in one day.', feel: '12 MCM/day ≈ 4,800 pools a day', where: 'Crop demand, release volumes' },
   { u: 'm³/s', name: 'Cubic metres per second ("cumecs")', icon: Gauge, plain: 'How fast water flows through a canal or gate. 1 m³/s is 1,000 litres every second.', feel: '1 m³/s for a full day = 0.0864 MCM', where: 'Recommended release, canal capacity' },
   { u: 'mm', name: 'Millimetres of water', icon: Ruler, plain: 'Depth of water spread over the ground, the same way rain is measured.', feel: '1 mm on 1 hectare = 10,000 litres', where: 'Rainfall, crop water use, soil water' },
@@ -18,7 +18,7 @@ const UNITS = [
   { u: 'ET', name: 'Evapotranspiration', icon: Sun, plain: 'Water that leaves fields as vapour: evaporating from soil and "breathed out" by leaves. It is what crops use.', feel: 'Reference ET is for a short, well-watered lawn', where: 'Weather screens, demand' },
   { u: 'Kc', name: 'Crop factor', icon: Sprout, plain: 'How thirsty a field is compared with that lawn. 0.5 means half as thirsty, 1.2 means more.', feel: 'Bare soil ≈ 0.2 · mature sugarcane ≈ 1.25', where: 'Zone details, crop demand' },
   { u: 'NDVI', name: 'Greenness index from satellites', icon: Satellite, plain: 'A 0–1 score of how green and leafy the land looks from space. Greener means more crop, more water use.', feel: 'Desert ≈ 0.1 · lush crops ≈ 0.8', where: 'Crop demand screen' },
-  { u: '% full', name: 'Share of live storage', icon: Layers, plain: 'How much of the usable water space in the reservoir is filled.', feel: '100 % = 7,414 MCM at Ukai', where: 'Storage tank, reservoir screen' },
+  { u: '% full', name: 'Share of usable (live) storage', icon: Layers, plain: 'How much of the usable water in the reservoir is left. The 684 MCM below the outlets (dead storage) is not counted.', feel: '100 % = 6,730 MCM of usable water at Ukai', where: 'Storage tank, reservoir screen' },
   { u: 'FRL', name: 'Full reservoir level', icon: Mountain, plain: 'The highest normal water level of the lake: 105.16 m above sea level.', feel: 'Above it, gates must spill water', where: 'Reservoir screen' },
   { u: 'MDDL', name: 'Minimum drawdown level', icon: Mountain, plain: 'The lowest level water should be drawn down to: 82.30 m. Below it, outlets and turbines cannot work properly.', feel: 'The "never go below" line', where: 'Storage floor in plans' },
   { u: 'ha / km²', name: 'Hectare, square kilometre', icon: Map, plain: 'Land area. 1 hectare is 100 m × 100 m. 1 km² is 100 hectares.', feel: 'A hectare ≈ 1.4 football pitches', where: 'Zone sizes' },
@@ -66,7 +66,7 @@ export function Guide() {
         <RevealGroup className="mt-14 grid gap-4 md:grid-cols-3">
           {[
             { icon: Waves, t: 'The lake', d: 'Ukai Reservoir on the Tapi river stores rain from the monsoon for the rest of the year.' },
-            { icon: Map, t: 'The canals', d: 'Two canals, left bank and right bank, carry water to farms around Surat, Bardoli and Navsari.' },
+            { icon: Map, t: 'The canals', d: 'Three main canals, grouped as left bank and right bank, carry water to farms around Surat, Bardoli and Navsari.' },
             { icon: Sprout, t: 'The fields', d: 'Sugarcane, wheat, rice and vegetables. How much water they need changes every day.' },
           ].map((c) => (
             <RevealItem key={c.t} className="card lift p-7">
