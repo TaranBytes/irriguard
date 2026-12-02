@@ -53,6 +53,11 @@ _Updated with every meaningful change. Newest entries at the top of the log._
 
 ## Log
 
+### 2026-12-03, why the map was always green
+- Cause: three things stacked. (1) I replaced the demo canal capacities (110/70 m³/s) with an estimate sized to peak demand (96/144 = 240 m³/s) after finding no published figure, so supply can almost never fall short. (2) The default replay day has high storage (58 %), so the optimiser has nothing to hold back. (3) Within a canal the optimiser shares water equally (an equity term), so zones on one canal always show the same percentage. Across the 2022–23 season only 2 of 35 sampled weeks had any zone below 100 %. The model is not broken, but a single "supplied %" colour answers one question that is almost always "yes".
+- Fix: map now has a **Water need / Supplied** switch (default Water need: net irrigation need in mm/day, pale to deep blue, varies by zone and date, 0 in wet weeks). The headline says how close the canals are to capacity, and when everything is supplied the map says so and links to Scenarios to stress-test it (Canal repairs at 60 % gives zones from 54 % to 100 %).
+- Hosting note: the project folder is inside iCloud-synced Desktop; with ~3 GB free macOS evicted source files and reads timed out, crashing the API once. Rehydrated; recommend moving the project out of Desktop.
+
 ### 2026-12-02 (evening, IST), Kerny-inspired refresh + Guide
 - Sahib asked for less same-looking pages, a plain-language page, a calendar, better Data visuals and animation fixes; reference kerny.io.
 - Timing audit (frames at 150/450/900/1800 ms): fixed the blank flash between pages (quick crossfade instead of wait-then-enter), numbers rolling from "00.0" before data (placeholder until data, then one roll), and empty chart axes before data (skeleton cards). Calendar popover was trapped under cards by a z-index rule; fixed.

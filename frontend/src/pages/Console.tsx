@@ -2,10 +2,11 @@ import { useMemo, useState } from 'react'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { AnimatePresence, motion } from 'motion/react'
 import { Area, Bar, ComposedChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
+import { Link } from 'react-router-dom'
 import { ArrowDownRight, ArrowUpRight, CloudRain, Droplets, Gauge, Lock, ShieldCheck, Sun, X } from 'lucide-react'
 import { api, decisionQuery, type WeatherDay, type ZoneDecision } from '@/lib/api'
 import { shiftDate, useReplay } from '@/lib/replay'
-import { CommandMap } from '@/components/CommandMap'
+import { CommandMap, needColor, type MapMode } from '@/components/CommandMap'
 import { RollingNumber, rnd } from '@/components/RollingNumber'
 import { CursorLight } from '@/components/Motion'
 import { ProvenanceBadge } from '@/components/ProvenanceBadge'
@@ -20,6 +21,7 @@ const metColor = (m: number) => (m >= 0.9 ? 'var(--crop)' : m >= 0.7 ? 'var(--su
 
 export function Console() {
   const { date } = useReplay()
+  const [mapMode, setMapMode] = useState<MapMode>('need')
   const [kcMode, setKcMode] = useState<'ndvi' | 'calendar'>('ndvi')
   const { data: dec, isFetching } = useQuery({ ...decisionQuery({ date, kc_mode: kcMode }), placeholderData: keepPreviousData })
   const [hovered, setHovered] = useState<string | null>(null)
@@ -36,10 +38,12 @@ export function Console() {
   const res = d?.reservoir
   const shortZones = (d?.zones ?? []).filter((z) => z.stress !== 'low')
   const met = rec?.demand_met ?? 0
+  const capTotal = CAP.lbc + CAP.rbc
+  const used = rec ? rec.release_cumecs / capTotal : 0
   const sel = selected ? zoneMap[selected] : undefined
   const focus = hovered ?? selected
 
-  const headline = !rec ? '' : met >= 0.999 ? 'All six zones get what they need.' : `${Math.round(met * 100)}% of crop demand met. ${shortZones.length} zone${shortZones.length === 1 ? '' : 's'} short.`
+  const headline = !rec ? '' : met >= 0.999 ? (rec.demand_mcm < 0.05 ? 'Rain and wet soil cover the crops today. The canals can stay closed.' : `All six zones get what they need, with the canals at ${Math.round(used * 100)}% of capacity.`) : `${Math.round(met * 100)}% of crop demand met. ${shortZones.length} zone${shortZones.length === 1 ? '' : 's'} short.`
 
   return (
     <CursorLight className="mx-auto max-w-[1400px] px-4 pb-16 pt-24 md:px-6">
@@ -76,13 +80,33 @@ export function Console() {
       {/* Bento */}
       <div className="mt-8 grid grid-cols-12 gap-4">
         <Reveal y={20} className="relative col-span-12 h-[520px] overflow-hidden rounded-[28px] bg-[#0c1117] shadow-[0_30px_70px_-30px_rgb(0_0_0/0.45)] ring-1 ring-line lg:col-span-8 lg:h-auto lg:min-h-[520px]">
-          <CommandMap zoneData={zoneMap} flow={rec?.by_canal_cumecs} hovered={hovered} selected={selected} onHover={setHovered} onSelect={setSelected} recalculating={isFetching} />
-          <div className="glass absolute left-3 top-3 z-10 flex items-center gap-2.5 whitespace-nowrap rounded-full px-3 py-1.5 text-[11px] text-fg md:left-4 md:top-4 md:gap-3 md:px-3.5 md:py-2 md:text-xs">
-            <span className="flex items-center gap-1.5"><span className="size-2 rounded-full bg-crop" />≥90%</span>
-            <span className="flex items-center gap-1.5"><span className="size-2 rounded-full bg-sun" />70–90%</span>
-            <span className="flex items-center gap-1.5"><span className="size-2 rounded-full bg-alert" />&lt;70% supplied</span>
-            <span className="hidden h-3 w-px bg-line md:block" />
-            <span className="hidden text-mut md:inline">Height = demand</span>
+          <CommandMap mode={mapMode} zoneData={zoneMap} flow={rec?.by_canal_cumecs} hovered={hovered} selected={selected} onHover={setHovered} onSelect={setSelected} recalculating={isFetching} />
+          <div className="absolute left-3 top-3 z-10 flex flex-col items-start gap-2 md:left-4 md:top-4">
+            <div className="glass flex rounded-full p-1 text-xs text-fg" role="tablist" aria-label="Map colours">
+              {([['need', 'Water need'], ['supplied', 'Supplied']] as const).map(([k, label]) => (
+                <button key={k} role="tab" aria-selected={mapMode === k} onClick={() => setMapMode(k)} className={`press relative rounded-full px-3 py-1.5 transition-colors ${mapMode === k ? 'text-fg' : 'text-mut hover:text-fg'}`}>
+                  {mapMode === k && <motion.span layoutId="map-mode" className="absolute inset-0 rounded-full bg-surface" transition={{ type: 'tween', duration: 0.25, ease: [0.22, 1, 0.36, 1] }} />}
+                  <span className="relative">{label}</span>
+                </button>
+              ))}
+            </div>
+            <div className="glass flex items-center gap-2.5 whitespace-nowrap rounded-full px-3 py-1.5 text-[11px] text-fg md:text-xs">
+              {mapMode === 'need' ? (
+                <>
+                  <span className="text-mut">Low</span>
+                  <span className="h-2 w-24 rounded-full" style={{ background: `linear-gradient(90deg, rgb(${needColor(0).join(' ')}), rgb(${needColor(6).join(' ')}))` }} />
+                  <span className="text-mut">High (6+) · mm/day of irrigation needed</span>
+                </>
+              ) : (
+                <>
+                  <span className="flex items-center gap-1.5"><span className="size-2 rounded-full bg-crop" />≥90%</span>
+                  <span className="flex items-center gap-1.5"><span className="size-2 rounded-full bg-sun" />70–90%</span>
+                  <span className="flex items-center gap-1.5"><span className="size-2 rounded-full bg-alert" />&lt;70% of need supplied</span>
+                </>
+              )}
+              <span className="hidden h-3 w-px bg-line md:block" />
+              <span className="hidden text-mut md:inline">Height = demand</span>
+            </div>
           </div>
           <AnimatePresence>
             {sel && selected && (
@@ -94,7 +118,7 @@ export function Console() {
             )}
           </AnimatePresence>
           <div className="glass absolute bottom-4 left-4 z-10 hidden rounded-2xl px-3.5 py-2.5 text-xs text-mut md:block">
-            Water flows dam → weir → canals · particle speed follows today’s release · prototype zones
+            {met >= 0.999 && mapMode === 'supplied' ? <>Every zone is fully supplied because the canals have spare capacity. <Link to="/scenarios" className="font-medium text-fg underline underline-offset-2">Stress-test it in Scenarios</Link></> : <>Water flows dam → weir → canals · particle speed follows today’s release · prototype zones</>}
           </div>
         </Reveal>
 

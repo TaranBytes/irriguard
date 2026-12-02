@@ -58,7 +58,16 @@ const centroid = (f: ZoneFeature): [number, number] => {
   return [r.reduce((s, p) => s + p[0], 0) / r.length, r.reduce((s, p) => s + p[1], 0) / r.length]
 }
 
+export type MapMode = 'need' | 'supplied'
+
+/** Water-need ramp: pale blue (little need) to deep indigo (high need), 0–6 mm/day. */
+export const needColor = (mm: number): [number, number, number] => {
+  const t = Math.pow(Math.min(1, Math.max(0, mm / 6)), 0.8)
+  return [Math.round(190 - 150 * t), Math.round(225 - 175 * t), Math.round(255 - 60 * t)]
+}
+
 type Props = {
+  mode?: MapMode
   zoneData?: Record<string, ZoneDecision>
   flow?: { lbc: number; rbc: number }
   hovered: string | null
@@ -68,7 +77,7 @@ type Props = {
   recalculating?: boolean
 }
 
-export function CommandMap({ zoneData, flow, hovered, selected, onHover, onSelect, recalculating }: Props) {
+export function CommandMap({ mode = 'need', zoneData, flow, hovered, selected, onHover, onSelect, recalculating }: Props) {
   const zd = zoneData ?? {}
   const mapRef = useRef<MapRef>(null)
   const wrap = useRef<HTMLDivElement>(null)
@@ -145,14 +154,14 @@ export function CommandMap({ zoneData, flow, hovered, selected, onHover, onSelec
       getFillColor: (f: any) => {
         const id = f.properties.zone_id
         const s: Stress = zd[id]?.stress ?? 'low'
-        const a = !focus ? 92 : id === focus ? 175 : 38
-        const [r, g, b] = STRESS_RGB[s]
+        const a = !focus ? 105 : id === focus ? 185 : 42
+        const [r, g, b] = mode === 'need' ? needColor(zd[id]?.nir_mm ?? 0) : STRESS_RGB[s]
         const lift = id === focus ? 30 : 0
         return [Math.min(255, r + lift), Math.min(255, g + lift), Math.min(255, b + lift), a]
       },
       material: { ambient: 0.65, diffuse: 0.55, shininess: 24 },
       transitions: { getElevation: { duration: 900, easing: (x: number) => 1 - Math.pow(1 - x, 3) }, getFillColor: { duration: 400 } },
-      updateTriggers: { getFillColor: [focus, zoneData], getElevation: [ready, zoneData, focus] },
+      updateTriggers: { getFillColor: [focus, zoneData, mode], getElevation: [ready, zoneData, focus] },
     }),
     new PathLayer({
       id: 'focus-glow',
@@ -316,7 +325,7 @@ export function CommandMap({ zoneData, flow, hovered, selected, onHover, onSelec
             <div className="mt-2.5 grid grid-cols-2 gap-x-3 gap-y-2 text-xs">
               <div><div className="eyebrow">Demand</div><div className="mt-0.5 text-base font-semibold"><RollingNumber value={hz.demand_mcm} decimals={2} /> <span className="text-xs font-normal text-mut">MCM</span></div></div>
               <div><div className="eyebrow">Supplied</div><div className="mt-0.5 text-base font-semibold" style={{ color: `rgb(${STRESS_RGB[hz.stress].join(' ')})` }}><RollingNumber value={Math.round(hz.met * 100)} />%</div></div>
-              <div><div className="eyebrow">Crop ET</div><div className="num mt-0.5">{hz.etc_mm.toFixed(1)} mm</div></div>
+              <div><div className="eyebrow">Net need</div><div className="num mt-0.5">{hz.nir_mm.toFixed(1)} mm/day</div></div>
               <div><div className="eyebrow">Kc · {hz.kc_source === 'ndvi' ? 'NDVI' : 'calendar'}</div><div className="num mt-0.5">{hz.kc.toFixed(2)}</div></div>
             </div>
             <div className="mt-2.5 text-[11px] text-mut">{Math.round(hz.area_ha).toLocaleString('en-IN')} ha · click to {selected === hovered ? 'release' : 'select'}</div>
