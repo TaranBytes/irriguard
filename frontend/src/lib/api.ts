@@ -80,6 +80,7 @@ export interface Decision {
     provenance: string
     observed_on?: string | null
   }
+  operations: { enabled: boolean; in_season: boolean; min_flow_cumecs: { lbc: number; rbc: number }; ramp_cumecs_per_day: { lbc: number; rbc: number }; prev_release_cumecs: { lbc: number; rbc: number }; status: string }
   forecast: { date: string; et0_mm: number; rain_mm: number }[]
   plan: { day: number; release_cumecs: { lbc: number; rbc: number }; storage_end_mcm: number; zones: Record<string, { demand_mcm: number; allocated_mcm: number }> }[]
   zones: ZoneDecision[]

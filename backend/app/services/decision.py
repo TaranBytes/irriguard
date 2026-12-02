@@ -14,9 +14,10 @@ import pandas as pd
 from ..data_store import command_area_daily, ndvi_kc, reservoir_observed, zones_geojson
 from ..models.crops import ZONE_CANAL, ZONE_CROPS, zone_kc
 from ..models.demand import ASSUMPTIONS, EFFICIENCY, IRRIGABLE_FRACTION, RAIN_FACTOR, TAW_MM, all_zones
+from ..models.baseline import in_season
 from ..models.optimise import OptInput, solve
 from ..models.reservoir import (
-    CANAL_CAP_CUMECS, CANAL_SOURCE, CUMECS_TO_MCM_DAY, DEAD_STORAGE_MCM, GROSS_CAPACITY_MCM, LIVE_CAPACITY_MCM, PARAMS, RECESSION_K,
+    CANAL_CAP_CUMECS, CANAL_SOURCE, CUMECS_TO_MCM_DAY, DEAD_STORAGE_MCM, GROSS_CAPACITY_MCM, LIVE_CAPACITY_MCM, OPS, PARAMS, RECESSION_K,
     evaporation_mcm, level_from_storage, simulate,
 )
 
@@ -118,9 +119,32 @@ def reserve_target(date: pd.Timestamp, storage_floor: float) -> float:
     return min(storage_floor + need, 0.9 * GROSS_CAPACITY_MCM)
 
 
+def approx_prev_release(date: pd.Timestamp, kc_mode: str, caps: dict[str, float], demand_scale: float = 1.0, days: int = 21) -> dict[str, float]:
+    """What the canals were most likely running yesterday: a controller that follows each canal's
+    need day by day but obeys the same gate-ramp and minimum-flow rules. Gives realistic tapering
+    after a rain event instead of an instant stop. Uses only days before `date`."""
+    dh = demand_history(kc_mode)
+    win = dh[(dh["date"] >= date - pd.Timedelta(days=days)) & (dh["date"] < date)]
+    out = {}
+    for c, cap in caps.items():
+        zs = [z for z in ZONE_CANAL if ZONE_CANAL[z] == c]
+        need = (win[win["zone_id"].isin(zs)].groupby("date")["gross_mcm"].sum() * demand_scale / CUMECS_TO_MCM_DAY).sort_index()
+        if need.empty:
+            out[c] = 0.0
+            continue
+        ramp = OPS["ramp_fraction_per_day"] * cap
+        r = min(cap, float(need.iloc[0]))
+        for d, n in need.items():
+            lo = OPS["min_flow_fraction"] * cap if in_season(d) else 0.0
+            r = min(cap, max(lo, float(n), r - ramp))   # follow need, but gates close gradually
+        out[c] = r
+    return out
+
+
 def decide(date_str: str = DEFAULT_DATE, horizon: int = 10, hedge: float = 1.1,
            storage_pct: float | None = None, canal_scale: float = 1.0, demand_scale: float = 1.0,
-           inflow_scale: float = 1.0, kc_mode: str = "ndvi") -> dict:
+           inflow_scale: float = 1.0, kc_mode: str = "ndvi", ops: bool = True,
+           prev_release: dict[str, float] | None = None) -> dict:
     date = pd.Timestamp(date_str)
     res = reservoir_history().set_index("date")
     if date not in res.index:
@@ -156,7 +180,18 @@ def decide(date_str: str = DEFAULT_DATE, horizon: int = 10, hedge: float = 1.1,
     floor = DEAD_STORAGE_MCM  # water below the dead level cannot be released
     target = reserve_target(date, floor)
     caps = {c: v * canal_scale for c, v in CANAL_CAP_CUMECS.items()}
-    result = solve(OptInput(storage, inflow, evap, dem, floor, target, caps, None, hedge))
+    # Operating rules: a minimum flow in season and gradual gate changes. Yesterday's release is
+    # taken from the caller (season replay) or approximated by yesterday's need on each canal.
+    season = [in_season(date + pd.Timedelta(days=t)) for t in range(horizon)]
+    if prev_release is None:
+        prev_release = approx_prev_release(date, kc_mode, caps, demand_scale)
+    result = solve(OptInput(
+        storage, inflow, evap, dem, floor, target, caps, None, hedge,
+        season=season if ops else None,
+        prev_release_cumecs=prev_release if ops else None,
+        min_flow_fraction=OPS["min_flow_fraction"] if ops else 0.0,
+        ramp_fraction=OPS["ramp_fraction_per_day"] if ops else None,
+    ))
 
     # today's zone picture (model, from actual weather up to the date)
     dh = demand_history(kc_mode)
@@ -209,6 +244,14 @@ def decide(date_str: str = DEFAULT_DATE, horizon: int = 10, hedge: float = 1.1,
         "forecast": fc.assign(date=fc["date"].dt.strftime("%Y-%m-%d")).to_dict(orient="records"),
         "plan": result.get("plan", []),
         "zones": zones,
+        "operations": {
+            "enabled": ops, **OPS,
+            "min_flow_cumecs": {c: round(OPS["min_flow_fraction"] * caps[c], 1) for c in caps},
+            "ramp_cumecs_per_day": {c: round(OPS["ramp_fraction_per_day"] * caps[c], 1) for c in caps},
+            "prev_release_cumecs": {c: round(v, 1) for c, v in prev_release.items()},
+            "in_season": season[0],
+            "status": "assumed operating rules, not department rules",
+        },
         "assumptions": {**ASSUMPTIONS, "reservoir": PARAMS, "hedge_weight": hedge,
                         "forecast": "ET0: ARIMA(2,0,1) on anomalies, trained 2001-2019, backtested 2021-2025; rain: climatology; inflow: recession",
                         "storage_floor": "dead storage 684 MCM (below MDDL 82.30 m)",

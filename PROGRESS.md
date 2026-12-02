@@ -53,6 +53,13 @@ _Updated with every meaningful change. Newest entries at the top of the log._
 
 ## Log
 
+### 2026-12-03, operating rules ("feels like real operations")
+- Trigger: on 9 May 2025, right after a rain event (IMD 37 mm, IMERG 49 mm on 5–8 May), the plan showed 0 m³/s: the model closed the canals instantly.
+- Added three ASSUMED operating rules (labelled, not department rules; `OPS` in `models/reservoir.py`): (1) canals stay charged at 10 % of capacity (left 12, right 7 m³/s) during the irrigation season (15 Oct – 15 Jun); (2) gates change at most 20 % of capacity per day (left 24, right 14 m³/s); (3) water kept flowing beyond need is counted as waste (drains and tail ponds).
+- Implemented in the LP (`models/optimise.py`): soft minimum-flow constraint, up-ramp limit (hard), down-ramp limit (soft so the dead-storage floor still wins), waste variable. Yesterday's release comes from the season replay, or in the live replay from `approx_prev_release`: a 21-day controller that follows each canal's need but obeys the same ramp and minimum-flow rules, so releases taper after rain.
+- Result: 9 May 2025 left bank tapers 48 → 24 m³/s, then 12 on 10 May (minimum flow), then ramps back up from 12 May. API: `/api/decision?ops=false` shows the old behaviour; the response has an `operations` block. New binding chips: "ramping up", "tapering", "kept charged at minimum flow".
+- Season replay 2022–23 rerun with the rules: Irriguard released 2,206 MCM vs 3,976 (−44 %); met 91.8 % of crop demand vs 95.5 %; 91 % of released water used by crops vs 53 %; 2,376 MCM usable water left vs 986. Waste 192 MCM (vs 1,881). 13 tests pass.
+
 ### 2026-12-03, canal capacities and dead storage fixed (sourced figures)
 - Source: `docs/UKAI_CANAL_FACTS.md` (research thread; Gujarat NWRWS Dept Ukai page, IOSR-JMCE 2014, IJIRST 2015, SCET 2017).
 - **Canals:** three main canals grouped as two banks. Left bank 120.6 m³/s = Ukai Left Bank Main 35.0 + Kakrapar Left Bank Main 85.6; right bank 70.2 m³/s = Kakrapar Right Bank Main. Total 190.8. (A 2024 news report puts KRBMC ~99 and KLBMC ~109 m³/s; unofficial, not used.) Earlier estimate 144 right / 96 left was backwards and is gone. Shared constants: `backend/app/models/reservoir.py` and `frontend/src/lib/canals.ts`.

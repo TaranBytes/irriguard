@@ -53,6 +53,7 @@ def run(start: str, end: str, hedge: float = 1.1) -> dict:
     s0 = float(obs.loc[:days[0]].iloc[-1])
     floor = DEAD_STORAGE_MCM  # nothing below the dead level can be released
     state = {"irriguard": s0, "fixed": s0}
+    prev_rel = {"lbc": 0.0, "rbc": 0.0}  # canals start the season closed
     rows = []
     for d in days:
         dem = dh[dh["date"] == d].set_index("zone_id")["gross_mcm"].to_dict()
@@ -60,7 +61,7 @@ def run(start: str, end: str, hedge: float = 1.1) -> dict:
         for pol in ("irriguard", "fixed"):
             s = state[pol]
             if pol == "irriguard":
-                rec = svc.decide(str(d.date()), hedge=hedge, storage_pct=(s - DEAD_STORAGE_MCM) / LIVE_CAPACITY_MCM * 100)["recommendation"]["by_canal_cumecs"]
+                rec = svc.decide(str(d.date()), hedge=hedge, storage_pct=(s - DEAD_STORAGE_MCM) / LIVE_CAPACITY_MCM * 100, prev_release=prev_rel)["recommendation"]["by_canal_cumecs"]
             else:
                 rec = fixed_schedule(d)
             evap = evaporation_mcm(s, et0)
@@ -69,6 +70,8 @@ def run(start: str, end: str, hedge: float = 1.1) -> dict:
             if want > avail and want > 0:  # physically cannot release below the floor
                 k = avail / want
                 rec = {c: v * k for c, v in rec.items()}
+            if pol == "irriguard":
+                prev_rel = dict(rec)
             sup, excess = deliver(rec, dem)
             released = (rec["lbc"] + rec["rbc"]) * CUMECS_TO_MCM_DAY
             s_new = min(GROSS_CAPACITY_MCM, s + q[d] - evap - MIN_RELEASE_MCM - OTHER_RELEASE_MCM - released)

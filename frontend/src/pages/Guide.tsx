@@ -30,6 +30,7 @@ const FAQ = [
   { q: 'Is the data real?', a: 'Yes where possible: Ukai storage from India-WRIS, rain from IMD and NASA satellites, crop greenness from NASA MODIS. Anything modelled or assumed is labelled on screen.' },
   { q: 'Why does it ask me to pick a date?', a: 'Weather data ends in June 2026, so Irriguard “replays” past days and shows what it would have advised that morning. It never peeks at the future.' },
   { q: 'Why does it release less water than a fixed schedule?', a: 'A fixed schedule sends the same flow every day. Irriguard sends what the crops need after rain is counted, so less water is wasted and more stays in the lake for summer.' },
+  { q: 'Does it shut the canals the moment it rains?', a: 'No. Like real operators, it keeps canals running at a small minimum flow during the irrigation season and lets gates open or close only a little each day, so a storm makes the flow taper down gradually. These are assumed rules, not official ones.' },
   { q: 'What happens in the monsoon?', a: 'Rain usually covers crop needs, so the advice drops close to zero. Satellites see less through clouds, so the crop calendar fills those weeks.' },
   { q: 'How accurate is it?', a: 'The reservoir model follows real storage with a correlation of 0.93. The weather forecast is about 10 % better than “same as usual”. These are prototype numbers, checked on years the model never saw.' },
   { q: 'What are zones A to F?', a: 'Six example areas of the command area so the map can show differences. They are not official boundaries.' },

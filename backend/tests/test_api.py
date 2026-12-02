@@ -73,3 +73,19 @@ def test_fixed_baseline_respects_canal_capacity():
     from backend.app.models.baseline import FIXED_SCHEDULE
     from backend.app.models.reservoir import CANAL_CAP_CUMECS
     assert all(FIXED_SCHEDULE[c] <= CANAL_CAP_CUMECS[c] for c in FIXED_SCHEDULE)
+
+
+def test_canals_stay_charged_in_season_and_gates_change_gradually():
+    r = client.get("/api/decision?date=2025-05-10").json()["data"]
+    ops = r["operations"]
+    assert ops["in_season"] is True
+    rel = r["recommendation"]["by_canal_cumecs"]
+    for c in ("lbc", "rbc"):
+        assert rel[c] >= ops["min_flow_cumecs"][c] - 0.2
+        assert abs(rel[c] - ops["prev_release_cumecs"][c]) <= ops["ramp_cumecs_per_day"][c] + 0.2
+
+
+def test_operating_rules_can_be_switched_off():
+    on = client.get("/api/decision?date=2025-05-10&ops=true").json()["data"]["recommendation"]["release_cumecs"]
+    off = client.get("/api/decision?date=2025-05-10&ops=false").json()["data"]["recommendation"]["release_cumecs"]
+    assert on > off

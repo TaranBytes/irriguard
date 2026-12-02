@@ -71,6 +71,7 @@ export function Release() {
             <ul className="mt-2 space-y-1.5 text-sm">
               <li>Forecast ET from the trained ARIMA model, crop factor from NDVI.</li>
               <li>Storage {dec?.data.reservoir.storage_pct.toFixed(0)}% ({dec?.data.reservoir.provenance}), reserve target {Math.round(dec?.data.reservoir.reserve_target_mcm ?? 0).toLocaleString('en-IN')} MCM.</li>
+              {dec?.data.operations?.enabled && <li>Operating rules (assumed): {dec.data.operations.in_season ? `canals stay charged at ${Math.round(dec.data.operations.min_flow_cumecs.lbc)} / ${Math.round(dec.data.operations.min_flow_cumecs.rbc)} m³/s or more; ` : ''}gates move at most {Math.round(dec.data.operations.ramp_cumecs_per_day.lbc)} / {Math.round(dec.data.operations.ramp_cumecs_per_day.rbc)} m³/s a day (left / right).</li>}
             </ul>
             <AnimatePresence initial={false}>
               {(dec?.data.recommendation.binding ?? []).map((b) => (

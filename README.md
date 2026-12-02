@@ -69,7 +69,7 @@ The app runs in replay mode: pick any date from 2001 to 29 Jun 2026 and see what
 
 ## Evaluation
 
-`backend/.venv/bin/python -m backend.app.evaluation.season 2022-10-15 2023-06-15` replays a full irrigation season from verified storage. Result (2022–23): Irriguard released 47 % less water than the full-design-allocation schedule, met 90.5 % of crop demand (vs 95.5 %), put 95 % of released water to crop use (vs 53 %) and finished with 2,441 MCM of usable water (vs 986). The fixed schedule runs each canal near its design capacity all season; it is a synthetic baseline, not department data.
+`backend/.venv/bin/python -m backend.app.evaluation.season 2022-10-15 2023-06-15` replays a full irrigation season from verified storage. Result (2022–23): Irriguard released 44 % less water than the full-design-allocation schedule, met 91.8 % of crop demand (vs 95.5 %), put 91 % of released water to crop use (vs 53 %) and finished with 2,376 MCM of usable water (vs 986). Irriguard obeys assumed operating rules: canals stay charged at 10 % of capacity in season and gates change at most 20 % of capacity per day. The fixed schedule runs each canal near its design capacity all season; it is a synthetic baseline, not department data.
 
 ## Data in use
 

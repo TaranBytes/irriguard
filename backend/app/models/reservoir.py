@@ -43,6 +43,9 @@ OTHER_RELEASE_MCM = 10.0  # hydropower and other non-irrigation releases (calibr
 # A 2024 news report (not an official document) puts KRBMC at ~99 and KLBMC at ~109 m3/s.
 CANAL_CAP_CUMECS = {"lbc": 120.6, "rbc": 70.2}
 CANAL_SOURCE = "Gujarat NWRWS Dept + IOSR-JMCE 2014 / IJIRST 2015 design capacities"
+# ASSUMED operating rules (not department rules): canals stay charged in season and gates change
+# gradually, so a rain event does not slam them shut. Both are fractions of each canal's capacity.
+OPS = {"min_flow_fraction": 0.10, "ramp_fraction_per_day": 0.20}
 # Annual allocation (SCET report): Kakrapar LBC+RBC 2.62 Maft = 3,232 MCM; Ukai LBMC 0.59 Maft = 728 MCM.
 ANNUAL_ALLOCATION_MCM = 3232 + 728
 CUMECS_TO_MCM_DAY = 0.0864
@@ -52,6 +55,7 @@ PARAMS = {
     "gross_capacity_mcm": GROSS_CAPACITY_MCM, "dead_storage_mcm": DEAD_STORAGE_MCM, "live_capacity_mcm": LIVE_CAPACITY_MCM, "frl_m": FRL_M, "mddl_m": MDDL_M,
     "canal_capacity_cumecs": CANAL_CAP_CUMECS, "min_release_mcm_day": MIN_RELEASE_MCM,
     "other_release_mcm_day": 10.0,
+    "operations": {**OPS, "status": "assumed operating rules, not department rules"},
     "annual_allocation_mcm": 3960,
     "status": "capacity and FRL verified (India-WRIS); MDDL 82.30 m from SANDRP 2006 report; runoff parameters calibrated on 2009-2023 storage; canal capacities estimated from annual allocation and command areas",
 }

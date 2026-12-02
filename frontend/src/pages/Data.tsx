@@ -93,7 +93,7 @@ export function Data() {
           <li><b className="text-fg">1 · Reference ET.</b> FAO-56 Penman–Monteith from NASA POWER weather, dew point bias-corrected against the Surat station.</li>
           <li><b className="text-fg">2 · Crop need.</b> Kc = 1.457·NDVI − 0.1725 per zone, a 120 mm root-zone bucket for rain, 45 % canal-to-field efficiency.</li>
           <li><b className="text-fg">3 · Forecast.</b> Trained ARIMA for ET over 10 days, rain climatology, inflow recession from the calibrated rain-runoff model.</li>
-          <li><b className="text-fg">4 · Decide.</b> A linear programme (PuLP/CBC) shares water across zones and days within canal capacity, the storage floor and a dry-season reserve. Only day 1 is advised.</li>
+          <li><b className="text-fg">4 · Decide.</b> A linear programme (PuLP/CBC) shares water across zones and days within canal capacity, the dead-storage floor and a dry-season reserve. Assumed operating rules keep canals charged in season and let gates change only gradually. Only day 1 is advised.</li>
         </ol>
       </ChartCard>
     </Page>

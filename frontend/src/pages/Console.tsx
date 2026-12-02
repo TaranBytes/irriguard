@@ -43,7 +43,7 @@ export function Console() {
   const sel = selected ? zoneMap[selected] : undefined
   const focus = hovered ?? selected
 
-  const headline = !rec ? '' : met >= 0.999 ? (rec.demand_mcm < 0.05 ? 'Rain and wet soil cover the crops today. The canals can stay closed.' : `All six zones get what they need, with the canals at ${Math.round(used * 100)}% of capacity.`) : `${Math.round(met * 100)}% of crop demand met. ${shortZones.length} zone${shortZones.length === 1 ? '' : 's'} short.`
+  const headline = !rec ? '' : met >= 0.999 ? (rec.demand_mcm < 0.05 ? (rec.release_cumecs > 1 ? 'Rain and wet soil cover the crops. The canals taper to minimum flow, as real gates would.' : 'Rain and wet soil cover the crops today. The canals can stay closed.') : `All six zones get what they need, with the canals at ${Math.round(used * 100)}% of capacity.`) : `${Math.round(met * 100)}% of crop demand met. ${shortZones.length} zone${shortZones.length === 1 ? '' : 's'} short.`
 
   return (
     <CursorLight className="mx-auto max-w-[1400px] px-4 pb-16 pt-24 md:px-6">

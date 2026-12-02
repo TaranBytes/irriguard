@@ -32,10 +32,11 @@ def decision(
     demand_scale: float = Query(1.0, ge=0.1, le=3),
     inflow_scale: float = Query(1.0, ge=0, le=5),
     kc_mode: str = Query("ndvi", pattern="^(ndvi|calendar)$"),
+    ops: bool = True,
 ):
     """Optimised release recommendation for one morning (replay mode). Advisory only."""
     try:
-        out = svc.decide(date, horizon, hedge, storage_pct, canal_scale, demand_scale, inflow_scale, kc_mode)
+        out = svc.decide(date, horizon, hedge, storage_pct, canal_scale, demand_scale, inflow_scale, kc_mode, ops)
     except ValueError as e:
         raise HTTPException(404, str(e))
     return envelope(out, "model", "Irriguard demand model + PuLP optimiser; reservoir simulated")
