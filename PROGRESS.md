@@ -53,6 +53,10 @@ _Updated with every meaningful change. Newest entries at the top of the log._
 
 ## Log
 
+### 2026-12-04, pushed to GitHub
+- Public repository: https://github.com/TaranBytes/irriguard.
+- Before the first push, raw IMD `.grd` downloads (about 200 MB, committed and later removed) were stripped from history. Current files unchanged; commit IDs differ from the earlier local ones.
+
 ### 2026-12-03, Today mode (real recent weather + 10-day forecast)
 - New `backend/app/pipeline/openmeteo.py` downloads Open-Meteo archive (ERA5, ~5 days behind) and forecast (past days + 16 forecast days) for the command point and 3 catchment points; writes `data/processed/live_weather.csv`, `live_meta.json`, `openmeteo_calibration.json`; raw JSON in `data/raw/openmeteo/`.
 - Calibration vs our own series 2020-2025: ET0 monthly ratios applied (daily r 0.919, MAE 0.48 mm); IMERG scaled to IMD level (command x1.154, catchment x0.875). Forecast skill 2023-2025: rain MAE 3.65 mm vs 5.06 climatology (r 0.70); ET0 MAE 0.49 vs 0.76 mm.

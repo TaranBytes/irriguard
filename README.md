@@ -2,6 +2,8 @@
 
 Daily release **decision-support** prototype for Ukai Reservoir (Tapi basin, Gujarat). It recommends canal releases from reservoir state, crop water demand and rainfall. **It never controls the dam.** BTech major project (research prototype).
 
+Repository: https://github.com/TaranBytes/irriguard
+
 Every value in the system carries a provenance label: `verified` (public measured or reanalysis data, or derived from it), `literature` (published coefficients), `model` (output of a model run here) or `simulated` (demo values, used only where real data is not available yet). No ML claim is made where no model runs.
 
 ## Layout
