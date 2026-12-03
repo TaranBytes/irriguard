@@ -25,6 +25,7 @@ export interface WeatherDay {
   solar_mj: number | null
   command_rain_mm: number | null
   catchment_rain_mm: number | null
+  rain_source: 'IMD' | 'IMERG' | null
 }
 
 export interface ClimMonth {

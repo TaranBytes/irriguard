@@ -9,7 +9,7 @@ from ..data_store import command_area_daily
 from ..envelope import envelope
 
 router = APIRouter(prefix="/api/weather", tags=["weather"])
-SOURCE = "NASA POWER (MERRA-2, CERES) + GPM IMERG; ET0 by FAO-56 Penman-Monteith"
+SOURCE = "NASA POWER (MERRA-2, CERES) + IMD gridded rain (GPM IMERG after 2025); ET0 by FAO-56 Penman-Monteith"
 
 
 def _records(df):

@@ -18,7 +18,7 @@ const QUICK_BASE = [
   { label: 'Rabi sowing', d: '2022-11-20', note: 'wheat season starts' },
 ]
 
-/** Replay date control: step arrows plus a calendar popover. Dots mark days with a real India-WRIS storage reading. */
+/** Replay date control: step arrows plus a calendar popover. Dots mark days with a real storage reading (India-WRIS or CWC). */
 export function ReplayPicker() {
   const { date, setDate } = useReplay()
   const [open, setOpen] = useState(false)
@@ -104,7 +104,7 @@ export function ReplayPicker() {
                     )
                   })}
                 </motion.div>
-                <div className="mt-3 flex items-center gap-2 text-[11px] text-mut"><span className="size-1.5 rounded-full bg-crop" />Real Ukai storage reading that day (India-WRIS)</div>
+                <div className="mt-3 flex items-center gap-2 text-[11px] text-mut"><span className="size-1.5 rounded-full bg-crop" />Real Ukai storage reading that day (India-WRIS or CWC)</div>
               </div>
               <div className="border-t border-line bg-surface/60 p-4 sm:border-l sm:border-t-0">
                 <div className="eyebrow">Jump to</div>

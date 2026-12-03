@@ -1,8 +1,8 @@
 """Builds the daily decision for a chosen date: state, forecast, optimised release.
 
-Weather data ends 29 Jun 2026 (NASA POWER radiation), so the app runs in
-REPLAY mode: the operator picks a past date and sees what Irriguard would
-have recommended that morning, using only information available up to it.
+NASA POWER weather ends 29 Jun 2026; later days come from the Open-Meteo cache
+(services/live.py). The app runs in REPLAY mode: the operator picks a date and
+sees what Irriguard would have recommended that morning.
 """
 from __future__ import annotations
 

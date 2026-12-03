@@ -1,6 +1,8 @@
 # Ukai–Kakrapar canals and storage: verified facts (checked 2026-12-03)
 
-Checked after Sahib found AI-search summaries that disagreed with the model. Each figure below names its source. "Model" is what `~/Desktop/irriguard major/backend` uses today.
+Checked after Sahib found AI-search summaries that disagreed with the model. Each figure below names its source.
+
+**Status:** fixes 1, 2 and 4 under "Recommended model fixes" are now in the backend (fix 4 without the sensitivity run mentioned in fix 2); fix 3 was applied only as the zone-to-canal split. The "Model" notes below describe the code **before** those changes. "Model" is what `~/Desktop/irriguard major/backend` uses today.
 
 ## The canal system (three main canals, not two)
 | Canal | Starts at | Design capacity | Gross command | Culturable command (CCA) | Source |

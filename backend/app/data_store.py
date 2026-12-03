@@ -54,7 +54,7 @@ def manifest() -> dict:
 
 @lru_cache
 def reservoir_observed() -> pd.DataFrame:
-    """Verified Ukai daily level/storage from India-WRIS (empty if not loaded)."""
+    """Verified Ukai daily level/storage from India-WRIS and weekly CWC bulletins (empty if not loaded)."""
     with connect() as conn, conn.cursor() as cur:
         cur.execute("SELECT date, level_m, live_storage_mcm, source FROM reservoir_daily WHERE provenance = 'verified' ORDER BY date")
         df = pd.DataFrame(cur.fetchall(), columns=["date", "level_m", "live_storage_mcm", "source"])

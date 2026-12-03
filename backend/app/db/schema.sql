@@ -39,7 +39,7 @@ CREATE TABLE IF NOT EXISTS zones (
 );
 CREATE INDEX IF NOT EXISTS zones_geom_idx ON zones USING gist (geom);
 
--- Ukai reservoir daily series (India-WRIS). Empty until the download arrives.
+-- Ukai reservoir readings: India-WRIS daily and CWC weekly (db/load_wris.py, db/load_cwc.py).
 CREATE TABLE IF NOT EXISTS reservoir_daily (
   date            date PRIMARY KEY,
   level_m         real,

@@ -213,7 +213,7 @@ export function Story() {
       <CursorLight className="mx-auto max-w-[1300px] px-6 py-16">
         <RevealGroup className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {[
-            { label: 'Days of weather analysed', v: 9754, d: 0, unit: '', p: 'verified' as const, foot: 'NASA POWER + GPM IMERG, 2000–2026' },
+            { label: 'Days of weather analysed', v: 9754, d: 0, unit: '', p: 'verified' as const, foot: 'NASA POWER + IMD / GPM IMERG rain, 2000–2026' },
             { label: 'Reference ET per year', v: meanEt || 1897, d: 0, unit: 'mm', p: 'verified' as const, foot: 'FAO-56 Penman–Monteith' },
             { label: 'Crop water demand per year', v: 2.8, d: 1, unit: 'BCM', p: 'model' as const, foot: '6 zones, 3 main canals' },
             { label: 'Release advised, 13 May 2023', v: dec?.data.recommendation.release_cumecs ?? 0, d: 0, unit: 'm³/s', p: 'model' as const, foot: `${Math.round((dec?.data.recommendation.demand_met ?? 0) * 100)}% of demand met` },
@@ -246,7 +246,7 @@ export function Story() {
         </RevealGroup>
         <RevealGroup className="mt-14 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
           {[
-            { t: 'Sense', d: 'Satellite rainfall and MODIS crop greenness (NDVI) for every zone, reanalysis weather, and Ukai storage from India-WRIS.' },
+            { t: 'Sense', d: 'Gauge and satellite rainfall, MODIS crop greenness (NDVI) for every zone, reanalysis weather, and Ukai storage from India-WRIS and CWC.' },
             { t: 'Estimate', d: 'Crop water need per zone: a crop factor read from NDVI × reference ET, minus the rain the soil holds.' },
             { t: 'Optimise', d: 'A linear programme plans 10 days of canal releases within storage, canal capacity and a dry-season reserve.' },
             { t: 'Advise', d: 'Day one goes to the operator with the reasons behind it. Tomorrow it is solved again with new data.' },
@@ -271,7 +271,7 @@ export function Story() {
             ['verified', 'Measured by satellites or ground stations, or computed directly from them.'],
             ['model', 'Worked out by Irriguard’s demand model or optimiser.'],
             ['literature', 'Published coefficients, such as FAO-56 crop factors.'],
-            ['simulated', 'A stand-in only where no real series exists yet, such as storage after Dec 2023.'],
+            ['simulated', 'A stand-in only where no real series exists yet, such as storage after May 2025.'],
           ] as const).map(([p, d]) => (
             <RevealItem key={p}>
               <Tilt className="honest-card h-full rounded-[28px] p-6">

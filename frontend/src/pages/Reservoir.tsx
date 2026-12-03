@@ -101,7 +101,7 @@ export function Reservoir() {
               </LineChart>
             </ResponsiveContainer>
           </div>
-          <div className="mt-3 flex gap-5 text-xs text-mut"><span className="flex items-center gap-1.5"><span className="h-0.5 w-4 bg-water" />Observed (India-WRIS)</span><span className="flex items-center gap-1.5"><span className="h-0.5 w-4 border-t-2 border-dashed border-sun" />Model</span></div>
+          <div className="mt-3 flex gap-5 text-xs text-mut"><span className="flex items-center gap-1.5"><span className="h-0.5 w-4 bg-water" />Observed (India-WRIS, CWC)</span><span className="flex items-center gap-1.5"><span className="h-0.5 w-4 border-t-2 border-dashed border-sun" />Model</span></div>
         </ChartCard>
 
         <ChartCard title="Level vs storage" p="verified" loading={!scatter.length} note="Each dot is a real day. The line is the cubic Irriguard fitted to turn storage into level (error 0.15 m).">

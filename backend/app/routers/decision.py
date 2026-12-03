@@ -51,7 +51,7 @@ def decision(
         out = svc.decide(date, horizon, hedge, storage_pct, canal_scale, demand_scale, inflow_scale, kc_mode, ops)
     except ValueError as e:
         raise HTTPException(404, str(e))
-    return envelope(out, "model", "Irriguard demand model + PuLP optimiser; reservoir simulated")
+    return envelope(out, "model", "Irriguard demand model + PuLP optimiser; reservoir state labelled in data.reservoir.provenance")
 
 
 @router.get("/demand/series")
@@ -138,4 +138,4 @@ def reservoir_observed_series(start: str = "2009-01-01", end: str = "2026-12-31"
 def reservoir_series(start: str = "2025-01-01", end: str = "2026-06-29"):
     r = svc.reservoir_history()
     r = r[(r["date"] >= start) & (r["date"] <= end)]
-    return envelope(_rec(r), "simulated", "Rain-runoff + mass balance stand-in until India-WRIS data")
+    return envelope(_rec(r), "simulated", "Rain-runoff + mass balance simulation; restarts from the last verified reading")

@@ -1,4 +1,4 @@
-"""SIMULATED Ukai reservoir series (stand-in until India-WRIS data is loaded).
+"""SIMULATED Ukai reservoir series, used where no verified reading exists, and for inflow.
 
 Inflow comes from REAL catchment rainfall (IMD gridded, IMERG after 2025) through a simple
 rain-runoff model; storage follows a daily mass balance with irrigation
@@ -57,7 +57,7 @@ PARAMS = {
     "other_release_mcm_day": 10.0,
     "operations": {**OPS, "status": "assumed operating rules, not department rules"},
     "annual_allocation_mcm": 3960,
-    "status": "capacity and FRL verified (India-WRIS); MDDL 82.30 m from SANDRP 2006 report; runoff parameters calibrated on 2009-2023 storage; canal capacities estimated from annual allocation and command areas",
+    "status": "capacity and FRL verified (India-WRIS); MDDL 82.30 m from SANDRP 2006 report; runoff parameters calibrated on 2009-2023 storage; canal capacities are sourced design figures (docs/UKAI_CANAL_FACTS.md)",
 }
 
 

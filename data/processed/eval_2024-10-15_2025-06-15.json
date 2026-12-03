@@ -2,7 +2,7 @@
   "start": "2024-10-15",
   "end": "2025-06-15",
   "start_storage_mcm": 7299.0,
-  "start_storage_source": "India-WRIS (verified)",
+  "start_storage_source": "CWC weekly bulletin (verified)",
   "kc": "satellite NDVI",
   "baseline": "synthetic full-design-allocation schedule (canals near design capacity all season)",
   "canal_capacity_cumecs": {

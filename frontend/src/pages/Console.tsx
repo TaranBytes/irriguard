@@ -34,6 +34,8 @@ export function Console() {
   const days = wx?.data ?? []
   const today = days[days.length - 1]
   const rain30 = days.slice(-30).reduce((s, x) => s + (x.command_rain_mm ?? 0), 0)
+  const rainSources = new Set(days.slice(-30).map((x) => x.rain_source))
+  const rainFoot = [rainSources.has('IMD') && 'IMD gauge grid', rainSources.has('IMERG') && 'GPM IMERG satellite'].filter(Boolean).join(' + ')
   const zoneMap = useMemo(() => Object.fromEntries((d?.zones ?? []).map((z) => [z.zone_id, z])) as Record<string, ZoneDecision>, [d])
   const rec = d?.recommendation
   const res = d?.reservoir
@@ -181,7 +183,7 @@ export function Console() {
           sel
             ? { icon: <Sun className="size-5 text-sun" />, label: `Crop ET · Zone ${selected}`, v: sel.etc_mm, d: 1, unit: 'mm', p: 'model' as const, foot: `Kc ${sel.kc.toFixed(2)} (${sel.kc_source === 'ndvi' ? 'satellite NDVI' : 'crop calendar'}) × reference ET` }
             : { icon: <Sun className="size-5 text-sun" />, label: 'Reference ET today', v: today?.et0_mm ?? 0, d: 1, unit: 'mm', p: 'verified' as const, foot: 'FAO-56 · NASA POWER' },
-          { icon: <CloudRain className="size-5 text-water" />, label: 'Rain, last 30 days', v: rain30, d: 0, unit: 'mm', p: 'verified' as const, foot: 'GPM IMERG' },
+          { icon: <CloudRain className="size-5 text-water" />, label: 'Rain, last 30 days', v: rain30, d: 0, unit: 'mm', p: 'verified' as const, foot: rainFoot },
           sel
             ? { icon: <Droplets className="size-5 text-crop" />, label: `Demand · Zone ${selected}`, v: sel.demand_mcm, d: 2, unit: 'MCM', p: 'model' as const, foot: `${sel.allocated_mcm.toFixed(2)} MCM allocated` }
             : { icon: <Droplets className="size-5 text-crop" />, label: 'Crop demand', v: rec?.demand_mcm, d: 1, unit: 'MCM', p: 'model' as const, foot: kcMode === 'ndvi' ? 'satellite Kc × ET, at canal head' : 'calendar Kc × ET, at canal head' },

@@ -27,7 +27,7 @@ const UNITS = [
 
 const FAQ = [
   { q: 'Does Irriguard open or close the dam?', a: 'No. It only suggests how much water to release. People at the dam decide and operate the gates.' },
-  { q: 'Is the data real?', a: 'Yes where possible: Ukai storage from India-WRIS, rain from IMD and NASA satellites, crop greenness from NASA MODIS. Anything modelled or assumed is labelled on screen.' },
+  { q: 'Is the data real?', a: 'Yes where possible: Ukai storage from India-WRIS and CWC, rain from IMD and NASA satellites, crop greenness from NASA MODIS. Anything modelled or assumed is labelled on screen.' },
   { q: 'Why does it ask me to pick a date?', a: 'Weather data ends in June 2026, so Irriguard “replays” past days and shows what it would have advised that morning. It never peeks at the future.' },
   { q: 'Why does it release less water than a fixed schedule?', a: 'A fixed schedule sends the same flow every day. Irriguard sends what the crops need after rain is counted, so less water is wasted and more stays in the lake for summer.' },
   { q: 'What is Today mode and how does it predict?', a: 'Choose Today in the calendar. Irriguard then uses real weather up to today and a 10-day forecast of rain and heat. If rain is coming it eases off before it falls, and if a hot, dry spell is coming it ramps up early, because canal water takes days to arrive. Only day one is advised and tomorrow it plans again with a fresh forecast.' },

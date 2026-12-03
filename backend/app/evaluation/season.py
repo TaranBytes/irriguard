@@ -51,6 +51,8 @@ def run(start: str, end: str, hedge: float = 1.1) -> dict:
     dh = svc.demand_history("ndvi")
     obs = reservoir_observed().dropna(subset=["live_storage_mcm"]).set_index("date")["live_storage_mcm"]
     s0 = float(obs.loc[:days[0]].iloc[-1])
+    readings = reservoir_observed().dropna(subset=["live_storage_mcm"]).set_index("date")
+    s0_source = "CWC weekly bulletin" if str(readings.loc[:days[0], "source"].iloc[-1]).startswith("CWC") else "India-WRIS"
     floor = DEAD_STORAGE_MCM  # nothing below the dead level can be released
     state = {"irriguard": s0, "fixed": s0}
     prev_rel = {"lbc": 0.0, "rbc": 0.0}  # canals start the season closed
@@ -100,7 +102,7 @@ def run(start: str, end: str, hedge: float = 1.1) -> dict:
             "min_live_mcm": round(float(g["storage_mcm"].min()) - DEAD_STORAGE_MCM, 1),
             "days_any_zone_below_70pct": int((g["min_zone_met"] < 0.7).sum()),
         }
-    out = {"start": start, "end": end, "start_storage_mcm": s0, "start_storage_source": "India-WRIS (verified)",
+    out = {"start": start, "end": end, "start_storage_mcm": s0, "start_storage_source": f"{s0_source} (verified)",
            "kc": "satellite NDVI", "baseline": "synthetic full-design-allocation schedule (canals near design capacity all season)", "canal_capacity_cumecs": {"lbc": 120.6, "rbc": 70.2}, "summary": summ}
     proc = ROOT / "data" / "processed"
     df.to_csv(proc / f"eval_{start}_{end}.csv", index=False)

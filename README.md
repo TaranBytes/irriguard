@@ -59,7 +59,7 @@ brew services start postgresql@18
 backend/.venv/bin/python -m backend.app.db.load      # creates tables, loads data/processed + zones
 ```
 
-Tables: `weather_daily`, `et0_point_daily`, `zones` (PostGIS polygons), `reservoir_daily` (empty until the India-WRIS download).
+Tables: `weather_daily`, `et0_point_daily`, `zones` (PostGIS polygons), `reservoir_daily` (India-WRIS daily and CWC weekly readings), `ndvi_zone_daily`.
 
 ## How a recommendation is made
 
@@ -68,7 +68,7 @@ Tables: `weather_daily`, `et0_point_daily`, `zones` (PostGIS polygons), `reservo
 3. **Optimise (PuLP linear programme):** choose daily releases for both canals over 10 days to minimise unmet demand, keep shortfalls fair across zones, and hold a carry-over reserve for the rest of the dry season, within canal capacity and above the storage floor. Only day 1 is recommended; it is re-solved every day.
 4. **Reservoir:** starts from the verified storage on that date when one exists (India-WRIS daily 2009–2023, CWC weekly to May 2025; a reading up to 10 days old is anchored with the modelled change since). Otherwise, and for inflow, a rain-runoff model on IMD catchment rainfall, calibrated against the observed storage (r = 0.93), stands in and is labelled simulated.
 
-The app runs in replay mode: pick any date from 2001 to 29 Jun 2026 and see what Irriguard would have recommended that morning. The default demo date is 13 May 2023 (verified storage, peak demand, left bank at its limit).
+The app runs in replay mode: pick any date from 2001 up to the last Open-Meteo refresh and see what Irriguard would have recommended that morning. The default demo date is 13 May 2023 (verified storage, peak demand, left bank at its limit).
 
 ## Evaluation
 
@@ -84,7 +84,7 @@ The app runs in replay mode: pick any date from 2001 to 29 Jun 2026 and see what
 | Crop greenness (NDVI) per zone → crop factor | NASA MODIS MOD13Q1.061 via AppEEARS | 2014-12 → 2026-11, 16-day | verified |
 | Ukai level and storage | India-WRIS (Gujarat agency) daily, then CWC weekly bulletin | 2009-01-02 → 2023-12-12 daily, 2023-12-21 → 2025-05-08 weekly | verified |
 | Ukai FRL 105.156 m; 7,414 MCM gross, 684 MCM dead, 6,730 MCM usable | India-WRIS; Gujarat NWRWS Dept | – | verified |
-| Ukai inflow | calibrated rain-runoff model on IMERG catchment rain | 2000 → 2026 | model |
+| Ukai inflow | calibrated rain-runoff model on IMD catchment rain (IMERG and Open-Meteo after 2025) | 2000 → 2026 | model |
 | MDDL 82.30 m (dead-storage level) | SANDRP Ukai flood report (2006); Gujarat NWRWS | – | literature |
 | Canal design capacities: left bank 120.6 (Ukai 35 + Kakrapar 85.6), right bank 70.2 m³/s | Gujarat NWRWS Dept, IOSR-JMCE 2014, IJIRST 2015 (`docs/UKAI_CANAL_FACTS.md`) | – | literature |
 | Canal releases | none published; fixed-schedule baseline is synthetic, total outflow inferred by mass balance | – | synthetic / inferred |

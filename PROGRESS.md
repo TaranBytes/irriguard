@@ -42,16 +42,21 @@ _Updated with every meaningful change. Newest entries at the top of the log._
 - ET0 from MERRA-2 is high in the dry season (April mean 8.1 mm/d after the dew-point fix; published values for Surat are nearer 6–7). Next: check against IMD or published Surat ET0 and calibrate wind/radiation if needed.
 - Crop shares per zone and planting dates are assumptions; Kc values are FAO-56 literature values.
 - Canal capacities are design figures (left 120.6, right 70.2 m³/s); real current capacity may be higher after modernisation (2024 news: right ~99, left ~109). No official release schedule exists, so the fixed baseline is synthetic. India-WRIS has no inflow/outflow for Ukai, so inflow comes from the calibrated rain-runoff model.
-- Verified storage ends 12 Dec 2023; later dates use the calibrated model.
-- Weather ends 29 Jun 2026, so the app runs in replay mode (pick a past date) instead of "today".
+- Verified storage ends 8 May 2025 (India-WRIS daily to 12 Dec 2023, then CWC weekly); later dates are simulated from the last reading.
+- NASA POWER weather ends 29 Jun 2026; later days and Today mode use Open-Meteo, which must be refreshed. Satellite NDVI ends Nov 2026, so current dates use the crop calendar.
 
 ## Waiting on Sahib
 
 - Feedback on the refresh (`media/refresh-v6.webm`).
-- Accounts for India-WRIS and NASA Earthdata, signed in inside the Claude app browser so Claude can run the downloads.
-- Disk space: the Mac had ~4 GB free after installs.
+- Demo guide.
+- Disk space: the Mac is about 97 % full.
 
 ## Log
+
+### 2026-12-04, source labels and outdated text corrected
+- Console rain card names the actual rain source (IMD, IMERG or both) instead of always IMERG.
+- Storage labels mention CWC as well as India-WRIS; the 2024–25 evaluation now records CWC as its starting reading (numbers unchanged).
+- Refreshed stale text in the README, data READMEs, manual steps, canal facts note, code comments and API source strings.
 
 ### 2026-12-04, pushed to GitHub
 - Public repository: https://github.com/TaranBytes/irriguard.

@@ -1,5 +1,7 @@
 # Irriguard data: what you need to download by hand
 
+**Status, December 2026:** steps 1 (India-WRIS storage), 2 (IMD rain) and 3 (AppEEARS NDVI) are done. Step 4 has not been done. For step 5, the figures in use are sourced in `../docs/UKAI_CANAL_FACTS.md`; the YAML template is still empty. The text below is the original instructions.
+
 _Written 2026-10-04. The Claude cloud session cannot reach indiawris.gov.in, imdpune.gov.in, cwc.gov.in, AppEEARS or Earth Engine (the network policy returns 403 for them). Everything below is for you to run on your own laptop. Website menu names can change; if a step does not match what you see, note what you did instead in the source README._
 
 Upload each file into the project (drag it into the thread is fine) and say which step it is from. Claude will move it into `data/raw/<source>/`, record its provenance, run the quality check, and wire it into the pipeline.
