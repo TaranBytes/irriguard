@@ -97,4 +97,4 @@ The app runs in replay mode: pick any date from 2001 up to the last Open-Meteo r
 
 ## Today mode
 Real recent weather and a 10-day forecast (Open-Meteo, calibrated to our ET0 and IMD rain) drive the plan when the replay date is today.
-Refresh with `backend/.venv/bin/python -m backend.app.pipeline.openmeteo` or the Refresh button on the Console. Works offline from cached files.
+The Console's weather cards and chart use the same cached Open-Meteo days and are badged Model. Refresh with `backend/.venv/bin/python -m backend.app.pipeline.openmeteo` or the Refresh button on the Console. Works offline from cached files.

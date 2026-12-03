@@ -12,8 +12,21 @@ def test_health():
 
 def test_weather_daily_envelope():
     r = client.get("/api/weather/daily?last_days=5").json()
-    assert r["provenance"] == "verified"
     assert len(r["data"]) == 5
+    old = client.get("/api/weather/daily?start=2023-05-01&end=2023-05-05").json()
+    assert old["provenance"] == "verified"
+    assert {d["et0_source"] for d in old["data"]} == {"NASA POWER"}
+
+
+def test_weather_daily_reaches_today_without_forecast_days():
+    today = client.get("/api/meta/dates").json()["data"]["today"]
+    r = client.get("/api/weather/daily?start=2026-06-01").json()
+    last = r["data"][-1]
+    assert last["date"] == today  # nothing later than today
+    assert last["et0_mm"] is not None and last["et0_source"] == "Open-Meteo"
+    dates = [d["date"] for d in r["data"]]
+    assert dates == sorted(set(dates))
+    assert r["provenance"] == "model"
 
 
 def test_et0_fao56_example_17():

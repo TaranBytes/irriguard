@@ -35,7 +35,11 @@ export function Console() {
   const today = days[days.length - 1]
   const rain30 = days.slice(-30).reduce((s, x) => s + (x.command_rain_mm ?? 0), 0)
   const rainSources = new Set(days.slice(-30).map((x) => x.rain_source))
-  const rainFoot = [rainSources.has('IMD') && 'IMD gauge grid', rainSources.has('IMERG') && 'GPM IMERG satellite'].filter(Boolean).join(' + ')
+  const hasImerg = rainSources.has('IMERG') || rainSources.has('IMERG (IMD-scaled)')
+  const rainFoot = [rainSources.has('IMD') && 'IMD gauge grid', hasImerg && 'GPM IMERG satellite', rainSources.has('Open-Meteo archive') && 'Open-Meteo'].filter(Boolean).join(' + ')
+  const rainProv = rainSources.has('Open-Meteo archive') ? ('model' as const) : ('verified' as const)
+  const etLive = today?.et0_source === 'Open-Meteo'
+  const chartHasLive = days.some((x) => x.et0_source === 'Open-Meteo')
   const zoneMap = useMemo(() => Object.fromEntries((d?.zones ?? []).map((z) => [z.zone_id, z])) as Record<string, ZoneDecision>, [d])
   const rec = d?.recommendation
   const res = d?.reservoir
@@ -182,8 +186,8 @@ export function Console() {
         {[
           sel
             ? { icon: <Sun className="size-5 text-sun" />, label: `Crop ET · Zone ${selected}`, v: sel.etc_mm, d: 1, unit: 'mm', p: 'model' as const, foot: `Kc ${sel.kc.toFixed(2)} (${sel.kc_source === 'ndvi' ? 'satellite NDVI' : 'crop calendar'}) × reference ET` }
-            : { icon: <Sun className="size-5 text-sun" />, label: 'Reference ET today', v: today?.et0_mm ?? 0, d: 1, unit: 'mm', p: 'verified' as const, foot: 'FAO-56 · NASA POWER' },
-          { icon: <CloudRain className="size-5 text-water" />, label: 'Rain, last 30 days', v: rain30, d: 0, unit: 'mm', p: 'verified' as const, foot: rainFoot },
+            : { icon: <Sun className="size-5 text-sun" />, label: 'Reference ET today', v: today?.et0_mm ?? undefined, d: 1, unit: 'mm', p: etLive ? ('model' as const) : ('verified' as const), foot: etLive ? 'Open-Meteo, calibrated to our ET0' : 'FAO-56 · NASA POWER' },
+          { icon: <CloudRain className="size-5 text-water" />, label: 'Rain, last 30 days', v: rain30, d: 0, unit: 'mm', p: rainProv, foot: rainFoot },
           sel
             ? { icon: <Droplets className="size-5 text-crop" />, label: `Demand · Zone ${selected}`, v: sel.demand_mcm, d: 2, unit: 'MCM', p: 'model' as const, foot: `${sel.allocated_mcm.toFixed(2)} MCM allocated` }
             : { icon: <Droplets className="size-5 text-crop" />, label: 'Crop demand', v: rec?.demand_mcm, d: 1, unit: 'MCM', p: 'model' as const, foot: kcMode === 'ndvi' ? 'satellite Kc × ET, at canal head' : 'calendar Kc × ET, at canal head' },
@@ -228,7 +232,7 @@ export function Console() {
         {/* Weather chart */}
         <Reveal delay={0.1} className="card col-span-12 p-6 lg:col-span-7">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-3"><span className="eyebrow">Last 150 days</span><ProvenanceBadge p="verified" /></div>
+            <div className="flex items-center gap-3"><span className="eyebrow">Last 150 days</span><ProvenanceBadge p={chartHasLive ? 'model' : 'verified'} /></div>
             <div className="flex gap-4 text-xs text-mut">
               <span className="flex items-center gap-1.5"><span className="h-0.5 w-4 rounded bg-sun" />Reference ET, mm/day</span>
               <span className="flex items-center gap-1.5"><span className="size-2 rounded-sm bg-water" />Rain, mm/day</span>

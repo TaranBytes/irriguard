@@ -25,7 +25,8 @@ export interface WeatherDay {
   solar_mj: number | null
   command_rain_mm: number | null
   catchment_rain_mm: number | null
-  rain_source: 'IMD' | 'IMERG' | null
+  rain_source: 'IMD' | 'IMERG' | 'IMERG (IMD-scaled)' | 'Open-Meteo archive' | null
+  et0_source: 'NASA POWER' | 'Open-Meteo' | null
 }
 
 export interface ClimMonth {

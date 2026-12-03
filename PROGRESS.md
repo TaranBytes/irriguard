@@ -53,6 +53,10 @@ _Updated with every meaningful change. Newest entries at the top of the log._
 
 ## Log
 
+### 2026-12-04, Today mode weather on the Console
+- Bug: `/api/weather/daily` read only the database (ET0 to 29 Jun, rain to 14 Sep 2026), so for today the Console showed ET0 as zero, a rain total ending 14 Sep and a chart that stopped there.
+- Fix: after the last NASA POWER day the endpoint now serves the cached Open-Meteo observed days (no forecast days), with `et0_source` per row; the Console labels them as such with a Model badge.
+
 ### 2026-12-04, source labels and outdated text corrected
 - Console rain card names the actual rain source (IMD, IMERG or both) instead of always IMERG.
 - Storage labels mention CWC as well as India-WRIS; the 2024–25 evaluation now records CWC as its starting reading (numbers unchanged).
