@@ -53,6 +53,10 @@ _Updated with every meaningful change. Newest entries at the top of the log._
 
 ## Log
 
+### 2026-12-04, references and real-data search
+- Added `docs/REFERENCES.md` (prior Ukai studies, method references, irrigated-area figures).
+- No canal release or delivery records found. The 30,000-44,000 ha irrigated-area figure probably does not include Kakrapar canals (reported 265,259 ha in 2024), so the model's ~168,000 ha is neither confirmed nor refuted.
+
 ### 2026-12-04, irrigated-area check (2022-23, run on request, not yet on the site)
 - Why: the model assumes ~168,000 ha irrigated; a Gujarat department page reports 30,000-44,000 ha a year in 2008-13 (coverage of that figure unconfirmed).
 - `season.run(..., area_scale=, fixed_scale=)` added. "Sized" baseline = fixed schedule shrunk in the same proportion as the area.
