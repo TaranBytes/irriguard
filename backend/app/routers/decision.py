@@ -82,13 +82,14 @@ def evaluation_experiments():
 
 
 @router.get("/evaluation")
-def evaluation(start: str = "2022-10-15", end: str = "2023-06-15"):
+def evaluation(start: str = "2022-10-15", end: str = "2023-06-15", baseline: str = "full"):
     """Season replay: Irriguard vs the synthetic fixed schedule (precomputed by backend.app.evaluation.season)."""
     import json
     from pathlib import Path
     import pandas as pd
     base = Path(__file__).resolve().parents[3] / "data" / "processed"
-    js, cs = base / f"eval_{start}_{end}.json", base / f"eval_{start}_{end}.csv"
+    tag = "_planned" if baseline == "planned" else ""
+    js, cs = base / f"eval_{start}_{end}{tag}.json", base / f"eval_{start}_{end}{tag}.csv"
     if not js.exists():
         raise HTTPException(404, "Run: python -m backend.app.evaluation.season " + start + " " + end)
     daily = pd.read_csv(cs)

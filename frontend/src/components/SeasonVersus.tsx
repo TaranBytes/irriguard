@@ -40,7 +40,7 @@ function shortRuns(daily: EvalRow[], policy: 'irriguard' | 'fixed') {
   return { runs, single }
 }
 
-export function SeasonVersus({ I, F, daily }: { I: EvalSummary; F: EvalSummary; daily: EvalRow[] }) {
+export function SeasonVersus({ I, F, daily, baseName = 'Fixed schedule' }: { I: EvalSummary; F: EvalSummary; daily: EvalRow[]; baseName?: string }) {
   const deadLabel = (v: number | null) => (v == null ? 'never' : `${n(v)} days`)
   const rows: Row[] = [
     { label: 'Water released', i: I.released_mcm, f: F.released_mcm, unit: 'MCM', better: 'low' },
@@ -69,7 +69,7 @@ export function SeasonVersus({ I, F, daily }: { I: EvalSummary; F: EvalSummary; 
             <tr className="border-b border-line text-xs text-mut">
               <th className="px-6 py-2.5 text-left font-normal">Over the season</th>
               <th className="px-4 py-2.5 text-right font-medium text-water">Irriguard</th>
-              <th className="px-4 py-2.5 text-right font-normal">Fixed schedule <span className="text-dim">(synthetic)</span></th>
+              <th className="px-4 py-2.5 text-right font-normal">{baseName} <span className="text-dim">(synthetic)</span></th>
             </tr>
           </thead>
           <tbody>
@@ -101,6 +101,8 @@ export function SeasonVersus({ I, F, daily }: { I: EvalSummary; F: EvalSummary; 
           <p className="mt-1.5 text-[15px] leading-relaxed">
             {dry
               ? <>Both policies leave zones short for many days because the reservoir runs out: the fixed schedule from {F.first_day_at_dead_storage ? fmtDay(F.first_day_at_dead_storage) : '–'}, Irriguard from {I.first_day_at_dead_storage ? fmtDay(I.first_day_at_dead_storage) : 'never'}.</>
+              : I.days_any_zone_below_70pct <= F.days_any_zone_below_70pct
+              ? <>A zone still drops below 70 % on <b>{I.days_any_zone_below_70pct} days</b>, against {F.days_any_zone_below_70pct} for the fixed schedule. The plan uses yesterday's measured demand for day 1, so a sudden jump in demand lags a day; {runs.single} of {runs.runs} shortfalls last a single day.</>
               : <>A zone drops below 70 % on <b>{I.days_any_zone_below_70pct} days</b> (fixed schedule: {F.days_any_zone_below_70pct}). The plan uses yesterday's measured demand for day 1, so when demand jumps (rain stops, a crop stage starts) it lags for a day; {runs.single} of {runs.runs} shortfalls last a single day before the next plan catches up. The fixed schedule hides this by over-releasing.</>}
           </p>
         </div>

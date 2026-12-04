@@ -64,5 +64,30 @@ def main() -> dict:
     return out
 
 
+def planned() -> dict:
+    """Fairer baseline: the planner sets ONE constant flow at the start of the season, sized so the
+    season's volume equals the average Oct 15 - Jun 15 crop demand of 2009-2021 (known beforehand).
+    Same idea as supply-based rotational schedules (e.g. warabandi): water by roster, not by daily need."""
+    import pandas as pd
+    from ..models.baseline import fixed_schedule
+    from ..models.reservoir import CUMECS_TO_MCM_DAY
+    from ..services import decision as svc
+    tot = svc.demand_history("ndvi").groupby("date")["gross_mcm"].sum()
+    vols = [float(tot[f"{y}-10-15":f"{y + 1}-06-15"].sum()) for y in range(2009, 2022)]
+    plan = sum(vols) / len(vols)
+    p = ROOT / "data" / "processed" / "eval_experiments.json"
+    out = json.loads(p.read_text())
+    out["planned"] = {"planned_volume_mcm": round(plan), "years": "2009-2021", "seasons": {}}
+    for key, (a, b, label, _, other) in SEASONS.items():
+        full = sum(sum(fixed_schedule(d).values()) * CUMECS_TO_MCM_DAY for d in pd.date_range(a, b))
+        k = plan / full
+        r = season.run(a, b, other_release_mcm=other, fixed_scale=k, tag="_planned")
+        out["planned"]["seasons"][key] = {"fixed_scale": round(k, 3), "summary": {q: slim(v) for q, v in r["summary"].items()}}
+        print(label, k, json.dumps(out["planned"]["seasons"][key]["summary"]))
+    p.write_text(json.dumps(out, indent=2))
+    return out
+
+
 if __name__ == "__main__":
-    main()
+    import sys
+    planned() if "planned" in sys.argv else (main(), planned())

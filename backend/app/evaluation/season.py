@@ -48,7 +48,7 @@ def deliver(release: dict[str, float], demand: dict[str, float]) -> tuple[dict[s
 
 def run(start: str, end: str, hedge: float = 1.1, forecast_mode: str | None = None,
         efficiency: float = EFFICIENCY, other_release_mcm: float | None = None, write: bool = True,
-        area_scale: float = 1.0, fixed_scale: float = 1.0) -> dict:
+        area_scale: float = 1.0, fixed_scale: float = 1.0, tag: str = "") -> dict:
     """forecast_mode: None (normal), "climatology" or "perfect" (ablation).
     efficiency: canal-to-field efficiency; changes the gross demand both policies face."""
     svc.FORECAST_MODE = forecast_mode
@@ -132,8 +132,11 @@ def run(start: str, end: str, hedge: float = 1.1, forecast_mode: str | None = No
     if not write:
         return out
     proc = ROOT / "data" / "processed"
-    df.to_csv(proc / f"eval_{start}_{end}.csv", index=False)
-    (proc / f"eval_{start}_{end}.json").write_text(json.dumps(out, indent=2))
+    if fixed_scale != 1.0:
+        out["baseline"] = f"synthetic planned seasonal schedule: constant flow sized to an average year's demand ({fixed_scale:.0%} of design capacity)"
+        out["fixed_scale"] = fixed_scale
+    df.to_csv(proc / f"eval_{start}_{end}{tag}.csv", index=False)
+    (proc / f"eval_{start}_{end}{tag}.json").write_text(json.dumps(out, indent=2))
     return out
 
 

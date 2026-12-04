@@ -112,3 +112,9 @@ def test_evaluation_experiments():
         assert s["summary"]["irriguard"]["released_mcm"] < s["summary"]["fixed"]["released_mcm"]
     assert len(d["ablation"]["2022"]) == 3 and len(d["efficiency"]["2022"]) == 3
     assert all(r["saving_pct"] > 0 for r in d["efficiency"]["2022"])
+
+
+def test_planned_baseline():
+    d = client.get("/api/evaluation?start=2022-10-15&end=2023-06-15&baseline=planned").json()["data"]
+    assert "planned" in d["baseline"]
+    assert d["summary"]["fixed"]["released_mcm"] < 3976

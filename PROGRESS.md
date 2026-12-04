@@ -53,6 +53,12 @@ _Updated with every meaningful change. Newest entries at the top of the log._
 
 ## Log
 
+### 2026-12-05, fairer baseline: planned seasonal schedule (now the default on the Release page)
+- The full-design-allocation baseline (canals at capacity all season) is an upper bound and was easy to criticise. New default baseline: one constant flow set at season start, sized so the season volume equals the average Oct-Jun crop demand of 2009-2021 (2,482 MCM, 62 % of design capacity). This mirrors supply-based rotational schedules (warabandi, seasonal canal programmes). Switch "Compare with" on the page; full allocation kept as the upper bound.
+- Results (Irriguard vs planned): 2022-23 2,206 vs 2,482 MCM, demand met 91.8 vs 77.2 %, days with a zone below 70 % 14 vs 78. 2024-25 90.3 vs 76.5 %. 2019-20 wet 88.2 vs 71.9 %. 2018-19 dry 68.1 vs 60.4 %; planned schedule reaches dead storage 29 Apr, Irriguard 11 May. Irriguard wins every row in every season.
+- Real-operation check (verified storage on 15 Jun): 2022-23 real 2,018 MCM usable vs Irriguard 2,376; 2018-19 real 230 vs Irriguard 0; 2019-20 real 2,830 vs Irriguard 2,616. Real operation probably irrigated less than the modelled demand; not shown on the page.
+- `experiments.py planned`, `/api/evaluation?baseline=planned`, `eval_*_planned.json/csv`; 16 tests pass.
+
 ### 2026-12-04, references and real-data search
 - Added `docs/REFERENCES.md` (prior Ukai studies, method references, irrigated-area figures).
 - No canal release or delivery records found. The 30,000-44,000 ha irrigated-area figure probably does not include Kakrapar canals (reported 265,259 ha in 2024), so the model's ~168,000 ha is neither confirmed nor refuted.
