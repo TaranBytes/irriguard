@@ -31,7 +31,8 @@ from dataclasses import dataclass
 import pulp
 
 from .crops import ZONE_CANAL
-from .reservoir import CANAL_CAP_CUMECS, CUMECS_TO_MCM_DAY, MIN_RELEASE_MCM, OTHER_RELEASE_MCM
+from . import reservoir as _res
+from .reservoir import CANAL_CAP_CUMECS, CUMECS_TO_MCM_DAY, MIN_RELEASE_MCM
 
 
 @dataclass
@@ -61,7 +62,11 @@ def solve(inp: OptInput) -> dict:
     x = {(z, t): pulp.LpVariable(f"x_{z}_{t}", lowBound=0) for z in zones for t in T}
     sh = {(z, t): pulp.LpVariable(f"short_{z}_{t}", lowBound=0) for z in zones for t in T}
     r = {(c, t): pulp.LpVariable(f"r_{c}_{t}", lowBound=0, upBound=caps[c]) for c in caps for t in T}
-    S = {t: pulp.LpVariable(f"S_{t}", lowBound=inp.storage_floor_mcm) for t in range(H + 1)}
+    S = {t: pulp.LpVariable(f"S_{t}") for t in range(H + 1)}
+    # dead storage is a hard floor for releases, but evaporation and committed outflows can still
+    # pull storage below it in a drought, so the floor is enforced with a very expensive slack
+    # (otherwise the LP is infeasible and gives no advice exactly when it matters most)
+    below = {t: pulp.LpVariable(f"below_floor_{t}", lowBound=0) for t in range(1, H + 1)}
     frac = pulp.LpVariable("max_frac_short", lowBound=0, upBound=1)
     gap = pulp.LpVariable("reserve_gap", lowBound=0)
     waste = {(c, t): pulp.LpVariable(f"waste_{c}_{t}", lowBound=0) for c in caps for t in T}
@@ -80,6 +85,7 @@ def solve(inp: OptInput) -> dict:
         + 2e-2 * pulp.lpSum(waste.values())
         + 5.0 * pulp.lpSum(min_slack.values())
         + 5.0 * pulp.lpSum(down_slack.values())
+        + 1e4 * pulp.lpSum(below.values())
     )
     m += S[0] == inp.storage_mcm
     for t in T:
@@ -95,7 +101,9 @@ def solve(inp: OptInput) -> dict:
                 prev = (inp.prev_release_cumecs[c] * CUMECS_TO_MCM_DAY) if t == 0 else r[c, t - 1]
                 m += r[c, t] <= prev + ramp_c[c]
                 m += r[c, t] + down_slack[c, t] >= prev - ramp_c[c]
-        m += S[t + 1] == S[t] + inp.inflow_mcm[t] - pulp.lpSum(r[c, t] for c in caps) - inp.evap_mcm[t] - MIN_RELEASE_MCM - OTHER_RELEASE_MCM
+        m += S[t + 1] == S[t] + inp.inflow_mcm[t] - pulp.lpSum(r[c, t] for c in caps) - inp.evap_mcm[t] - MIN_RELEASE_MCM - _res.OTHER_RELEASE_MCM
+    for t in range(1, H + 1):
+        m += S[t] + below[t] >= inp.storage_floor_mcm
     m += S[H] + gap >= inp.reserve_target_mcm
 
     status = m.solve(pulp.PULP_CBC_CMD(msg=False))
@@ -131,7 +139,7 @@ def solve(inp: OptInput) -> dict:
                 binding.append(f"{c.upper()} kept charged at {min_c[c] / CUMECS_TO_MCM_DAY:.0f} m³/s minimum flow")
     if v(gap) > 1e-3:
         binding.append(f"carry-over target missed by {v(gap):.0f} MCM")
-    if any(abs(v(S[t]) - inp.storage_floor_mcm) < 1e-3 for t in range(1, H + 1)):
+    if any(v(S[t]) - inp.storage_floor_mcm < 1e-3 for t in range(1, H + 1)):
         binding.append("storage floor reached")
     return {
         "status": "Optimal",

@@ -102,3 +102,13 @@ def test_operating_rules_can_be_switched_off():
     on = client.get("/api/decision?date=2025-05-10&ops=true").json()["data"]["recommendation"]["release_cumecs"]
     off = client.get("/api/decision?date=2025-05-10&ops=false").json()["data"]["recommendation"]["release_cumecs"]
     assert on > off
+
+
+def test_evaluation_experiments():
+    d = client.get("/api/evaluation/experiments").json()["data"]
+    assert {"2022", "2024", "2018", "2019"} <= set(d["seasons"])
+    for k, s in d["seasons"].items():
+        assert client.get(f"/api/evaluation?start={s['start']}&end={s['end']}").status_code == 200
+        assert s["summary"]["irriguard"]["released_mcm"] < s["summary"]["fixed"]["released_mcm"]
+    assert len(d["ablation"]["2022"]) == 3 and len(d["efficiency"]["2022"]) == 3
+    assert all(r["saving_pct"] > 0 for r in d["efficiency"]["2022"])

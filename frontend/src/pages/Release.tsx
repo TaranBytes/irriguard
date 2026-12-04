@@ -3,7 +3,8 @@ import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { AnimatePresence, motion } from 'motion/react'
 import { Bar, CartesianGrid, ComposedChart, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis, Area } from 'recharts'
 import { Lock } from 'lucide-react'
-import { api, decisionQuery, type Evaluation } from '@/lib/api'
+import { api, decisionQuery, type Evaluation, type Experiments } from '@/lib/api'
+import { SeasonVersus, ForecastAblation, EfficiencySensitivity } from '@/components/SeasonVersus'
 import { shiftDate, useReplay } from '@/lib/replay'
 import { Page, PageHeader, ChartCard, tooltipStyle, axisTick, fmtDay } from '@/components/Page'
 import { RollingNumber, rnd } from '@/components/RollingNumber'
@@ -16,9 +17,12 @@ import { CAP, CANAL_NAME } from '@/lib/canals'
 export function Release() {
   const { date } = useReplay()
   const { data: dec } = useQuery({ ...decisionQuery({ date }), placeholderData: keepPreviousData })
-  const [season, setSeason] = useState<'2022' | '2024'>('2022')
-  const win = season === '2022' ? { a: '2022-10-15', b: '2023-06-15' } : { a: '2024-10-15', b: '2025-06-15' }
-  const { data: ev } = useQuery({ queryKey: ['eval', season], queryFn: () => api<Evaluation>(`/evaluation?start=${win.a}&end=${win.b}`), placeholderData: keepPreviousData })
+  const [season, setSeason] = useState<string>('2022')
+  const { data: ex } = useQuery({ queryKey: ['eval-exp'], queryFn: () => api<Experiments>('/evaluation/experiments') })
+  const seasons = ex?.data.seasons
+  const meta = seasons?.[season]
+  const win = meta ? { a: meta.start, b: meta.end } : { a: '2022-10-15', b: '2023-06-15' }
+  const { data: ev } = useQuery({ queryKey: ['eval', season], queryFn: () => api<Evaluation>(`/evaluation?start=${win.a}&end=${win.b}`), enabled: !!meta, placeholderData: keepPreviousData })
 
   const plan = (dec?.data.plan ?? []).map((p) => ({ day: fmtDay(shiftDate(date, p.day)).slice(0, 6), lbc: p.release_cumecs.lbc, rbc: p.release_cumecs.rbc, storage: p.storage_end_mcm - (dec?.data.reservoir.dead_storage_mcm ?? 684), demand: Object.values(p.zones ?? {}).reduce((s, z) => s + z.demand_mcm, 0) / 0.0864 }))
   const e = ev?.data
@@ -121,27 +125,17 @@ export function Release() {
 
       {/* Season replay */}
       <motion.section initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: '-80px' }} transition={{ duration: 0.8, ease: EASE }} className="grain-blue panel-xl mt-16 p-8 md:p-14">
-        <div className="flex flex-wrap items-center justify-between gap-3"><div className="text-sm text-white/75">Season replay · {fmtDay(win.a)} → {fmtDay(win.b)}</div><div className="flex rounded-full bg-white/15 p-1 text-xs" role="tablist" aria-label="Season">{(['2022', '2024'] as const).map((k) => (<button key={k} role="tab" aria-selected={season === k} onClick={() => setSeason(k)} className={`press relative rounded-full px-3 py-1.5 ${season === k ? 'text-[#111]' : 'text-white/80'}`}>{season === k && <motion.span layoutId="season-pill" className="absolute inset-0 rounded-full bg-white" transition={{ type: 'tween', duration: 0.25 }} />}<span className="relative">{k === '2022' ? '2022–23' : '2024–25'}</span></button>))}</div></div>
+        <div className="flex flex-wrap items-center justify-between gap-3"><div className="text-sm text-white/75">Season replay · {fmtDay(win.a)} → {fmtDay(win.b)}</div><div className="flex flex-wrap rounded-full bg-white/15 p-1 text-xs" role="tablist" aria-label="Season">{Object.entries(seasons ?? {}).map(([k, v]) => (<button key={k} role="tab" aria-selected={season === k} onClick={() => setSeason(k)} className={`press relative rounded-full px-3 py-1.5 ${season === k ? 'text-[#111]' : 'text-white/80'}`}>{season === k && <motion.span layoutId="season-pill" className="absolute inset-0 rounded-full bg-white" transition={{ type: 'tween', duration: 0.25 }} />}<span className="relative">{v.label}</span></button>))}</div></div>
         <h2 className="mt-4 max-w-[980px] text-[clamp(36px,5.2vw,80px)] font-medium leading-[0.98] tracking-[-0.045em]">
-          <RollingNumber value={I && F ? Math.round(saved) : undefined} />% less water released than a fixed schedule.
+          {F?.first_day_at_dead_storage
+            ? <>The fixed schedule runs the dam dry on {fmtDay(F.first_day_at_dead_storage).replace(/ \d{4}$/, "")}. Irriguard {I?.first_day_at_dead_storage ? <>lasts until {fmtDay(I.first_day_at_dead_storage).replace(/ \d{4}$/, "")}.</> : 'never does.'}</>
+            : <><RollingNumber value={I && F ? Math.round(saved) : undefined} />% less water released than a fixed schedule.</>}
         </h2>
-        <p className="mt-5 max-w-[700px] text-white/80">Both start from the real Ukai storage on {fmtDay(win.a)} and face the same weather and crop demand. The fixed schedule runs every canal at its design capacity all season, which is the full official allocation. It is a synthetic baseline, not department records.</p>
+        {meta && <p className="mt-5 max-w-[760px] text-white/90">{meta.why}</p>}
+        <p className="mt-2 max-w-[760px] text-white/70">Both start from the real Ukai storage on {fmtDay(win.a)} and face the same weather and crop demand. The fixed schedule runs every canal at its design capacity all season, which is the full official allocation. It is a synthetic baseline, not department records, and crop demand is modelled.</p>
       </motion.section>
 
-      <div className="mt-8 grid gap-4 md:grid-cols-4">
-        {[
-          { l: 'Water released', i: I?.released_mcm, f: F?.released_mcm, u: 'MCM', better: 'low' },
-          { l: 'Crop demand met', i: I?.demand_met_pct, f: F?.demand_met_pct, u: '%', d: 1, better: 'high' },
-          { l: 'Released water used by crops', i: I?.water_productivity_pct, f: F?.water_productivity_pct, u: '%', d: 0, better: 'high' },
-          { l: 'Usable water left on 15 Jun', i: I?.end_live_mcm, f: F?.end_live_mcm, u: 'MCM', better: 'high' },
-        ].map((k) => (
-          <div key={k.l} className="card lift p-5">
-            <div className="text-xs text-mut">{k.l}</div>
-            <div className="mt-2 text-[30px] font-semibold leading-none tracking-[-0.03em] text-water"><RollingNumber value={k.i} decimals={k.d ?? 0} /><span className="ml-1 text-sm font-normal text-mut">{k.u}</span></div>
-            <div className="mt-2 text-sm text-mut">Fixed schedule <span className="num">{(k.f ?? 0).toLocaleString('en-IN', { maximumFractionDigits: k.d ?? 0 })}</span> {k.u}</div>
-          </div>
-        ))}
-      </div>
+      {I && F && <SeasonVersus I={I} F={F} daily={e?.daily ?? []} />}
 
       <div className="mt-4 grid gap-4 lg:grid-cols-2">
         <ChartCard title="Cumulative water released" p="model" loading={!series.length}>
@@ -175,6 +169,13 @@ export function Release() {
           </div>
         </ChartCard>
       </div>
+
+      {ex && (
+        <div className="mt-4 grid gap-4 lg:grid-cols-2">
+          <ForecastAblation rows={ex.data.ablation[season === '2018' ? '2018' : '2022']} label={ex.data.seasons[season === '2018' ? '2018' : '2022'].label} />
+          <EfficiencySensitivity rows={ex.data.efficiency[season === '2018' ? '2018' : '2022']} label={ex.data.seasons[season === '2018' ? '2018' : '2022'].label} />
+        </div>
+      )}
     </Page>
   )
 }

@@ -53,6 +53,17 @@ _Updated with every meaningful change. Newest entries at the top of the log._
 
 ## Log
 
+### 2026-12-04, season replay made convincing (Release page)
+- Head-to-head table replaces the four cards: Irriguard vs fixed schedule (synthetic), with a green tick or red cross per row. Rows: water released, demand met, released water used by crops, usable water left on 15 Jun, water wasted, days with any zone below 70 %, and (dry year) days at dead storage. The fixed schedule's wins (demand met, days below 70 %) are shown plainly.
+- Trade-off line: 2022–23 Irriguard gives up 3.7 points of demand met (91.8 vs 95.5 %) to release 45 % less water (1,770 MCM) and keeps 1,390 MCM more usable on 15 Jun.
+- Weak spot explained: 14 days with a zone below 70 % (fixed: 3). Day 1 of each plan uses yesterday's measured demand, so a jump in demand lags one day; 10 of 12 shortfalls last a single day.
+- New seasons in the switch, picked from verified 15 Oct storage 2009–2024: **2018–19 dry** (lowest October storage, 41 % usable, weakest catchment monsoon) and **2019–20 wet** (full, wettest monsoon). Dry year: the fixed schedule runs the dam to dead storage on 6 Mar 2019 (102 days dry), Irriguard on 11 May (36 days); demand met 68.1 % vs 51.2 % with 16 % less water. Wet year: 47 % less water, 88.2 vs 90.8 % demand met.
+- Dry-year assumption: with the calibrated 10 MCM/day of hydropower/other releases the real 2018–19 drawdown (2,548 MCM with ~451 MCM modelled inflow, i.e. ~12 MCM/day total outflow + evaporation) leaves no water for irrigation, so this replay assumes drought operation at 3 MCM/day. Labelled on the page.
+- Forecast ablation (climatology / Irriguard's forecast / perfect weather): differences under 1 % (2022–23: 2,217 / 2,206 / 2,212 MCM). Honest finding shown on the page: the saving comes from following crop demand daily, not from weather prediction, in an almost rainless Oct–Jun.
+- Efficiency sensitivity 0.35 / 0.45 / 0.60: saving 35 / 45 / 57 % (2022–23) and 12 / 16 / 24 % (dry year), always positive.
+- Model fixes: the optimiser's dead-storage floor is now a very expensive slack (it was infeasible when evaporation alone pushed storage below dead level in a drought); the replay stops committed outflows at dead level. 2022–23 and 2024–25 results unchanged.
+- New: `backend/app/evaluation/experiments.py` (writes `data/processed/eval_experiments.json` and the dry/wet season files), `/api/evaluation/experiments`, `frontend/src/components/SeasonVersus.tsx`, test (15 pass).
+
 ### 2026-12-04, Today mode weather on the Console
 - Bug: `/api/weather/daily` read only the database (ET0 to 29 Jun, rain to 14 Sep 2026), so for today the Console showed ET0 as zero, a rain total ending 14 Sep and a chart that stopped there.
 - Fix: after the last NASA POWER day the endpoint now serves the cached Open-Meteo observed days (no forecast days), with `et0_source` per row; the Console labels them as such with a Model badge.

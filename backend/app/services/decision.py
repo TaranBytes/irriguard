@@ -85,6 +85,12 @@ def date_range() -> tuple[str, str]:
     return str(w["date"].min().date()), str(w["date"].max().date())
 
 
+# Forecast ablation switch for the season replay (backend/app/evaluation/season.py):
+# None = normal behaviour; "climatology" = day-of-year averages only; "perfect" = the weather that
+# actually happened (an upper bound no real forecast can reach).
+FORECAST_MODE: str | None = None
+
+
 def forecast(date: pd.Timestamp, horizon: int) -> pd.DataFrame:
     """ET0: trained ARIMA on anomalies (models/forecast.py) when available, else a
     persistence-climatology blend. Rain: climatology."""
@@ -93,6 +99,11 @@ def forecast(date: pd.Timestamp, horizon: int) -> pd.DataFrame:
     clim = climatology()
     days = pd.date_range(date + pd.Timedelta(days=1), periods=horizon)
     doy = np.minimum(days.dayofyear.to_numpy(), 365)
+    if FORECAST_MODE == "perfect":
+        a = w.reindex(days)
+        return pd.DataFrame({"date": days, "et0_mm": a["et0_mm"].round(2).to_numpy(), "rain_mm": a["command_rain_mm"].fillna(0).round(2).to_numpy(), "source": "perfect (actual weather)"})
+    if FORECAST_MODE == "climatology":
+        return pd.DataFrame({"date": days, "et0_mm": clim.loc[doy, "et0_mm"].round(2).to_numpy(), "rain_mm": clim.loc[doy, "command_rain_mm"].round(2).to_numpy(), "source": "climatology"})
     nwp = live.forecast_rows(date, horizon)
     if nwp is not None:
         out = pd.DataFrame({"date": nwp["date"].to_numpy(), "et0_mm": nwp["et0_mm"].round(2).to_numpy(), "rain_mm": nwp["command_rain_mm"].round(2).to_numpy()})

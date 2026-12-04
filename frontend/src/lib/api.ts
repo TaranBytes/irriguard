@@ -107,8 +107,14 @@ export const decisionQuery = (p: DecisionParams) => {
   return { queryKey: ['decision', p], queryFn: () => api<Decision>(`/decision?${q}`) }
 }
 
-export interface EvalRow { date: string; policy: 'irriguard' | 'fixed'; release_cumecs: number; released_mcm: number; demand_mcm: number; supplied_mcm: number; excess_mcm: number; storage_mcm: number; min_zone_met: number }
-export interface EvalSummary { released_mcm: number; demand_mcm: number; supplied_mcm: number; unmet_mcm: number; excess_mcm: number; demand_met_pct: number; water_productivity_pct: number; end_storage_mcm: number; end_live_mcm: number; min_storage_mcm: number; days_any_zone_below_70pct: number }
+export interface EvalRow { date: string; policy: 'irriguard' | 'fixed'; release_cumecs: number; released_mcm: number; demand_mcm: number; supplied_mcm: number; excess_mcm: number; storage_mcm: number; min_zone_met: number; zones_below_70?: number }
+export interface EvalSummary { released_mcm: number; demand_mcm: number; supplied_mcm: number; unmet_mcm: number; excess_mcm: number; demand_met_pct: number; water_productivity_pct: number; end_storage_mcm: number; end_live_mcm: number; min_storage_mcm: number; days_any_zone_below_70pct: number; hit_dead_storage?: boolean; first_day_at_dead_storage?: string | null; days_at_dead_storage?: number }
+export type ExpSummary = Pick<EvalSummary, 'released_mcm' | 'demand_mcm' | 'demand_met_pct' | 'water_productivity_pct' | 'end_live_mcm' | 'excess_mcm' | 'days_any_zone_below_70pct' | 'hit_dead_storage' | 'first_day_at_dead_storage' | 'days_at_dead_storage'>
+export interface Experiments {
+  seasons: Record<string, { start: string; end: string; label: string; why: string; other_release_mcm_per_day: number; summary: { irriguard: ExpSummary; fixed: ExpSummary } }>
+  ablation: Record<string, { mode: string; name: string; irriguard: ExpSummary }[]>
+  efficiency: Record<string, { efficiency: number; irriguard: ExpSummary; fixed: ExpSummary; saving_pct: number }[]>
+}
 export interface Evaluation { start: string; end: string; start_storage_mcm: number; summary: { irriguard: EvalSummary; fixed: EvalSummary }; daily: EvalRow[] }
 
 export interface LiveStatus {

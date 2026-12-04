@@ -9,6 +9,8 @@
     "lbc": 120.6,
     "rbc": 70.2
   },
+  "forecast_mode": "model",
+  "efficiency": 0.45,
   "summary": {
     "fixed": {
       "released_mcm": 3976.0,
@@ -22,7 +24,12 @@
       "end_live_mcm": 1152.8,
       "min_storage_mcm": 1836.8,
       "min_live_mcm": 1152.8,
-      "days_any_zone_below_70pct": 5
+      "days_any_zone_below_70pct": 5,
+      "zone_days_below_70pct": 25,
+      "worst_day_zone_met_pct": 64.5,
+      "hit_dead_storage": false,
+      "first_day_at_dead_storage": null,
+      "days_at_dead_storage": 0
     },
     "irriguard": {
       "released_mcm": 2000.0,
@@ -36,7 +43,13 @@
       "end_live_mcm": 2689.9,
       "min_storage_mcm": 3370.8,
       "min_live_mcm": 2686.8,
-      "days_any_zone_below_70pct": 13
+      "days_any_zone_below_70pct": 13,
+      "zone_days_below_70pct": 46,
+      "worst_day_zone_met_pct": 33.5,
+      "hit_dead_storage": false,
+      "first_day_at_dead_storage": null,
+      "days_at_dead_storage": 0
     }
-  }
+  },
+  "other_release_mcm_per_day": 10.0
 }

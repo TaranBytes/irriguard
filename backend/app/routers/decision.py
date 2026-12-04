@@ -69,6 +69,18 @@ def demand_zones(start: str = "2026-01-01", end: str = "2026-06-29"):
     return envelope(_rec(d), "model", "FAO-56 Kc × ET0 bucket model")
 
 
+@router.get("/evaluation/experiments")
+def evaluation_experiments():
+    """Season list (incl. dry/wet years), forecast ablation and efficiency sensitivity
+    (precomputed by backend.app.evaluation.experiments)."""
+    import json
+    from pathlib import Path
+    p = Path(__file__).resolve().parents[3] / "data" / "processed" / "eval_experiments.json"
+    if not p.exists():
+        raise HTTPException(404, "Run: python -m backend.app.evaluation.experiments")
+    return envelope(json.loads(p.read_text()), "model", "Season replays; baseline is synthetic, storage start verified")
+
+
 @router.get("/evaluation")
 def evaluation(start: str = "2022-10-15", end: str = "2023-06-15"):
     """Season replay: Irriguard vs the synthetic fixed schedule (precomputed by backend.app.evaluation.season)."""

@@ -22,9 +22,11 @@ import pandas as pd
 
 from ..data_store import reservoir_observed
 from ..models.baseline import fixed_schedule
+from ..models import reservoir as res_mod
 from ..models.crops import ZONE_CANAL
+from ..models.demand import EFFICIENCY
 from ..models.reservoir import (
-    CUMECS_TO_MCM_DAY, DEAD_STORAGE_MCM, GROSS_CAPACITY_MCM, LIVE_CAPACITY_MCM, MIN_RELEASE_MCM, OTHER_RELEASE_MCM, evaporation_mcm, inflow_series,
+    CUMECS_TO_MCM_DAY, DEAD_STORAGE_MCM, GROSS_CAPACITY_MCM, LIVE_CAPACITY_MCM, MIN_RELEASE_MCM, evaporation_mcm, inflow_series,
 )
 from ..services import decision as svc
 
@@ -44,7 +46,15 @@ def deliver(release: dict[str, float], demand: dict[str, float]) -> tuple[dict[s
     return supplied, excess
 
 
-def run(start: str, end: str, hedge: float = 1.1) -> dict:
+def run(start: str, end: str, hedge: float = 1.1, forecast_mode: str | None = None,
+        efficiency: float = EFFICIENCY, other_release_mcm: float | None = None, write: bool = True) -> dict:
+    """forecast_mode: None (normal), "climatology" or "perfect" (ablation).
+    efficiency: canal-to-field efficiency; changes the gross demand both policies face."""
+    svc.FORECAST_MODE = forecast_mode
+    default_other = res_mod.OTHER_RELEASE_MCM
+    other = default_other if other_release_mcm is None else other_release_mcm
+    res_mod.OTHER_RELEASE_MCM = other  # the optimiser plans with the same committed outflow
+    scale = EFFICIENCY / efficiency
     days = pd.date_range(start, end)
     w = svc.weather().set_index("date")
     q = inflow_series(svc.weather())
@@ -58,16 +68,20 @@ def run(start: str, end: str, hedge: float = 1.1) -> dict:
     prev_rel = {"lbc": 0.0, "rbc": 0.0}  # canals start the season closed
     rows = []
     for d in days:
-        dem = dh[dh["date"] == d].set_index("zone_id")["gross_mcm"].to_dict()
+        dem = {z: v * scale for z, v in dh[dh["date"] == d].set_index("zone_id")["gross_mcm"].to_dict().items()}
         et0 = float(w.at[d, "et0_mm"])
         for pol in ("irriguard", "fixed"):
             s = state[pol]
             if pol == "irriguard":
-                rec = svc.decide(str(d.date()), hedge=hedge, storage_pct=(s - DEAD_STORAGE_MCM) / LIVE_CAPACITY_MCM * 100, prev_release=prev_rel)["recommendation"]["by_canal_cumecs"]
+                out_d = svc.decide(str(d.date()), hedge=hedge, storage_pct=(s - DEAD_STORAGE_MCM) / LIVE_CAPACITY_MCM * 100, prev_release=prev_rel, demand_scale=scale)
+                rec = out_d["recommendation"]["by_canal_cumecs"]
+                if not rec:
+                    raise RuntimeError(f"{d.date()}: optimiser status {out_d['status']}, storage {s:.0f} MCM")
             else:
                 rec = fixed_schedule(d)
             evap = evaporation_mcm(s, et0)
-            avail = max(0.0, s + q[d] - evap - MIN_RELEASE_MCM - OTHER_RELEASE_MCM - floor)
+            committed = min(MIN_RELEASE_MCM + other, max(0.0, s + q[d] - evap - floor))  # no outflow below dead level
+            avail = max(0.0, s + q[d] - evap - committed - floor)
             want = (rec["lbc"] + rec["rbc"]) * CUMECS_TO_MCM_DAY
             if want > avail and want > 0:  # physically cannot release below the floor
                 k = avail / want
@@ -76,7 +90,7 @@ def run(start: str, end: str, hedge: float = 1.1) -> dict:
                 prev_rel = dict(rec)
             sup, excess = deliver(rec, dem)
             released = (rec["lbc"] + rec["rbc"]) * CUMECS_TO_MCM_DAY
-            s_new = min(GROSS_CAPACITY_MCM, s + q[d] - evap - MIN_RELEASE_MCM - OTHER_RELEASE_MCM - released)
+            s_new = min(GROSS_CAPACITY_MCM, s + q[d] - evap - committed - released)
             state[pol] = max(0.0, s_new)
             rows.append({
                 "date": d.date().isoformat(), "policy": pol, "release_cumecs": round(released / CUMECS_TO_MCM_DAY, 1),
@@ -84,6 +98,7 @@ def run(start: str, end: str, hedge: float = 1.1) -> dict:
                 "supplied_mcm": round(sum(sup.values()), 3), "excess_mcm": round(excess, 3),
                 "storage_mcm": round(state[pol], 1),
                 "min_zone_met": round(min((sup[z] / dem[z]) if dem[z] > 1e-6 else 1.0 for z in dem), 3),
+                "zones_below_70": int(sum(1 for z in dem if dem[z] > 1e-6 and sup[z] / dem[z] < 0.7)),
             })
     df = pd.DataFrame(rows)
     summ = {}
@@ -97,13 +112,24 @@ def run(start: str, end: str, hedge: float = 1.1) -> dict:
             "demand_met_pct": round(g["supplied_mcm"].sum() / g["demand_mcm"].sum() * 100, 1),
             "water_productivity_pct": round(g["supplied_mcm"].sum() / max(g["released_mcm"].sum(), 1e-6) * 100, 1),
             "end_storage_mcm": float(g["storage_mcm"].iloc[-1]),
-            "end_live_mcm": round(float(g["storage_mcm"].iloc[-1]) - DEAD_STORAGE_MCM, 1),
+            "end_live_mcm": round(max(0.0, float(g["storage_mcm"].iloc[-1]) - DEAD_STORAGE_MCM), 1),
             "min_storage_mcm": float(g["storage_mcm"].min()),
-            "min_live_mcm": round(float(g["storage_mcm"].min()) - DEAD_STORAGE_MCM, 1),
+            "min_live_mcm": round(max(0.0, float(g["storage_mcm"].min()) - DEAD_STORAGE_MCM), 1),
             "days_any_zone_below_70pct": int((g["min_zone_met"] < 0.7).sum()),
+            "zone_days_below_70pct": int(g["zones_below_70"].sum()),
+            "worst_day_zone_met_pct": round(float(g["min_zone_met"].min()) * 100, 1),
+            "hit_dead_storage": bool(g["storage_mcm"].min() <= DEAD_STORAGE_MCM + 1),
+            "first_day_at_dead_storage": (str(g.loc[g["storage_mcm"] <= DEAD_STORAGE_MCM + 1, "date"].iloc[0]) if (g["storage_mcm"] <= DEAD_STORAGE_MCM + 1).any() else None),
+            "days_at_dead_storage": int((g["storage_mcm"] <= DEAD_STORAGE_MCM + 1).sum()),
         }
     out = {"start": start, "end": end, "start_storage_mcm": s0, "start_storage_source": f"{s0_source} (verified)",
-           "kc": "satellite NDVI", "baseline": "synthetic full-design-allocation schedule (canals near design capacity all season)", "canal_capacity_cumecs": {"lbc": 120.6, "rbc": 70.2}, "summary": summ}
+           "kc": "satellite NDVI", "baseline": "synthetic full-design-allocation schedule (canals near design capacity all season)", "canal_capacity_cumecs": {"lbc": 120.6, "rbc": 70.2},
+           "forecast_mode": forecast_mode or "model", "efficiency": efficiency, "summary": summ}
+    svc.FORECAST_MODE = None
+    res_mod.OTHER_RELEASE_MCM = default_other
+    out["other_release_mcm_per_day"] = other
+    if not write:
+        return out
     proc = ROOT / "data" / "processed"
     df.to_csv(proc / f"eval_{start}_{end}.csv", index=False)
     (proc / f"eval_{start}_{end}.json").write_text(json.dumps(out, indent=2))

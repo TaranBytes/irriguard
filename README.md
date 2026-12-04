@@ -74,6 +74,8 @@ The app runs in replay mode: pick any date from 2001 up to the last Open-Meteo r
 
 `backend/.venv/bin/python -m backend.app.evaluation.season 2022-10-15 2023-06-15` replays a full irrigation season from verified storage. Result (2022–23; the 2024–25 season gives the same pattern, 50 % less water and 85 % vs 44 % of released water used): Irriguard released 44 % less water than the full-design-allocation schedule, met 91.8 % of crop demand (vs 95.5 %), put 91 % of released water to crop use (vs 53 %) and finished with 2,376 MCM of usable water (vs 986). Irriguard obeys assumed operating rules: canals stay charged at 10 % of capacity in season and gates change at most 20 % of capacity per day. The fixed schedule runs each canal near its design capacity all season; it is a synthetic baseline, not department data.
 
+`backend/.venv/bin/python -m backend.app.evaluation.experiments` (about 4 minutes) re-runs all four seasons (2022–23, 2024–25, 2018–19 dry, 2019–20 wet), a forecast ablation (climatology / normal / perfect) and an efficiency sensitivity (0.35 / 0.45 / 0.60), writing `data/processed/eval_experiments.json`. In the dry year the fixed schedule empties the live storage on 6 Mar 2019 and Irriguard on 11 May (68 % vs 51 % demand met; assumes drought cut of other releases to 3 MCM/day). The weather forecast changes season totals by under 1 %; the saving stays positive for every efficiency tested.
+
 ## Data in use
 
 | Data | Source | Coverage | Status |
