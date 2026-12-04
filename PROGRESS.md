@@ -53,6 +53,13 @@ _Updated with every meaningful change. Newest entries at the top of the log._
 
 ## Log
 
+### 2026-12-04, irrigated-area check (2022-23, run on request, not yet on the site)
+- Why: the model assumes ~168,000 ha irrigated; a Gujarat department page reports 30,000-44,000 ha a year in 2008-13 (coverage of that figure unconfirmed).
+- `season.run(..., area_scale=, fixed_scale=)` added. "Sized" baseline = fixed schedule shrunk in the same proportion as the area.
+- Water saved vs sized baseline: 168k ha 44.5 %, 100k 41.6 %, 44k 36.8 %, 30k 28.2 %. Demand met Irriguard / sized fixed: 91.8/95.5, 94.6/95.5, 95.3/95.5, 96.2/95.5 %. Days with a zone below 70 %: 14/3, 13/3, 11/3, 5/3.
+- Against the unshrunk full-allocation schedule the saving rises to 65-87 %, but that comparison is unfair at small areas and should not be quoted.
+- Usable water left on 15 Jun at 44k ha: 3,856 vs 3,558 MCM (gap much smaller than at 168k: 2,376 vs 986).
+
 ### 2026-12-04, season replay made convincing (Release page)
 - Head-to-head table replaces the four cards: Irriguard vs fixed schedule (synthetic), with a green tick or red cross per row. Rows: water released, demand met, released water used by crops, usable water left on 15 Jun, water wasted, days with any zone below 70 %, and (dry year) days at dead storage. The fixed schedule's wins (demand met, days below 70 %) are shown plainly.
 - Trade-off line: 2022–23 Irriguard gives up 3.7 points of demand met (91.8 vs 95.5 %) to release 45 % less water (1,770 MCM) and keeps 1,390 MCM more usable on 15 Jun.

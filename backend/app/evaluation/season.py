@@ -47,14 +47,15 @@ def deliver(release: dict[str, float], demand: dict[str, float]) -> tuple[dict[s
 
 
 def run(start: str, end: str, hedge: float = 1.1, forecast_mode: str | None = None,
-        efficiency: float = EFFICIENCY, other_release_mcm: float | None = None, write: bool = True) -> dict:
+        efficiency: float = EFFICIENCY, other_release_mcm: float | None = None, write: bool = True,
+        area_scale: float = 1.0, fixed_scale: float = 1.0) -> dict:
     """forecast_mode: None (normal), "climatology" or "perfect" (ablation).
     efficiency: canal-to-field efficiency; changes the gross demand both policies face."""
     svc.FORECAST_MODE = forecast_mode
     default_other = res_mod.OTHER_RELEASE_MCM
     other = default_other if other_release_mcm is None else other_release_mcm
     res_mod.OTHER_RELEASE_MCM = other  # the optimiser plans with the same committed outflow
-    scale = EFFICIENCY / efficiency
+    scale = EFFICIENCY / efficiency * area_scale  # area_scale: irrigated area relative to the model's
     days = pd.date_range(start, end)
     w = svc.weather().set_index("date")
     q = inflow_series(svc.weather())
@@ -78,7 +79,7 @@ def run(start: str, end: str, hedge: float = 1.1, forecast_mode: str | None = No
                 if not rec:
                     raise RuntimeError(f"{d.date()}: optimiser status {out_d['status']}, storage {s:.0f} MCM")
             else:
-                rec = fixed_schedule(d)
+                rec = {c: v * fixed_scale for c, v in fixed_schedule(d).items()}
             evap = evaporation_mcm(s, et0)
             committed = min(MIN_RELEASE_MCM + other, max(0.0, s + q[d] - evap - floor))  # no outflow below dead level
             avail = max(0.0, s + q[d] - evap - committed - floor)
