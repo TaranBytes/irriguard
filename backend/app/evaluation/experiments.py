@@ -88,6 +88,28 @@ def planned() -> dict:
     return out
 
 
+ROTATION = (13, 8)  # 21-day cycle (Maharashtra rabi rotation length, Gorantiwar & Thokal 2012);
+# 13 days at design capacity gives about the same season volume as the planned schedule
+
+
+def rotation() -> dict:
+    """Rotational supply: both canals at design capacity for 13 days, closed for 8 (21-day cycle)."""
+    p = ROOT / "data" / "processed" / "eval_experiments.json"
+    out = json.loads(p.read_text())
+    out["rotation"] = {"on_days": ROTATION[0], "off_days": ROTATION[1], "seasons": {}}
+    for key, (a, b, label, _, other) in SEASONS.items():
+        r = season.run(a, b, other_release_mcm=other, rotation=ROTATION, tag="_rotation")
+        out["rotation"]["seasons"][key] = {"summary": {q: slim(v) for q, v in r["summary"].items()}}
+        print(label, json.dumps(out["rotation"]["seasons"][key]["summary"]))
+    p.write_text(json.dumps(out, indent=2))
+    return out
+
+
 if __name__ == "__main__":
     import sys
-    planned() if "planned" in sys.argv else (main(), planned())
+    if "planned" in sys.argv:
+        planned()
+    elif "rotation" in sys.argv:
+        rotation()
+    else:
+        main(); planned(); rotation()

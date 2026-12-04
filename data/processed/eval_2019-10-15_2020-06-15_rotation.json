@@ -1,0 +1,60 @@
+{
+  "start": "2019-10-15",
+  "end": "2020-06-15",
+  "start_storage_mcm": 7415.68,
+  "start_storage_source": "India-WRIS (verified)",
+  "kc": "satellite NDVI",
+  "baseline": "synthetic rotational schedule: both canals at design capacity 13 days on, 8 days off",
+  "canal_capacity_cumecs": {
+    "lbc": 120.6,
+    "rbc": 70.2
+  },
+  "forecast_mode": "model",
+  "efficiency": 0.45,
+  "summary": {
+    "fixed": {
+      "released_mcm": 2572.0,
+      "demand_mcm": 2173.0,
+      "supplied_mcm": 1726.0,
+      "unmet_mcm": 447.0,
+      "excess_mcm": 687.0,
+      "demand_met_pct": 79.4,
+      "water_productivity_pct": 67.1,
+      "end_storage_mcm": 3199.0,
+      "end_live_mcm": 2515.0,
+      "min_storage_mcm": 3162.4,
+      "min_live_mcm": 2478.4,
+      "days_any_zone_below_70pct": 28,
+      "zone_days_below_70pct": 134,
+      "worst_day_zone_met_pct": 0.0,
+      "hit_dead_storage": false,
+      "first_day_at_dead_storage": null,
+      "days_at_dead_storage": 0
+    },
+    "irriguard": {
+      "released_mcm": 2099.0,
+      "demand_mcm": 2173.0,
+      "supplied_mcm": 2029.0,
+      "unmet_mcm": 144.0,
+      "excess_mcm": 0.0,
+      "demand_met_pct": 93.4,
+      "water_productivity_pct": 96.7,
+      "end_storage_mcm": 3299.8,
+      "end_live_mcm": 2615.8,
+      "min_storage_mcm": 3173.6,
+      "min_live_mcm": 2489.6,
+      "days_any_zone_below_70pct": 6,
+      "zone_days_below_70pct": 30,
+      "worst_day_zone_met_pct": 51.5,
+      "hit_dead_storage": false,
+      "first_day_at_dead_storage": null,
+      "days_at_dead_storage": 0
+    }
+  },
+  "other_release_mcm_per_day": 10.0,
+  "soil_buffer_mm": 60.0,
+  "rotation_days": [
+    13,
+    8
+  ]
+}

@@ -21,20 +21,34 @@ import numpy as np
 import pandas as pd
 
 from ..data_store import reservoir_observed
-from ..models.baseline import fixed_schedule
+from ..models.baseline import fixed_schedule, in_season
 from ..models import reservoir as res_mod
 from ..models.crops import ZONE_CANAL
-from ..models.demand import EFFICIENCY
+from ..models.demand import EFFICIENCY, IRRIGABLE_FRACTION
 from ..models.reservoir import (
-    CUMECS_TO_MCM_DAY, DEAD_STORAGE_MCM, GROSS_CAPACITY_MCM, LIVE_CAPACITY_MCM, MIN_RELEASE_MCM, evaporation_mcm, inflow_series,
+    CANAL_CAP_CUMECS, CUMECS_TO_MCM_DAY, DEAD_STORAGE_MCM, GROSS_CAPACITY_MCM, LIVE_CAPACITY_MCM, MIN_RELEASE_MCM, evaporation_mcm, inflow_series,
 )
 from ..services import decision as svc
 
 ROOT = Path(__file__).resolve().parents[3]
 
 
-def deliver(release: dict[str, float], demand: dict[str, float]) -> tuple[dict[str, float], float]:
-    """Share each canal's water among its zones by demand; return supplied per zone and excess."""
+# Irrigation water a field can hold for later days, in mm over the irrigated area: FAO-56
+# readily available water (p = 0.5 of the 120 mm total available water). Lets an on/off rotation
+# be judged fairly: water given on an "on" day is used by the crop on the following "off" days.
+SOIL_BUFFER_MM = 60.0
+
+
+def buffer_caps(scale: float) -> dict[str, float]:
+    """Per-zone field storage in gross (canal-head) MCM."""
+    return {z: SOIL_BUFFER_MM * a * IRRIGABLE_FRACTION * 10 / EFFICIENCY / 1e6 * scale for z, a in svc.zone_areas().items()}
+
+
+def deliver(release: dict[str, float], demand: dict[str, float], buf: dict[str, float] | None = None,
+            cap: dict[str, float] | None = None) -> tuple[dict[str, float], float]:
+    """Share each canal's water among its zones by demand. Water used by crops today comes from the
+    canal first, then from field storage (buf); canal water beyond today's demand refills field
+    storage up to cap, and the rest is excess. buf is updated in place. Returns used per zone, excess."""
     supplied, excess = {}, 0.0
     for c in ("lbc", "rbc"):
         zs = [z for z in demand if ZONE_CANAL[z] == c]
@@ -42,15 +56,33 @@ def deliver(release: dict[str, float], demand: dict[str, float]) -> tuple[dict[s
         vol = release.get(c, 0.0) * CUMECS_TO_MCM_DAY
         for z in zs:
             supplied[z] = min(demand[z], vol * (demand[z] / d)) if d > 0 else 0.0
-        excess += max(0.0, vol - d)
+        left = max(0.0, vol - sum(supplied[z] for z in zs))
+        if buf is not None:
+            for z in zs:  # short zones draw on what the field already holds
+                take = min(buf[z], demand[z] - supplied[z])
+                supplied[z] += take
+                buf[z] -= take
+            room = {z: cap[z] - buf[z] for z in zs}
+            tot_room = sum(room.values())
+            put = min(left, tot_room)
+            for z in zs:
+                if tot_room > 0:
+                    buf[z] += put * room[z] / tot_room
+            left -= put
+        excess += left
     return supplied, excess
 
 
 def run(start: str, end: str, hedge: float = 1.1, forecast_mode: str | None = None,
         efficiency: float = EFFICIENCY, other_release_mcm: float | None = None, write: bool = True,
-        area_scale: float = 1.0, fixed_scale: float = 1.0, tag: str = "") -> dict:
+        area_scale: float = 1.0, fixed_scale: float = 1.0, tag: str = "",
+        rotation: tuple[int, int] | None = None, soil_buffer: bool = True) -> dict:
     """forecast_mode: None (normal), "climatology" or "perfect" (ablation).
-    efficiency: canal-to-field efficiency; changes the gross demand both policies face."""
+    efficiency: canal-to-field efficiency; changes the gross demand both policies face.
+    fixed_scale: baseline flow as a fraction of the full-allocation schedule.
+    rotation: (on_days, off_days): baseline runs both canals at design capacity for on_days, then
+    closes them for off_days (rotational supply), instead of a constant flow.
+    soil_buffer: both policies' fields hold surplus water for later days (see SOIL_BUFFER_MM)."""
     svc.FORECAST_MODE = forecast_mode
     default_other = res_mod.OTHER_RELEASE_MCM
     other = default_other if other_release_mcm is None else other_release_mcm
@@ -67,6 +99,8 @@ def run(start: str, end: str, hedge: float = 1.1, forecast_mode: str | None = No
     floor = DEAD_STORAGE_MCM  # nothing below the dead level can be released
     state = {"irriguard": s0, "fixed": s0}
     prev_rel = {"lbc": 0.0, "rbc": 0.0}  # canals start the season closed
+    caps = buffer_caps(scale) if soil_buffer else None
+    bufs = {p: ({z: 0.0 for z in caps} if soil_buffer else None) for p in ("irriguard", "fixed")}
     rows = []
     for d in days:
         dem = {z: v * scale for z, v in dh[dh["date"] == d].set_index("zone_id")["gross_mcm"].to_dict().items()}
@@ -79,7 +113,12 @@ def run(start: str, end: str, hedge: float = 1.1, forecast_mode: str | None = No
                 if not rec:
                     raise RuntimeError(f"{d.date()}: optimiser status {out_d['status']}, storage {s:.0f} MCM")
             else:
-                rec = {c: v * fixed_scale for c, v in fixed_schedule(d).items()}
+                if rotation:
+                    on, off = rotation
+                    run_today = in_season(d) and (d - days[0]).days % (on + off) < on
+                    rec = {c: (CANAL_CAP_CUMECS[c] if run_today else 0.0) for c in CANAL_CAP_CUMECS}
+                else:
+                    rec = {c: v * fixed_scale for c, v in fixed_schedule(d).items()}
             evap = evaporation_mcm(s, et0)
             committed = min(MIN_RELEASE_MCM + other, max(0.0, s + q[d] - evap - floor))  # no outflow below dead level
             avail = max(0.0, s + q[d] - evap - committed - floor)
@@ -89,7 +128,7 @@ def run(start: str, end: str, hedge: float = 1.1, forecast_mode: str | None = No
                 rec = {c: v * k for c, v in rec.items()}
             if pol == "irriguard":
                 prev_rel = dict(rec)
-            sup, excess = deliver(rec, dem)
+            sup, excess = deliver(rec, dem, bufs[pol], caps)
             released = (rec["lbc"] + rec["rbc"]) * CUMECS_TO_MCM_DAY
             s_new = min(GROSS_CAPACITY_MCM, s + q[d] - evap - committed - released)
             state[pol] = max(0.0, s_new)
@@ -132,7 +171,11 @@ def run(start: str, end: str, hedge: float = 1.1, forecast_mode: str | None = No
     if not write:
         return out
     proc = ROOT / "data" / "processed"
-    if fixed_scale != 1.0:
+    out["soil_buffer_mm"] = SOIL_BUFFER_MM if soil_buffer else 0.0
+    if rotation:
+        out["baseline"] = f"synthetic rotational schedule: both canals at design capacity {rotation[0]} days on, {rotation[1]} days off"
+        out["rotation_days"] = list(rotation)
+    elif fixed_scale != 1.0:
         out["baseline"] = f"synthetic planned seasonal schedule: constant flow sized to an average year's demand ({fixed_scale:.0%} of design capacity)"
         out["fixed_scale"] = fixed_scale
     df.to_csv(proc / f"eval_{start}_{end}{tag}.csv", index=False)

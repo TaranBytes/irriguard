@@ -118,3 +118,8 @@ def test_planned_baseline():
     d = client.get("/api/evaluation?start=2022-10-15&end=2023-06-15&baseline=planned").json()["data"]
     assert "planned" in d["baseline"]
     assert d["summary"]["fixed"]["released_mcm"] < 3976
+
+
+def test_rotation_baseline():
+    d = client.get("/api/evaluation?start=2022-10-15&end=2023-06-15&baseline=rotation").json()["data"]
+    assert "rotation" in d["baseline"] and d["soil_buffer_mm"] == 60.0

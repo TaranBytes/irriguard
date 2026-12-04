@@ -53,6 +53,14 @@ _Updated with every meaningful change. Newest entries at the top of the log._
 
 ## Log
 
+### 2026-12-05, canal rotation baseline and field water storage (Release page default)
+- New default baseline "Canal rotation": both canals at design capacity 13 days on, 8 days off (21-day cycle like Maharashtra rabi rotations, Gorantiwar & Thokal 2012), season volume ~2,572 MCM, close to an average year's demand. Switch: Canal rotation / Planned steady flow / Full design allocation.
+- Accounting change for ALL comparisons: fields now hold up to 60 mm of irrigation water (FAO-56 readily available water, p = 0.5 of 120 mm) for later days, for both policies. Without it a rotation is unfairly judged (on-day water counted as waste, off days as shortfall: 59.8 % demand met).
+- Effect on Irriguard: its one-day lags are absorbed by field storage, so 2022-23 demand met rises 91.8 -> 99.1 %, days with a zone below 70 % 14 -> 0, waste 192 -> 0 MCM. Release unchanged (2,206 MCM). With only 15 mm storage it is still 98.7 %.
+- 2022-23 vs rotation: 2,206 vs 2,572 MCM, 99.1 vs 86.5 %, 0 vs 25 days below 70 %, waste 0 vs 605. 2024-25: 97.6 vs 89.6 %. 2019-20 wet: 93.4 vs 79.4 %. 2018-19 dry: 71.0 vs 63.0 %; rotation reaches dead storage 27 Apr, Irriguard 11 May.
+- vs full allocation the fixed schedule now meets 100 % (Irriguard 99.1 %) with 3,976 MCM. Planned steady flow: 87.4 %. Earlier no-storage numbers in the entries below are superseded.
+- `season.run(rotation=, soil_buffer=)`, `experiments.py rotation`, `/api/evaluation?baseline=rotation`; 17 tests pass.
+
 ### 2026-12-05, fairer baseline: planned seasonal schedule (now the default on the Release page)
 - The full-design-allocation baseline (canals at capacity all season) is an upper bound and was easy to criticise. New default baseline: one constant flow set at season start, sized so the season volume equals the average Oct-Jun crop demand of 2009-2021 (2,482 MCM, 62 % of design capacity). This mirrors supply-based rotational schedules (warabandi, seasonal canal programmes). Switch "Compare with" on the page; full allocation kept as the upper bound.
 - Results (Irriguard vs planned): 2022-23 2,206 vs 2,482 MCM, demand met 91.8 vs 77.2 %, days with a zone below 70 % 14 vs 78. 2024-25 90.3 vs 76.5 %. 2019-20 wet 88.2 vs 71.9 %. 2018-19 dry 68.1 vs 60.4 %; planned schedule reaches dead storage 29 Apr, Irriguard 11 May. Irriguard wins every row in every season.

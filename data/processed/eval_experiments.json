@@ -1,5 +1,5 @@
 {
-  "generated_utc": "2026-12-04T12:49:49",
+  "generated_utc": "2026-12-04T20:27:12",
   "seasons": {
     "2022": {
       "start": "2022-10-15",
@@ -11,11 +11,11 @@
         "fixed": {
           "released_mcm": 3976.0,
           "demand_mcm": 2194.0,
-          "demand_met_pct": 95.5,
-          "water_productivity_pct": 52.7,
+          "demand_met_pct": 100.0,
+          "water_productivity_pct": 55.2,
           "end_live_mcm": 986.0,
-          "excess_mcm": 1881.0,
-          "days_any_zone_below_70pct": 3,
+          "excess_mcm": 1603.0,
+          "days_any_zone_below_70pct": 0,
           "hit_dead_storage": false,
           "first_day_at_dead_storage": null,
           "days_at_dead_storage": 0
@@ -23,11 +23,11 @@
         "irriguard": {
           "released_mcm": 2206.0,
           "demand_mcm": 2194.0,
-          "demand_met_pct": 91.8,
-          "water_productivity_pct": 91.3,
+          "demand_met_pct": 99.1,
+          "water_productivity_pct": 98.6,
           "end_live_mcm": 2375.6,
-          "excess_mcm": 192.0,
-          "days_any_zone_below_70pct": 14,
+          "excess_mcm": 0.0,
+          "days_any_zone_below_70pct": 0,
           "hit_dead_storage": false,
           "first_day_at_dead_storage": null,
           "days_at_dead_storage": 0
@@ -44,11 +44,11 @@
         "fixed": {
           "released_mcm": 3976.0,
           "demand_mcm": 1874.0,
-          "demand_met_pct": 93.8,
-          "water_productivity_pct": 44.2,
+          "demand_met_pct": 100.0,
+          "water_productivity_pct": 47.1,
           "end_live_mcm": 1152.8,
-          "excess_mcm": 2219.0,
-          "days_any_zone_below_70pct": 5,
+          "excess_mcm": 1878.0,
+          "days_any_zone_below_70pct": 0,
           "hit_dead_storage": false,
           "first_day_at_dead_storage": null,
           "days_at_dead_storage": 0
@@ -56,11 +56,11 @@
         "irriguard": {
           "released_mcm": 2000.0,
           "demand_mcm": 1874.0,
-          "demand_met_pct": 90.3,
-          "water_productivity_pct": 84.6,
+          "demand_met_pct": 97.6,
+          "water_productivity_pct": 91.5,
           "end_live_mcm": 2689.9,
-          "excess_mcm": 308.0,
-          "days_any_zone_below_70pct": 13,
+          "excess_mcm": 9.0,
+          "days_any_zone_below_70pct": 3,
           "hit_dead_storage": false,
           "first_day_at_dead_storage": null,
           "days_at_dead_storage": 0
@@ -77,11 +77,11 @@
         "fixed": {
           "released_mcm": 2319.0,
           "demand_mcm": 2736.0,
-          "demand_met_pct": 51.2,
-          "water_productivity_pct": 60.4,
+          "demand_met_pct": 59.9,
+          "water_productivity_pct": 70.6,
           "end_live_mcm": 0.0,
-          "excess_mcm": 919.0,
-          "days_any_zone_below_70pct": 100,
+          "excess_mcm": 681.0,
+          "days_any_zone_below_70pct": 79,
           "hit_dead_storage": true,
           "first_day_at_dead_storage": "2019-03-06",
           "days_at_dead_storage": 102
@@ -89,11 +89,11 @@
         "irriguard": {
           "released_mcm": 1942.0,
           "demand_mcm": 2736.0,
-          "demand_met_pct": 68.1,
-          "water_productivity_pct": 95.9,
+          "demand_met_pct": 71.0,
+          "water_productivity_pct": 100.0,
           "end_live_mcm": 0.0,
-          "excess_mcm": 79.0,
-          "days_any_zone_below_70pct": 55,
+          "excess_mcm": 0.0,
+          "days_any_zone_below_70pct": 53,
           "hit_dead_storage": true,
           "first_day_at_dead_storage": "2019-05-11",
           "days_at_dead_storage": 36
@@ -110,11 +110,11 @@
         "fixed": {
           "released_mcm": 3992.0,
           "demand_mcm": 2173.0,
-          "demand_met_pct": 90.8,
-          "water_productivity_pct": 49.4,
+          "demand_met_pct": 99.5,
+          "water_productivity_pct": 54.2,
           "end_live_mcm": 1292.7,
-          "excess_mcm": 2019.0,
-          "days_any_zone_below_70pct": 7,
+          "excess_mcm": 1656.0,
+          "days_any_zone_below_70pct": 2,
           "hit_dead_storage": false,
           "first_day_at_dead_storage": null,
           "days_at_dead_storage": 0
@@ -122,11 +122,11 @@
         "irriguard": {
           "released_mcm": 2099.0,
           "demand_mcm": 2173.0,
-          "demand_met_pct": 88.2,
-          "water_productivity_pct": 91.4,
+          "demand_met_pct": 93.4,
+          "water_productivity_pct": 96.7,
           "end_live_mcm": 2615.8,
-          "excess_mcm": 181.0,
-          "days_any_zone_below_70pct": 9,
+          "excess_mcm": 0.0,
+          "days_any_zone_below_70pct": 6,
           "hit_dead_storage": false,
           "first_day_at_dead_storage": null,
           "days_at_dead_storage": 0
@@ -142,11 +142,11 @@
         "irriguard": {
           "released_mcm": 2217.0,
           "demand_mcm": 2194.0,
-          "demand_met_pct": 91.9,
-          "water_productivity_pct": 90.9,
+          "demand_met_pct": 99.5,
+          "water_productivity_pct": 98.5,
           "end_live_mcm": 2364.8,
-          "excess_mcm": 201.0,
-          "days_any_zone_below_70pct": 12,
+          "excess_mcm": 0.0,
+          "days_any_zone_below_70pct": 0,
           "hit_dead_storage": false,
           "first_day_at_dead_storage": null,
           "days_at_dead_storage": 0
@@ -158,11 +158,11 @@
         "irriguard": {
           "released_mcm": 2206.0,
           "demand_mcm": 2194.0,
-          "demand_met_pct": 91.8,
-          "water_productivity_pct": 91.3,
+          "demand_met_pct": 99.1,
+          "water_productivity_pct": 98.6,
           "end_live_mcm": 2375.6,
-          "excess_mcm": 192.0,
-          "days_any_zone_below_70pct": 14,
+          "excess_mcm": 0.0,
+          "days_any_zone_below_70pct": 0,
           "hit_dead_storage": false,
           "first_day_at_dead_storage": null,
           "days_at_dead_storage": 0
@@ -174,11 +174,11 @@
         "irriguard": {
           "released_mcm": 2212.0,
           "demand_mcm": 2194.0,
-          "demand_met_pct": 92.0,
-          "water_productivity_pct": 91.3,
+          "demand_met_pct": 99.0,
+          "water_productivity_pct": 98.3,
           "end_live_mcm": 2369.9,
-          "excess_mcm": 193.0,
-          "days_any_zone_below_70pct": 11,
+          "excess_mcm": 0.0,
+          "days_any_zone_below_70pct": 0,
           "hit_dead_storage": false,
           "first_day_at_dead_storage": null,
           "days_at_dead_storage": 0
@@ -192,11 +192,11 @@
         "irriguard": {
           "released_mcm": 1940.0,
           "demand_mcm": 2736.0,
-          "demand_met_pct": 68.0,
-          "water_productivity_pct": 95.9,
+          "demand_met_pct": 70.9,
+          "water_productivity_pct": 100.0,
           "end_live_mcm": 0.0,
-          "excess_mcm": 79.0,
-          "days_any_zone_below_70pct": 56,
+          "excess_mcm": 0.0,
+          "days_any_zone_below_70pct": 53,
           "hit_dead_storage": true,
           "first_day_at_dead_storage": "2019-05-11",
           "days_at_dead_storage": 36
@@ -208,11 +208,11 @@
         "irriguard": {
           "released_mcm": 1942.0,
           "demand_mcm": 2736.0,
-          "demand_met_pct": 68.1,
-          "water_productivity_pct": 95.9,
+          "demand_met_pct": 71.0,
+          "water_productivity_pct": 100.0,
           "end_live_mcm": 0.0,
-          "excess_mcm": 79.0,
-          "days_any_zone_below_70pct": 55,
+          "excess_mcm": 0.0,
+          "days_any_zone_below_70pct": 53,
           "hit_dead_storage": true,
           "first_day_at_dead_storage": "2019-05-11",
           "days_at_dead_storage": 36
@@ -224,11 +224,11 @@
         "irriguard": {
           "released_mcm": 1919.0,
           "demand_mcm": 2736.0,
-          "demand_met_pct": 67.9,
-          "water_productivity_pct": 96.8,
+          "demand_met_pct": 70.1,
+          "water_productivity_pct": 100.0,
           "end_live_mcm": 0.0,
-          "excess_mcm": 61.0,
-          "days_any_zone_below_70pct": 59,
+          "excess_mcm": 0.0,
+          "days_any_zone_below_70pct": 55,
           "hit_dead_storage": true,
           "first_day_at_dead_storage": "2019-05-15",
           "days_at_dead_storage": 32
@@ -243,11 +243,11 @@
         "irriguard": {
           "released_mcm": 2572.0,
           "demand_mcm": 2821.0,
-          "demand_met_pct": 84.7,
-          "water_productivity_pct": 92.9,
+          "demand_met_pct": 90.2,
+          "water_productivity_pct": 98.9,
           "end_live_mcm": 2030.2,
-          "excess_mcm": 182.0,
-          "days_any_zone_below_70pct": 38,
+          "excess_mcm": 0.0,
+          "days_any_zone_below_70pct": 30,
           "hit_dead_storage": false,
           "first_day_at_dead_storage": null,
           "days_at_dead_storage": 0
@@ -255,11 +255,11 @@
         "fixed": {
           "released_mcm": 3976.0,
           "demand_mcm": 2821.0,
-          "demand_met_pct": 87.0,
-          "water_productivity_pct": 61.7,
+          "demand_met_pct": 98.3,
+          "water_productivity_pct": 69.7,
           "end_live_mcm": 986.0,
-          "excess_mcm": 1521.0,
-          "days_any_zone_below_70pct": 33,
+          "excess_mcm": 1148.0,
+          "days_any_zone_below_70pct": 7,
           "hit_dead_storage": false,
           "first_day_at_dead_storage": null,
           "days_at_dead_storage": 0
@@ -271,11 +271,11 @@
         "irriguard": {
           "released_mcm": 2206.0,
           "demand_mcm": 2194.0,
-          "demand_met_pct": 91.8,
-          "water_productivity_pct": 91.3,
+          "demand_met_pct": 99.1,
+          "water_productivity_pct": 98.6,
           "end_live_mcm": 2375.6,
-          "excess_mcm": 192.0,
-          "days_any_zone_below_70pct": 14,
+          "excess_mcm": 0.0,
+          "days_any_zone_below_70pct": 0,
           "hit_dead_storage": false,
           "first_day_at_dead_storage": null,
           "days_at_dead_storage": 0
@@ -283,11 +283,11 @@
         "fixed": {
           "released_mcm": 3976.0,
           "demand_mcm": 2194.0,
-          "demand_met_pct": 95.5,
-          "water_productivity_pct": 52.7,
+          "demand_met_pct": 100.0,
+          "water_productivity_pct": 55.2,
           "end_live_mcm": 986.0,
-          "excess_mcm": 1881.0,
-          "days_any_zone_below_70pct": 3,
+          "excess_mcm": 1603.0,
+          "days_any_zone_below_70pct": 0,
           "hit_dead_storage": false,
           "first_day_at_dead_storage": null,
           "days_at_dead_storage": 0
@@ -299,11 +299,11 @@
         "irriguard": {
           "released_mcm": 1731.0,
           "demand_mcm": 1646.0,
-          "demand_met_pct": 94.7,
-          "water_productivity_pct": 90.0,
+          "demand_met_pct": 100.0,
+          "water_productivity_pct": 95.0,
           "end_live_mcm": 2827.1,
-          "excess_mcm": 172.0,
-          "days_any_zone_below_70pct": 12,
+          "excess_mcm": 0.0,
+          "days_any_zone_below_70pct": 0,
           "hit_dead_storage": false,
           "first_day_at_dead_storage": null,
           "days_at_dead_storage": 0
@@ -311,10 +311,10 @@
         "fixed": {
           "released_mcm": 3976.0,
           "demand_mcm": 1646.0,
-          "demand_met_pct": 99.8,
-          "water_productivity_pct": 41.3,
+          "demand_met_pct": 100.0,
+          "water_productivity_pct": 41.4,
           "end_live_mcm": 986.0,
-          "excess_mcm": 2334.0,
+          "excess_mcm": 2162.0,
           "days_any_zone_below_70pct": 0,
           "hit_dead_storage": false,
           "first_day_at_dead_storage": null,
@@ -329,11 +329,11 @@
         "irriguard": {
           "released_mcm": 2036.0,
           "demand_mcm": 3518.0,
-          "demand_met_pct": 56.4,
-          "water_productivity_pct": 97.4,
+          "demand_met_pct": 57.9,
+          "water_productivity_pct": 100.0,
           "end_live_mcm": 0.0,
-          "excess_mcm": 52.0,
-          "days_any_zone_below_70pct": 81,
+          "excess_mcm": 0.0,
+          "days_any_zone_below_70pct": 78,
           "hit_dead_storage": true,
           "first_day_at_dead_storage": "2019-04-26",
           "days_at_dead_storage": 51
@@ -341,11 +341,11 @@
         "fixed": {
           "released_mcm": 2319.0,
           "demand_mcm": 3518.0,
-          "demand_met_pct": 48.2,
-          "water_productivity_pct": 73.2,
+          "demand_met_pct": 54.0,
+          "water_productivity_pct": 81.9,
           "end_live_mcm": 0.0,
-          "excess_mcm": 622.0,
-          "days_any_zone_below_70pct": 105,
+          "excess_mcm": 420.0,
+          "days_any_zone_below_70pct": 95,
           "hit_dead_storage": true,
           "first_day_at_dead_storage": "2019-03-06",
           "days_at_dead_storage": 102
@@ -357,11 +357,11 @@
         "irriguard": {
           "released_mcm": 1942.0,
           "demand_mcm": 2736.0,
-          "demand_met_pct": 68.1,
-          "water_productivity_pct": 95.9,
+          "demand_met_pct": 71.0,
+          "water_productivity_pct": 100.0,
           "end_live_mcm": 0.0,
-          "excess_mcm": 79.0,
-          "days_any_zone_below_70pct": 55,
+          "excess_mcm": 0.0,
+          "days_any_zone_below_70pct": 53,
           "hit_dead_storage": true,
           "first_day_at_dead_storage": "2019-05-11",
           "days_at_dead_storage": 36
@@ -369,11 +369,11 @@
         "fixed": {
           "released_mcm": 2319.0,
           "demand_mcm": 2736.0,
-          "demand_met_pct": 51.2,
-          "water_productivity_pct": 60.4,
+          "demand_met_pct": 59.9,
+          "water_productivity_pct": 70.6,
           "end_live_mcm": 0.0,
-          "excess_mcm": 919.0,
-          "days_any_zone_below_70pct": 100,
+          "excess_mcm": 681.0,
+          "days_any_zone_below_70pct": 79,
           "hit_dead_storage": true,
           "first_day_at_dead_storage": "2019-03-06",
           "days_at_dead_storage": 102
@@ -385,11 +385,11 @@
         "irriguard": {
           "released_mcm": 1771.0,
           "demand_mcm": 2052.0,
-          "demand_met_pct": 82.7,
-          "water_productivity_pct": 95.8,
+          "demand_met_pct": 86.3,
+          "water_productivity_pct": 100.0,
           "end_live_mcm": 0.0,
-          "excess_mcm": 75.0,
-          "days_any_zone_below_70pct": 26,
+          "excess_mcm": 0.0,
+          "days_any_zone_below_70pct": 24,
           "hit_dead_storage": true,
           "first_day_at_dead_storage": "2019-06-06",
           "days_at_dead_storage": 10
@@ -397,11 +397,11 @@
         "fixed": {
           "released_mcm": 2319.0,
           "demand_mcm": 2052.0,
-          "demand_met_pct": 51.7,
-          "water_productivity_pct": 45.8,
+          "demand_met_pct": 59.9,
+          "water_productivity_pct": 53.0,
           "end_live_mcm": 0.0,
-          "excess_mcm": 1258.0,
-          "days_any_zone_below_70pct": 100,
+          "excess_mcm": 1089.0,
+          "days_any_zone_below_70pct": 79,
           "hit_dead_storage": true,
           "first_day_at_dead_storage": "2019-03-06",
           "days_at_dead_storage": 102
@@ -420,11 +420,11 @@
           "fixed": {
             "released_mcm": 2482.0,
             "demand_mcm": 2194.0,
-            "demand_met_pct": 77.2,
-            "water_productivity_pct": 68.2,
+            "demand_met_pct": 87.4,
+            "water_productivity_pct": 77.3,
             "end_live_mcm": 2305.0,
-            "excess_mcm": 790.0,
-            "days_any_zone_below_70pct": 78,
+            "excess_mcm": 521.0,
+            "days_any_zone_below_70pct": 47,
             "hit_dead_storage": false,
             "first_day_at_dead_storage": null,
             "days_at_dead_storage": 0
@@ -432,11 +432,11 @@
           "irriguard": {
             "released_mcm": 2206.0,
             "demand_mcm": 2194.0,
-            "demand_met_pct": 91.8,
-            "water_productivity_pct": 91.3,
+            "demand_met_pct": 99.1,
+            "water_productivity_pct": 98.6,
             "end_live_mcm": 2375.6,
-            "excess_mcm": 192.0,
-            "days_any_zone_below_70pct": 14,
+            "excess_mcm": 0.0,
+            "days_any_zone_below_70pct": 0,
             "hit_dead_storage": false,
             "first_day_at_dead_storage": null,
             "days_at_dead_storage": 0
@@ -449,11 +449,11 @@
           "fixed": {
             "released_mcm": 2482.0,
             "demand_mcm": 1874.0,
-            "demand_met_pct": 76.5,
-            "water_productivity_pct": 57.8,
+            "demand_met_pct": 89.8,
+            "water_productivity_pct": 67.8,
             "end_live_mcm": 2452.9,
-            "excess_mcm": 1049.0,
-            "days_any_zone_below_70pct": 65,
+            "excess_mcm": 663.0,
+            "days_any_zone_below_70pct": 31,
             "hit_dead_storage": false,
             "first_day_at_dead_storage": null,
             "days_at_dead_storage": 0
@@ -461,11 +461,11 @@
           "irriguard": {
             "released_mcm": 2000.0,
             "demand_mcm": 1874.0,
-            "demand_met_pct": 90.3,
-            "water_productivity_pct": 84.6,
+            "demand_met_pct": 97.6,
+            "water_productivity_pct": 91.5,
             "end_live_mcm": 2689.9,
-            "excess_mcm": 308.0,
-            "days_any_zone_below_70pct": 13,
+            "excess_mcm": 9.0,
+            "days_any_zone_below_70pct": 3,
             "hit_dead_storage": false,
             "first_day_at_dead_storage": null,
             "days_at_dead_storage": 0
@@ -478,11 +478,11 @@
           "fixed": {
             "released_mcm": 2002.0,
             "demand_mcm": 2736.0,
-            "demand_met_pct": 60.4,
-            "water_productivity_pct": 82.6,
+            "demand_met_pct": 62.9,
+            "water_productivity_pct": 85.9,
             "end_live_mcm": 0.0,
-            "excess_mcm": 349.0,
-            "days_any_zone_below_70pct": 109,
+            "excess_mcm": 282.0,
+            "days_any_zone_below_70pct": 107,
             "hit_dead_storage": true,
             "first_day_at_dead_storage": "2019-04-29",
             "days_at_dead_storage": 48
@@ -490,11 +490,11 @@
           "irriguard": {
             "released_mcm": 1942.0,
             "demand_mcm": 2736.0,
-            "demand_met_pct": 68.1,
-            "water_productivity_pct": 95.9,
+            "demand_met_pct": 71.0,
+            "water_productivity_pct": 100.0,
             "end_live_mcm": 0.0,
-            "excess_mcm": 79.0,
-            "days_any_zone_below_70pct": 55,
+            "excess_mcm": 0.0,
+            "days_any_zone_below_70pct": 53,
             "hit_dead_storage": true,
             "first_day_at_dead_storage": "2019-05-11",
             "days_at_dead_storage": 36
@@ -507,11 +507,11 @@
           "fixed": {
             "released_mcm": 2483.0,
             "demand_mcm": 2173.0,
-            "demand_met_pct": 71.9,
-            "water_productivity_pct": 62.9,
+            "demand_met_pct": 81.0,
+            "water_productivity_pct": 70.9,
             "end_live_mcm": 2549.0,
-            "excess_mcm": 920.0,
-            "days_any_zone_below_70pct": 84,
+            "excess_mcm": 606.0,
+            "days_any_zone_below_70pct": 60,
             "hit_dead_storage": false,
             "first_day_at_dead_storage": null,
             "days_at_dead_storage": 0
@@ -519,11 +519,129 @@
           "irriguard": {
             "released_mcm": 2099.0,
             "demand_mcm": 2173.0,
-            "demand_met_pct": 88.2,
-            "water_productivity_pct": 91.4,
+            "demand_met_pct": 93.4,
+            "water_productivity_pct": 96.7,
             "end_live_mcm": 2615.8,
-            "excess_mcm": 181.0,
-            "days_any_zone_below_70pct": 9,
+            "excess_mcm": 0.0,
+            "days_any_zone_below_70pct": 6,
+            "hit_dead_storage": false,
+            "first_day_at_dead_storage": null,
+            "days_at_dead_storage": 0
+          }
+        }
+      }
+    }
+  },
+  "rotation": {
+    "on_days": 13,
+    "off_days": 8,
+    "seasons": {
+      "2022": {
+        "summary": {
+          "fixed": {
+            "released_mcm": 2572.0,
+            "demand_mcm": 2194.0,
+            "demand_met_pct": 86.5,
+            "water_productivity_pct": 73.8,
+            "end_live_mcm": 2225.4,
+            "excess_mcm": 605.0,
+            "days_any_zone_below_70pct": 25,
+            "hit_dead_storage": false,
+            "first_day_at_dead_storage": null,
+            "days_at_dead_storage": 0
+          },
+          "irriguard": {
+            "released_mcm": 2206.0,
+            "demand_mcm": 2194.0,
+            "demand_met_pct": 99.1,
+            "water_productivity_pct": 98.6,
+            "end_live_mcm": 2375.6,
+            "excess_mcm": 0.0,
+            "days_any_zone_below_70pct": 0,
+            "hit_dead_storage": false,
+            "first_day_at_dead_storage": null,
+            "days_at_dead_storage": 0
+          }
+        }
+      },
+      "2024": {
+        "summary": {
+          "fixed": {
+            "released_mcm": 2572.0,
+            "demand_mcm": 1874.0,
+            "demand_met_pct": 89.6,
+            "water_productivity_pct": 65.3,
+            "end_live_mcm": 2368.8,
+            "excess_mcm": 748.0,
+            "days_any_zone_below_70pct": 17,
+            "hit_dead_storage": false,
+            "first_day_at_dead_storage": null,
+            "days_at_dead_storage": 0
+          },
+          "irriguard": {
+            "released_mcm": 2000.0,
+            "demand_mcm": 1874.0,
+            "demand_met_pct": 97.6,
+            "water_productivity_pct": 91.5,
+            "end_live_mcm": 2689.9,
+            "excess_mcm": 9.0,
+            "days_any_zone_below_70pct": 3,
+            "hit_dead_storage": false,
+            "first_day_at_dead_storage": null,
+            "days_at_dead_storage": 0
+          }
+        }
+      },
+      "2018": {
+        "summary": {
+          "fixed": {
+            "released_mcm": 2016.0,
+            "demand_mcm": 2736.0,
+            "demand_met_pct": 63.0,
+            "water_productivity_pct": 85.4,
+            "end_live_mcm": 0.0,
+            "excess_mcm": 294.0,
+            "days_any_zone_below_70pct": 89,
+            "hit_dead_storage": true,
+            "first_day_at_dead_storage": "2019-04-27",
+            "days_at_dead_storage": 50
+          },
+          "irriguard": {
+            "released_mcm": 1942.0,
+            "demand_mcm": 2736.0,
+            "demand_met_pct": 71.0,
+            "water_productivity_pct": 100.0,
+            "end_live_mcm": 0.0,
+            "excess_mcm": 0.0,
+            "days_any_zone_below_70pct": 53,
+            "hit_dead_storage": true,
+            "first_day_at_dead_storage": "2019-05-11",
+            "days_at_dead_storage": 36
+          }
+        }
+      },
+      "2019": {
+        "summary": {
+          "fixed": {
+            "released_mcm": 2572.0,
+            "demand_mcm": 2173.0,
+            "demand_met_pct": 79.4,
+            "water_productivity_pct": 67.1,
+            "end_live_mcm": 2515.0,
+            "excess_mcm": 687.0,
+            "days_any_zone_below_70pct": 28,
+            "hit_dead_storage": false,
+            "first_day_at_dead_storage": null,
+            "days_at_dead_storage": 0
+          },
+          "irriguard": {
+            "released_mcm": 2099.0,
+            "demand_mcm": 2173.0,
+            "demand_met_pct": 93.4,
+            "water_productivity_pct": 96.7,
+            "end_live_mcm": 2615.8,
+            "excess_mcm": 0.0,
+            "days_any_zone_below_70pct": 6,
             "hit_dead_storage": false,
             "first_day_at_dead_storage": null,
             "days_at_dead_storage": 0

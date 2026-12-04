@@ -22,7 +22,7 @@ export function Release() {
   const seasons = ex?.data.seasons
   const meta = seasons?.[season]
   const win = meta ? { a: meta.start, b: meta.end } : { a: '2022-10-15', b: '2023-06-15' }
-  const [base, setBase] = useState<'planned' | 'full'>('planned')
+  const [base, setBase] = useState<'rotation' | 'planned' | 'full'>('rotation')
   const { data: ev } = useQuery({ queryKey: ['eval', season, base], queryFn: () => api<Evaluation>(`/evaluation?start=${win.a}&end=${win.b}&baseline=${base}`), enabled: !!meta, placeholderData: keepPreviousData })
 
   const plan = (dec?.data.plan ?? []).map((p) => ({ day: fmtDay(shiftDate(date, p.day)).slice(0, 6), lbc: p.release_cumecs.lbc, rbc: p.release_cumecs.rbc, storage: p.storage_end_mcm - (dec?.data.reservoir.dead_storage_mcm ?? 684), demand: Object.values(p.zones ?? {}).reduce((s, z) => s + z.demand_mcm, 0) / 0.0864 }))
@@ -130,18 +130,20 @@ export function Release() {
         <h2 className="mt-4 max-w-[980px] text-[clamp(36px,5.2vw,80px)] font-medium leading-[0.98] tracking-[-0.045em]">
           {F?.first_day_at_dead_storage
             ? <>The fixed schedule runs the dam dry on {fmtDay(F.first_day_at_dead_storage).replace(/ \d{4}$/, "")}. Irriguard {I?.first_day_at_dead_storage ? <>lasts until {fmtDay(I.first_day_at_dead_storage).replace(/ \d{4}$/, "")}.</> : 'never does.'}</>
-            : base === 'planned'
-              ? <><RollingNumber value={I && F ? Math.round(I.demand_met_pct - F.demand_met_pct) : undefined} /> points more crop demand met than a planned fixed schedule, with less water.</>
+            : base !== 'full'
+              ? <><RollingNumber value={I && F ? Math.round(I.demand_met_pct - F.demand_met_pct) : undefined} /> points more crop demand met than a {base === 'rotation' ? 'canal rotation' : 'planned fixed schedule'}, with less water.</>
               : <><RollingNumber value={I && F ? Math.round(saved) : undefined} />% less water released than a full-allocation schedule.</>}
         </h2>
         {meta && <p className="mt-5 max-w-[760px] text-white/90">{meta.why}</p>}
-        <p className="mt-2 max-w-[760px] text-white/70">Both start from the real Ukai storage on {fmtDay(win.a)} and face the same weather and crop demand. {base === 'planned'
+        <p className="mt-2 max-w-[760px] text-white/70">Both start from the real Ukai storage on {fmtDay(win.a)} and face the same weather and crop demand. {base === 'rotation'
+          ? <>The rotation runs both canals at full design capacity for 13 days, then closes them for 8 (a 21-day cycle, like rabi rotations in Maharashtra), the on/off way Indian canals are commonly run. Its season volume is close to an average year's crop demand.</>
+          : base === 'planned'
           ? <>The planned schedule fixes one steady flow at the start of the season (62 % of design capacity), sized so the season's volume equals an average year's crop demand (2009–21). Like rotational canal rosters, it supplies by plan, not by daily need.</>
-          : <>The full-allocation schedule runs every canal at its design capacity all season, the most water the canals can carry. It is an upper bound, so the saving against it is the largest possible.</>} Both baselines are synthetic, not department records, and crop demand is modelled.</p>
-        <div className="mt-5 flex flex-wrap items-center gap-3 text-xs text-white/75"><span>Compare with</span><div className="flex rounded-full bg-white/15 p-1" role="tablist" aria-label="Baseline">{([['planned', 'Planned seasonal schedule'], ['full', 'Full design allocation']] as const).map(([k, l]) => (<button key={k} role="tab" aria-selected={base === k} onClick={() => setBase(k)} className={`press relative rounded-full px-3 py-1.5 ${base === k ? 'text-[#111]' : 'text-white/80'}`}>{base === k && <motion.span layoutId="base-pill" className="absolute inset-0 rounded-full bg-white" transition={{ type: 'tween', duration: 0.25 }} />}<span className="relative">{l}</span></button>))}</div></div>
+          : <>The full-allocation schedule runs every canal at its design capacity all season, the most water the canals can carry. It is an upper bound, so the saving against it is the largest possible.</>} All baselines are synthetic, not department records, and crop demand is modelled. Fields hold up to 60 mm of irrigation water for later days (FAO-56), for both sides.</p>
+        <div className="mt-5 flex flex-wrap items-center gap-3 text-xs text-white/75"><span>Compare with</span><div className="flex rounded-full bg-white/15 p-1" role="tablist" aria-label="Baseline">{([['rotation', 'Canal rotation'], ['planned', 'Planned steady flow'], ['full', 'Full design allocation']] as const).map(([k, l]) => (<button key={k} role="tab" aria-selected={base === k} onClick={() => setBase(k)} className={`press relative rounded-full px-3 py-1.5 ${base === k ? 'text-[#111]' : 'text-white/80'}`}>{base === k && <motion.span layoutId="base-pill" className="absolute inset-0 rounded-full bg-white" transition={{ type: 'tween', duration: 0.25 }} />}<span className="relative">{l}</span></button>))}</div></div>
       </motion.section>
 
-      {I && F && <SeasonVersus I={I} F={F} daily={e?.daily ?? []} baseName={base === 'planned' ? 'Planned schedule' : 'Full allocation'} />}
+      {I && F && <SeasonVersus I={I} F={F} daily={e?.daily ?? []} baseName={base === 'rotation' ? 'Canal rotation' : base === 'planned' ? 'Planned steady flow' : 'Full allocation'} />}
 
       <div className="mt-4 grid gap-4 lg:grid-cols-2">
         <ChartCard title="Cumulative water released" p="model" loading={!series.length}>

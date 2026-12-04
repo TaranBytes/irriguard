@@ -101,6 +101,8 @@ export function SeasonVersus({ I, F, daily, baseName = 'Fixed schedule' }: { I: 
           <p className="mt-1.5 text-[15px] leading-relaxed">
             {dry
               ? <>Both policies leave zones short for many days because the reservoir runs out: the fixed schedule from {F.first_day_at_dead_storage ? fmtDay(F.first_day_at_dead_storage) : '–'}, Irriguard from {I.first_day_at_dead_storage ? fmtDay(I.first_day_at_dead_storage) : 'never'}.</>
+              : I.days_any_zone_below_70pct === 0
+              ? <>No zone falls below 70 %, but partly because fields hold water between days. Each plan uses yesterday's measured demand for day 1, so a sudden jump in demand is met a day late; with no water held in the soil, a zone would be short on about two weeks of the season.</>
               : I.days_any_zone_below_70pct <= F.days_any_zone_below_70pct
               ? <>A zone still drops below 70 % on <b>{I.days_any_zone_below_70pct} days</b>, against {F.days_any_zone_below_70pct} for the fixed schedule. The plan uses yesterday's measured demand for day 1, so a sudden jump in demand lags a day; {runs.single} of {runs.runs} shortfalls last a single day.</>
               : <>A zone drops below 70 % on <b>{I.days_any_zone_below_70pct} days</b> (fixed schedule: {F.days_any_zone_below_70pct}). The plan uses yesterday's measured demand for day 1, so when demand jumps (rain stops, a crop stage starts) it lags for a day; {runs.single} of {runs.runs} shortfalls last a single day before the next plan catches up. The fixed schedule hides this by over-releasing.</>}

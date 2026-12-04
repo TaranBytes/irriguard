@@ -88,7 +88,7 @@ def evaluation(start: str = "2022-10-15", end: str = "2023-06-15", baseline: str
     from pathlib import Path
     import pandas as pd
     base = Path(__file__).resolve().parents[3] / "data" / "processed"
-    tag = "_planned" if baseline == "planned" else ""
+    tag = {"planned": "_planned", "rotation": "_rotation"}.get(baseline, "")
     js, cs = base / f"eval_{start}_{end}{tag}.json", base / f"eval_{start}_{end}{tag}.csv"
     if not js.exists():
         raise HTTPException(404, "Run: python -m backend.app.evaluation.season " + start + " " + end)
